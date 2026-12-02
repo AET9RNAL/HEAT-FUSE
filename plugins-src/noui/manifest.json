@@ -1,12 +1,12 @@
 {
   "plugin_id": "noui",
   "name": "No UI",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "author": "AETERNAL",
   "description": "Allows to hide individual UI elements",
   "entry": "plugin:NoUiPlugin",
   "runtime": "node",
-  "dependencies": { "accessors": ">=5.0.0" },
+  "dependencies": { "accessors": ">=5.1.0" },
   "min_host_version": "5.0.0",
   "permissions": {
     "accessors.ui": { "reason": "Hides the HUD elements you pick." }

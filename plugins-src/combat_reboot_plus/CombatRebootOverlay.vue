@@ -169,8 +169,6 @@ onUnmounted(() => clearTimeout(strobeTimer));
   opacity: 0.4;
 }
 
-/* Figma frame 591:6633 is 225 x 43.75; --u is one design pixel, fitted to the
-   overlay box without distorting the art. */
 .crb-frame {
   --u: min(calc(100cqw / 225), calc(100cqh / 43.75));
   --crb-accent: var(--accent-200);

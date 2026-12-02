@@ -25,7 +25,7 @@ const squadColor = computed(
   () => SQUAD_PALETTE[(Math.max(1, props.cell.squad) - 1) % SQUAD_PALETTE.length],
 );
 
-const CLASS_ROLES = new Set(["assault", "defender", "marksman"]);
+const CLASS_ROLES = new Set(["assault", "defender", "marksman", "support"]);
 
 function iconVar(suffix: string): string {
   const r = props.cell.role;

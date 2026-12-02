@@ -31,6 +31,7 @@ const ELEMENTS: Element[] = [
   ["hide_ability_2", "Ability 2", [ABILITY_2]],
   ["hide_passive", "Passive Ability", [PASSIVE]],
   ["hide_ultimate", "Ultimate", [ULTIMATE]],
+  ["hide_role_charge", "Role Ability Charge", [HUD.ROLE_CHARGE]],
   ["hide_equipment", "Equipment Slots", [HUD.EQUIPMENT]],
   ["hide_player_info", "Agent Name / Class", [HUD.PLAYER_INFO]],
   ["hide_sprint", "Sprint Bar", [HUD.SPRINT]],
@@ -98,7 +99,7 @@ const HANGAR_ELEMENTS: Element[] = [
 const MODIFY_ELEMENTS: Element[] = [
   ["mod_header", "Vehicle / Agent Header (Name + Level)", [HANGAR.HERO_SIGN_VEHICLE]],
   ["mod_stats", "Vehicle Stats (Firepower / Toughness)", [HANGAR.VEHICLE_STATS]],
-  ["mod_weapons", "Vehicle: Primary / Secondary Weapon Slots", [HANGAR.VEHICLE_FEATURES]],
+  ["mod_weapons", "Vehicle: Abilities", [HANGAR.VEHICLE_ABILITIES, HANGAR.VEHICLE_FEATURES]],
   ["mod_fire_mode", "Vehicle: Firing Mode Indicator", [HANGAR.VEHICLE_FIRE_MODE]],
   ["mod_payload", "Vehicle: Payload Counter", [HANGAR.VEHICLE_POWER]],
   ["mod_equipment", "Vehicle: Equipment Slots (C / M)", [HANGAR.VEHICLE_EQUIPMENT]],
@@ -132,6 +133,7 @@ const PANEL_GROUPS: [label: string, toggles: [key: string, label: string][]][] =
     ["hide_ability_2", "Ability 2"],
     ["hide_passive", "Passive Ability"],
     ["hide_ultimate", "Ultimate"],
+    ["hide_role_charge", "Role Ability Charge"],
     ["hide_equipment", "Equipment Slots"],
   ]],
   ["Player", [
@@ -214,7 +216,7 @@ const PANEL_GROUPS: [label: string, toggles: [key: string, label: string][]][] =
   ["Modify Vehicle / Agent", [
     ["mod_header", "Vehicle / Agent Header (Name + Level)"],
     ["mod_stats", "Vehicle Stats (Firepower / Toughness)"],
-    ["mod_weapons", "Vehicle: Primary / Secondary Slots"],
+    ["mod_weapons", "Vehicle: Abilities"],
     ["mod_fire_mode", "Vehicle: Firing Mode Indicator"],
     ["mod_payload", "Vehicle: Payload Counter"],
     ["mod_equipment", "Vehicle: Equipment Slots (C / M)"],

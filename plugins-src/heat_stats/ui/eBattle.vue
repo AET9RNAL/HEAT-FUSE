@@ -187,7 +187,7 @@ const tone = computed(() => (props.row.outcome === "win" || props.row.outcome ==
 /** The game counts place from 0; people count from 1. */
 const place = computed(() => (props.row.place != null ? props.row.place + 1 : null));
 
-const ROLES = ["assault", "defender", "marksman"];
+const ROLES = ["assault", "defender", "marksman", "support"];
 
 const roleIcon = computed(() => {
   const key = props.row.role.toLowerCase();

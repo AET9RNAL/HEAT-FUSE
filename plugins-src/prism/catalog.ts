@@ -75,10 +75,10 @@ const rgbOf = (hex: string): string => {
   const s = hex.replace("#", "");
   return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)).join(", ");
 };
+/** "#7ABFDF", "0.6" -> "rgba(122,191,223, 0.6)", the raw string the game's hexToRGBA writes into custom properties. */
+const rgbaRaw = (hex: string, a: string): string => `rgba(${rgbOf(hex).replace(/ /g, "")}, ${a})`;
 const bgIs = (hex: string): string => inl(`background-color: rgba(${rgbOf(hex)}`);
 const colorIs = (hex: string): string => inl(`color: rgba(${rgbOf(hex)}`);
-const fillIs = (hex: string): string => `[fill="${hex}"]`;
-const strokeIs = (hex: string): string => `[stroke="${hex}"]`;
 
 const t = (page: Page, sel: string, decl: string): Target => ({ page, sel, decl });
 const COLOR = "color: {c}";
@@ -240,7 +240,8 @@ const zoneTargets = (val: string): Target[] => [
   t(MK, `${zone(val)} ${c("ZoneMarker_mask")}`, "background-image: radial-gradient(50% 50% at 50% 50%, {c} 50%, transparent)"),
   t(MK, `${zone(val)} ${c("StickDirectionPointer_arrowInner")}`, FILL),
 ];
-const aux = (hex: string): string => `${c("AuxiliaryMarker_markIcon")}${bgIs(hex)}`;
+/** The deployable icon is a masked `colored-icon`: the game writes the team colour inline as `--fill-color`. */
+const aux = (val: string): string => `${c("AuxiliaryMarker_image")}${inl(`--fill-color: ${val}`)} ${c("ColoredIcon_icon__mask")}`;
 const missile = (hex: string): string => `${c("GuidedMissileMarker_base")}${inl(`--indicator-color: ${hex}`)}`;
 
 const WORLD: Section = {
@@ -251,18 +252,19 @@ const WORLD: Section = {
     {
       key: "wm_damage",
       label: "Damage Numbers",
+      // A gun hit writes its colour inline on the inner text, so the gun targets match that text, and a critical hit only by its colour.
       states: [
         st("normal", "Normal Hit", WHITE, [
           t(MK, c("FastShootDamage_damageValue"), COLOR),
-          t(MK, c("GunDamage_damageValue"), COLOR),
+          t(MK, `${c("GunDamage_damageValue")} ${c("TextElement_content")}`, COLOR),
         ]),
         st("critical", "Critical Hit", YELLOW, [
           t(MK, c("FastShootDamage_damageValue__critical"), COLOR),
-          t(MK, c("GunDamage_damageValue__critical"), COLOR),
+          t(MK, `${c("GunDamage_damageValue")} ${c("TextElement_content")}${colorIs(YELLOW)}`, COLOR),
         ]),
         st("shield", "Shield Hit", WHITE, [
           t(MK, c("FastShootDamage_damageValue__shield"), COLOR),
-          t(MK, c("GunDamage_damageValue__shield"), COLOR),
+          t(MK, `${c("GunDamage_damageValue__shield")} ${c("TextElement_content")}`, COLOR),
         ]),
         st("caption", "Hit Caption", WHITE, [
           t(MK, c("FastShootDamage_damageCaption"), COLOR),
@@ -276,7 +278,7 @@ const WORLD: Section = {
       hint: "Drones, turrets, mines and probes. Wrecks use the neutral state.",
       states: [
         ...teamStates(["ally", "enemy", "you"], "base", (tm) => [t(MK, aux(GAME[tm].base), BG)]),
-        st("neutral", "Neutral / Wreck", WHITE, [t(MK, aux(WHITE), BG)]),
+        st("neutral", "Neutral / Wreck", WHITE, [t(MK, aux(WHITE), BG), t(MK, aux(rgbaRaw(WHITE, "0.8")), "background-color: {c@0.8}")]),
       ],
     },
     {
@@ -390,17 +392,12 @@ const WORLD: Section = {
 
 // --- Capture points ----------------------------------------------------------
 
-/** World capture marker: SVG `fill`/`stroke` attributes set per state. */
-const cpPath = (attr: string): string => `${c("WorldBaseMarker_wrapperMask")} path${attr}`;
-const cpAlert = (hex: string): Target[] => [
-  t(BI, `${c("WorldBaseMarker_progressAlertGradient")}${bgIs(hex)}`, BG),
-  t(BI, `${c("WorldBaseMarker_progressAlertTopBorder")}${bgIs(hex)}`, BG),
-];
 const cpCaption = (hex: string): string => `${c("CaptureBaseDefault_subtitle")} ${c("TextElement_content")}${colorIs(hex)}`;
-/** HUD hex (compass, minimap, log): inline `--border-color` / `--bg-color`. */
+/** Capture hex (world marker, compass, minimap, log): inline `--border-color` / `--bg-color`. */
 const hexBorder = (val: string): string => `${c("BaseHexElement_base")}${inl(`--border-color: ${val}`)} ${c("BaseHexElement_framePath")}`;
 const hexBg = (val: string): string => `${c("BaseHexElement_base")}${inl(`--bg-color: ${val}`)} ${c("BaseHexElement_bg")}`;
-const rgbaRaw = (hex: string, a: string): string => `rgba(${rgbOf(hex).replace(/ /g, "")}, ${a})`;
+/** The world point marker is a capture hex inside `WorldBaseMarker_base`, on the base_indicators page. */
+const WM = c("WorldBaseMarker_base");
 const arrow = (val: string): string => `${c("BaseStatus_baseWrapper")}${inl(`--arrow-color: ${val}`)} ${c("BaseStatus_arrow")}`;
 const statusLabel = (val: string): string => `${c("BaseStatusLabel_base")}${inl(`--label-color: ${val}`)} ${c("BaseStatusLabel_status")}`;
 
@@ -412,27 +409,27 @@ const CAPTURE: Section = {
     {
       key: "cp_fill",
       label: "Point Marker: Fill",
+      hint: "The fill grows with the capture progress. Neutral is the empty hex behind it.",
       states: [
-        st("neutral", "Neutral", "#172026", [t(BI, cpPath(fillIs("#172026")), FILL)]),
-        { ...st("ally", "Ally Held", GAME.ally.dark, [t(BI, cpPath(fillIs(GAME.ally.dark)), FILL)]), team: "ally", shade: "dark" },
-        { ...st("enemy", "Enemy Held", GAME.enemy.dark, [t(BI, cpPath(fillIs(GAME.enemy.dark)), FILL)]), team: "enemy", shade: "dark" },
+        st("neutral", "Neutral", "#535353", [t(BI, `${WM} ${c("BaseHexElement_bgMask")}`, "background-color: {c@0.6}")]),
+        ...teamStates(["ally", "enemy"], "base", (tm) => [t(BI, `${WM} ${hexBg(rgbaRaw(GAME[tm].base, "0.6"))}`, "background-color: {c@0.6}")]),
+        { ...st("contested", "Contested", YELLOW, [t(BI, `${WM} ${hexBg(rgbaRaw(YELLOW, "0.6"))}`, "background-color: {c@0.6}")]), team: "contested", shade: "dark" },
       ],
     },
     {
       key: "cp_ring",
-      label: "Point Marker: Capture Ring",
-      states: teamStates(["ally", "enemy"], "base", (tm) => [
-        t(BI, cpPath(strokeIs(GAME[tm].base)), STROKE),
-        ...cpAlert(GAME[tm].base),
-      ]),
+      label: "Point Marker: Border",
+      states: [
+        st("neutral", "Neutral", "#D0CBC4", [t(BI, `${WM} ${hexBorder("#D0CBC4")}`, STROKE)]),
+        ...teamStates(["ally", "enemy"], "base", (tm) => [t(BI, `${WM} ${hexBorder(GAME[tm].base)}`, STROKE)]),
+        { ...st("contested", "Contested", YELLOW, [t(BI, `${WM} ${hexBorder(YELLOW)}`, STROKE)]), team: "contested", shade: "dark" },
+        st("activating", "Activating", "#84858B", [t(BI, `${WM} ${hexBorder("#84858B")}`, STROKE)]),
+      ],
     },
     {
       key: "cp_letter",
       label: "Point Marker: Letter",
-      states: [
-        st("normal", "Normal", WHITE, [t(BI, c("WorldBaseMarker_label"), COLOR)]),
-        st("activating", "Activating", GREEN, [t(BI, c("WorldBaseMarker_label__activating"), COLOR)]),
-      ],
+      states: [st("normal", "Normal", WHITE, [t(BI, `${WM} ${c("BaseHexElement_label")} ${c("TextElement_content")}`, COLOR)])],
     },
     {
       key: "cp_caption",
@@ -897,13 +894,6 @@ const GUNNERY: Section = {
       xform: [{ page: HUD, sel: c("CrosshairAim_centeredMark") }],
     },
     {
-      key: "reticle",
-      label: "Reticle",
-      hint: "Raster image: the colour replaces its own shading.",
-      states: [st("color", "Reticle", "#FFFFFF", [t(HUD, c("DefaultReticle_base"), TINT)])],
-      xform: [{ page: HUD, sel: c("DefaultReticle_base") }],
-    },
-    {
       key: "front_sight",
       label: "Front Sight",
       hint: "Raster cursor.",
@@ -1080,15 +1070,18 @@ const GUNNERY: Section = {
     },
     {
       key: "sights",
-      label: "Missile & Tracker Sights",
+      label: "Tracker & Impulse Sights",
       states: [
-        st("color", "Lines", WHITE, [
-          t(HUD, c("GuidedMissileReticle_line"), BG),
+        st("color", "Tracker Lines", WHITE, [
           t(HUD, c("TargetTrackerSight_crossbar"), BG),
           t(HUD, c("TargetTrackerSight_stem"), BG),
           t(HUD, c("TargetTrackerSight_leftStroke"), BG),
           t(HUD, c("TargetTrackerSight_rightStroke"), BG),
           t(HUD, c("TargetTrackerSight_crossingPoint"), BG),
+        ]),
+        st("impulse", "Impulse Shot Lines", GREEN, [
+          t(HUD, c("LinesReticle_line"), "background-color: {c@0.5}"),
+          t(HUD, c("LinesReticle_dot"), "background-color: {c@0.5}"),
         ]),
       ],
     },
@@ -1122,35 +1115,17 @@ const GUNNERY: Section = {
     },
     {
       key: "railgun",
-      label: "Railgun Charge",
+      label: "Railgun Aim",
+      hint: "The crosshair is a raster image: the colour replaces its own shading.",
       states: [
-        st("low", "Low", WHITE, [
-          t(HUD, c("RailGunAim_progressPath__low"), BG),
-          t(HUD, c("RailGunAim_progressPath__lowReady"), BG),
-          t(HUD, c("RailGunAim_chargeLevel1__lowReady"), BG),
+        st("aim", "Crosshair", "#FFFFFF", [
+          t(HUD, c("RailGunAim_crosshair"), TINT),
+          t(HUD, c("RailGunAim_crosshairLine"), TINT),
+          t(HUD, c("RailGunHyperchargeAim_crosshair"), TINT),
         ]),
-        st("normal", "Charged", "#FFDF78", [
-          t(HUD, c("RailGunAim_progressPath__normal"), BG),
-          t(HUD, c("RailGunAim_progressPath__normalReady"), BG),
-          t(HUD, c("RailGunAim_chargeLevel1__normalReady"), BG),
-          t(HUD, c("RailGunAim_chargeLevel2__normalReady"), BG),
-          t(HUD, c("RailGunAim_chargeLevel1__high"), BG),
-          t(HUD, c("RailGunAim_chargeLevel2__high"), BG),
-          t(HUD, c("FrontSight_railGunBack__normal"), BG),
-        ]),
-        st("over", "Overcharged / Paused", GAME.enemy.base, [
-          t(HUD, c("RailGunAim_progressPath__high"), BG),
-          t(HUD, c("RailGunAim_progressPath__overcharged"), BG),
-          t(HUD, c("RailGunAim_progressPath__paused"), BG),
-          t(HUD, c("RailGunAim_chargeLevel1__overcharged"), BG),
-          t(HUD, c("RailGunAim_chargeLevel2__overcharged"), BG),
-          t(HUD, c("RailGunAim_chargeLevel3__overcharged"), BG),
-          t(HUD, c("RailGunAim_chargeLevel1__paused"), BG),
-          t(HUD, c("RailGunAim_chargeLevel2__paused"), BG),
-          t(HUD, c("RailGunAim_chargeLevel3__paused"), BG),
-          t(HUD, c("RailGunAim_overchargeLabelText"), COLOR),
-          t(HUD, c("FrontSight_railGunBack__overcharged"), BG),
-        ]),
+        st("pulses", "Hypercharge Pulses", GREEN, [t(HUD, c("RailGunHyperchargeAim_trianglePulseLine"), "background: {c}")]),
+        st("normal", "Front Sight: Charged", "#FFDF78", [t(HUD, c("FrontSight_railGunBack__normal"), BG)]),
+        st("over", "Front Sight: Overcharged", GAME.enemy.base, [t(HUD, c("FrontSight_railGunBack__overcharged"), BG)]),
       ],
     },
     {
@@ -1200,6 +1175,8 @@ const abilityStates = (id: string, label: string, hex: string): State =>
     t(HUD, abilityBorder(hex), BORDER),
     t(HUD, abilityBorder(rgbaRaw(hex, "0.4")), "border-color: {c@0.4}"),
   ]);
+/** Each charge state writes its bar colours as inline custom properties on the bar root, so a part is matched through the root's value. */
+const chargeBar = (prop: string, val: string, part: string): string => `${c("ShotChargeProgress_base")}${inl(`--${prop}: ${val}`)} ${c(part)}`;
 
 const PLAYER: Section = {
   id: "player",
@@ -1272,6 +1249,36 @@ const PLAYER: Section = {
         st("silenced", "Silenced", GAME.enemy.base, [t(HUD, c("SilenceState_icon"), BG)]),
       ],
       xform: [{ page: HUD, sel: c("AbilityPanel_base") }],
+    },
+    {
+      key: "role_charge",
+      label: "Role Ability Charge",
+      hint: "The two bars either side of the crosshair.",
+      // The overcharge value has both value classes, so "value_high" must come after "value" to win.
+      states: [
+        st("charge", "Charge", "#FFFFFF", [t(HUD, chargeBar("bar-progress-color", "#FFFFFF", "ShotChargeProgress_progressInner"), BG)]),
+        st("track", "Track", "#FFFFFF", [t(HUD, chargeBar("bar-bg-color", rgbaRaw("#FFFFFF", "0.3"), "ShotChargeProgress_progress"), "background-color: {c@0.3}")]),
+        st("caps", "End Caps", "#FFFFFF", [t(HUD, chargeBar("bar-cap-color", "#FFFFFF", "ShotChargeProgress_staticCap"), BG)]),
+        st("tip", "Charge Tip", YELLOW, [t(HUD, chargeBar("progress-cap-color", YELLOW, "ShotChargeProgress_progressCap"), BG)]),
+        st("active", "Active", YELLOW, [t(HUD, chargeBar("bar-progress-color", YELLOW, "ShotChargeProgress_progressInner"), BG)]),
+        st("spent", "Spent Charge", "#FFDF78", [
+          t(HUD, c("ShotChargeProgress_spentDelta"), BG),
+          t(HUD, `${c("ShotChargeProgress_spentDelta")} ${c("ConsumeIndicator_underlay")}`, "background-image: linear-gradient(180deg, transparent 0%, {c} 30%, {c} 70%, transparent 100%)"),
+        ]),
+        st("cooldown", "Cooldown", "#FFFFFF", [
+          t(HUD, chargeBar("bar-progress-color", rgbaRaw("#FFFFFF", "0.5"), "ShotChargeProgress_progressInner"), "background-color: {c@0.5}"),
+        ]),
+        st("timer", "Cooldown Time", WHITE, [t(HUD, `${c("ShotChargeIndicatorWidget_base")} cooldown-timer ${c("TextElement_base")}`, COLOR)]),
+        st("over", "Overcharge", ORANGE, [t(HUD, chargeBar("bar-progress-color", ORANGE, "ShotChargeProgress_progressInner"), BG)]),
+        st("over_track", "Overcharge: Track", "#FFDF78", [
+          t(HUD, chargeBar("bar-bg-color", "#FFDF78", "ShotChargeProgress_progress"), BG),
+          t(HUD, chargeBar("progress-cap-color", "#FFDF78", "ShotChargeProgress_progressCap"), BG),
+        ]),
+        st("over_caps", "Overcharge: Caps", GAME.enemy.base, [t(HUD, chargeBar("bar-cap-color", GAME.enemy.base, "ShotChargeProgress_staticCap"), BG)]),
+        st("value", "Overcharge Value", YELLOW, [t(HUD, c("ShotChargeIndicatorWidget_overchargeValue"), COLOR)]),
+        st("value_high", "Overcharge Value: Above 50%", ORANGE, [t(HUD, c("ShotChargeIndicatorWidget_overchargeValue__charged"), COLOR)]),
+      ],
+      xform: [{ page: HUD, sel: c("ShotChargeIndicatorWidget_base") }],
     },
     {
       key: "equipment",

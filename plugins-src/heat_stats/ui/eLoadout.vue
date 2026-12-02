@@ -53,7 +53,7 @@ const MODULE_SLOTS = 6;
 const EQUIPMENT_SLOTS = 2;
 const PERK_SLOTS = 4;
 
-type PartKind = "module" | "equipment" | "perk" | "talisman" | "camo" | "outfit";
+type PartKind = "module" | "equipment" | "perk" | "talisman" | "camo" | "style" | "outfit";
 
 interface Slot {
   key: string;
@@ -143,7 +143,12 @@ function groups(l: BattleLoadout | null): Group[] {
       slots: known ? positioned("perk", l!.perks, PERK_SLOTS) : unknown("perk", PERK_SLOTS),
     },
     { id: "talisman", label: t("battles.talisman"), slots: cosmetic("talisman", known && l!.cosmetics, l?.talisman ?? null) },
-    { id: "camo", label: camoLabel(l?.camo?.kind), slots: cosmetic("camo", known && l!.cosmetics, l?.camo ?? null) },
+    {
+      id: "camo",
+      label: camoLabel(l?.camo?.kind),
+      // A 3D style pack has its own ids and art table, apart from the 2D camos.
+      slots: cosmetic(l?.camo?.kind === "style" ? "style" : "camo", known && l!.cosmetics, l?.camo ?? null),
+    },
     {
       id: "outfit",
       label: t("battles.outfit"),

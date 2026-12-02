@@ -1,0 +1,29 @@
+{
+  "plugin_id": "heat_streaks",
+  "name": "HEAT Streaks",
+  "version": "1.0.0",
+  "author": "AETERNAL",
+  "description": "",
+  "min_host_version": "5.1.1",
+  "game_versions": ["1.2.2"],
+  "permissions": {
+    "game_overrides": { "reason": "Applies the chosen preset" }
+  },
+  "override": {
+    "format": 1,
+    "presets": [
+      { "id": "a13_streak_hot_barrel_sheen_sweep_emerald", "name": "XM1 90 Streak: Hot Barrel & Sheen Sweep Emerald", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_sheen_sweep_emerald" },
+      { "id": "a13_streak_hot_barrel_sheen_sweep_lightning_blue", "name": "XM1 90 Streak: Hot Barrel & Sheen Sweep Emerald", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_sheen_sweep_lightning_blue" },
+      { "id": "a13_streak_hot_barrel_sheen_sweep_lavender", "name": "XM1 90 Streak: Hot Barrel & Sheen Sweep Lavender", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_sheen_sweep_lavender" },
+      { "id": "a13_streak_hot_barrel_sheen_sweep_myst_purple", "name": "XM1 90 Streak: Hot Barrel & Sheen Sweep Orange", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_sheen_sweep_myst_purple" },
+      { "id": "a13_streak_hot_barrel_sheen_sweep_vibrant_orange", "name": "XM1 90 Streak: Hot Barrel Orange & Sheen Sweep Orange", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_sheen_sweep_vibrant_orange" },
+      { "id": "a13_streak_hot_barrel_sheen_sweep_red", "name": "XM1 90 Streak: Hot Barrel & Sheen Sweep Red", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_sheen_sweep_red" },
+      { "id": "a13_streak_hot_barrel_lightning_emerald", "name": "XM1 90 Streak: Hot Barrel & Lightning Emerald", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_lightning_emerald" },
+      { "id": "a13_streak_hot_barrel_lightning_vibrant_orange", "name": "XM1 90 Streak: Hot Barrel & Lightning Vibrant Orange", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_lightning_vibrant_orange" },
+      { "id": "a13_streak_hot_barrel_lightning_mystery_purple", "name": "XM1 90 Streak: Hot Barrel & Lightning Mystery Purple", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_lightning_mystery_purple" },
+      { "id": "a13_streak_hot_barrel_lightning_blue", "name": "XM1 90 Streak: Hot Barrel & Lightning Blue", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_lightning_blue" },
+      { "id": "a13_streak_hot_barrel_lightning_crimson_red", "name": "XM1 90 Streak: Hot Barrel & Lightning Crimson Red", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_lightning_crimson_red" },
+      { "id": "a13_streak_hot_barrel_lightning_lavender", "name": "XM1 90 Streak: Hot Barrel & Lightning Lavender", "kind": "prefab", "dir": "overrides/a13_streak_hot_barrel_lightning_lavender" }
+    ]
+  }
+}

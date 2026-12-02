@@ -1,7 +1,7 @@
 {
   "format": "fuse-override/1",
   "name": "Default",
-  "created": "2026-11-26T18:59:10.283Z",
+  "created": "2026-12-02T16:21:21.302Z",
   "pack": "aa_override.zip",
   "entries": [
     ".assets/output/canny_cat7eefe4e2b047fa63f2073f59aec24ed2.dds",
@@ -39,56 +39,56 @@
   ],
   "originals": {
     ".assets/output/tv_missile_body83d17c3db88ce3b0c569ac565851f3f4.client.scene": {
-      "size": 2866,
-      "sha256": "d1627f5b8ca244d64e7eed24b77f258ce186ecaadb501c90fc8fc542fdad290b"
+      "size": 2814,
+      "sha256": "bad57d6551df5a5709c0cb4d4f1e22e28268bde5ef64a7158934cb190a232386"
     },
     ".assets/output/grand_slam_bomb_shell_projectile9f669eac95edfdc0d4e5d3279f746820.client.scene": {
       "size": 1704,
       "sha256": "13b01ef24b540179b18853937c80f03fa8e9e4fa9f049b04f6f7c2ca3ab153e7"
     },
     ".assets/output/grand_slam_explosion_initd51151d5d94e5a460a0e39bc17f7d522.client.scene": {
-      "size": 4821,
-      "sha256": "9192359c6e371d1399e064301d80f02fceb9e8d1f278ec416034c991e25aa5af"
+      "size": 4758,
+      "sha256": "46604f56feae1e17da4659acbe18d84ebf6452871606496bd6421320d00dbb78"
     },
     ".assets/output/fire_spot_01a34f24b78cacb70d05080fa1cbbefc5d.client.scene": {
-      "size": 5632,
-      "sha256": "b832b6673bbae064669a3905d8d05f74a00b240e039420c96120904ad676000b"
+      "size": 5631,
+      "sha256": "fa1f5537febc45e4fe4fba448c4ca12360d5e0d77473c321b287affd3c7f1694"
     },
     ".assets/output/napalm_fire_spot_01dd5e83f030fee2dedd5d9f7d2b7ac2cf.client.scene": {
-      "size": 6356,
-      "sha256": "9c2c2c79ebcaa301de5413f710ef4c9df65d47d5d79bd92b28f6d5cfa6e8e60b"
+      "size": 6314,
+      "sha256": "2c4da3b15ab2fb593abeaac5b8ceccc0d315cf18321ac700fa2bbd9df01fd14b"
     },
     ".assets/output/e_grease_base_world_effectb384344db283a1b81429b13fdb4b6db1.client.scene": {
-      "size": 3743,
-      "sha256": "b608c3450cb973d145e1d31b2ca7edfd17332f0271f52b0dc7757d820d591f41"
+      "size": 3887,
+      "sha256": "c91fbca5da98a8cadf1bb1d11e171d3335ca67ded10522e79c0b8a37503bc903"
     },
     ".assets/output/system_hack_laser_beam_on_tank_fx8b4e02d1d55618d0aca7280f01777c86.client.scene": {
-      "size": 7576,
-      "sha256": "bc5703859456083c242d8f20bd444267570739be858f158ae830073d4c561675"
+      "size": 7546,
+      "sha256": "a01340726dd843b4d9ec30ccc74dca7f175939a56fc0673bc191d03c8cab5c09"
     },
     ".assets/output/contracts_strike_projectilef7f9c7a5639e7731ef91cf02a410f812.client.scene": {
       "size": 676,
       "sha256": "66034105e0f769900609e4a8d2811e363430069c32161d60d101e4bf288bd55e"
     },
     ".assets/output/155mm_he_artillery_shell_projectile5c14325a6bf573dfb6088c3fb7291103.client.scene": {
-      "size": 775,
-      "sha256": "66c6d8f4ed2d74ddbb8f3c5cb660c48dfd9d6d5ce9fb3c9fad0d0eb681fdd0ad"
+      "size": 776,
+      "sha256": "24417e3735874a09477fcab4d2dd8aecd24c5b756bb281d247874e827cef49e4"
     },
     ".assets/output/203mm_he_artillery_shell_projectilee11e5fb4f78468cfac31f2abceb1a093.client.scene": {
-      "size": 913,
-      "sha256": "e92d46c3c35220dfbc58a373875d575401e549741f690fe21f55560f5a7f8c3b"
+      "size": 916,
+      "sha256": "c9346decc6d0affe6cd1a664f972dc9a72703c8770abf83739c937286e0bd4d0"
     },
     ".assets/output/emp_ball446d00a952e2602a38450f41d98c7cd5.client.scene": {
       "size": 1182,
       "sha256": "a304d754b34e309b9129210859482960533d9741d8136c809d897d68d4cb01f1"
     },
     ".assets/output/e_tesla_discs_placeable_effect7e768646deea47464901f85bbc4ced52.client.scene": {
-      "size": 5439,
-      "sha256": "7e3ba46710f6bacc81578d11c3ff01bf2b7ae612ec9649a6a4cf5086611d0c6c"
+      "size": 5449,
+      "sha256": "87e6bfcfecfd03af57c121527561b7b72a9fd3bbd00e0491ed61039395e63914"
     },
     ".assets/output/bastion_softcover3f6a96f80f133693af583300de7fd212.client.scene": {
-      "size": 2967,
-      "sha256": "01ff45c6a1b76f49a336005f4f2843c844431e1ef545839da51fcc911456a81e"
+      "size": 3112,
+      "sha256": "07ede8b3c27eba12cc2ac0f51d9bd4e8dba0759a1855e5562a43f37973919bae"
     },
     ".assets/output/top_missile_attack_effectf612b284e16b9f1c76b9b7cad2b5dfad.client.scene": {
       "size": 1732,
@@ -103,28 +103,28 @@
       "sha256": "0a72c836b578b2ce9f6a4ec3aeeccbfc46beb98177df707dd9d4fe1d6f44acbd"
     },
     ".assets/output/emp_trap9bd3db6254fd5af1b8584695186d1ff0.client.scene": {
-      "size": 4174,
-      "sha256": "4afee4f69b98726dad907d652b36b90379c797f5008c2d4a6662c0c8b554d8dd"
+      "size": 4358,
+      "sha256": "214d17f69c269722bf86c9c9e2c403cd76576633b3898f50c2dc69c24368f652"
     },
     ".assets/output/tow_atgm_missile_projectile57a32c81689b38ea87d000df1414d443.client.scene": {
-      "size": 1183,
-      "sha256": "01ba1c36ef32ee3443608b957ab3604ec59ae875b1f65a89231d739f0ab17542"
+      "size": 1202,
+      "sha256": "9af8d3c4f6ea92d4d2e5768c638986a603de2cdf43ec5cfcb8b84771a7c5f000"
     },
     ".assets/output/tow_atgm_he_missile_projectile99559d5b1a67d9e88ec10aa17237d536.client.scene": {
-      "size": 329,
-      "sha256": "ea08ebdfaaa8e1d55b067472389a6e580907e846b3e89383249a57ff74b9f98b"
+      "size": 347,
+      "sha256": "a2de3f0df4d960da1eb52a4c2baf3570f49c08b2fb6f62e5d28cfedffc54d462"
     },
     ".assets/output/suppression_strike_he_missile_projectile32a28642b8035c8fc8dd407b22872340.client.scene": {
       "size": 393,
       "sha256": "518547ff63c94028ab8789c396ae40799af13fdd533ac480e928179eba38ca7c"
     },
     ".assets/output/e_smart_mine_effect4fc81f5dab42e4f10ed09a9ca97b6db5.client.scene": {
-      "size": 4854,
-      "sha256": "c4585bcf7ca842368d869d85ac68364bf8c0f7fbe1df603ba589afac77e18cc8"
+      "size": 5065,
+      "sha256": "6a72ab32590c6fb79646c8278e4c9e3503d6af4482c125a387a21fb3ce66ddeb"
     },
     ".assets/output/e_recon_probe_effect2d080ff892ebc97ec1cec9425bec21ab.client.scene": {
-      "size": 2082,
-      "sha256": "78bb7f6e68c6a06911d165f376775d372f706b9ee1bff3745e8440d8b6a6fa0b"
+      "size": 2133,
+      "sha256": "5dab40b4a3d5e0f5a4c78d02b1f000fbbf8c737ff79ae5137a5c14e694d32f26"
     }
   },
   "added": [

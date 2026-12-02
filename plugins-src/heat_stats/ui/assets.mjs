@@ -1,9 +1,20 @@
 import { inject } from "vue";
-import { EQUIPMENT, MODULES, PERKS, TALISMANS } from "./partIndex.mjs";
+import { CAMOS, EQUIPMENT, MODULES, OUTFITS, PERKS, STYLES, TALISMANS } from "./partIndex.mjs";
 
 export const ASSETS = Symbol("heatStatsAssets");
 
-const PARTS = { module: MODULES, equipment: EQUIPMENT, perk: PERKS, talisman: TALISMANS };
+const PARTS = {
+  module: MODULES,
+  equipment: EQUIPMENT,
+  perk: PERKS,
+  talisman: TALISMANS,
+  camo: CAMOS,
+  style: STYLES,
+  outfit: OUTFITS,
+};
+
+/** Technical names whose render has another file name. In 1.3 the XM1 90 is `a13_xm1_90`. */
+const TANK_ART = { a13_xm1_90: "a13_chrysler_xm1_ares_90" };
 
 /** map_slug is the folder of the game's match background, /ui/assets/worlds/<slug>/. */
 const MAPS = {
@@ -24,9 +35,9 @@ export function createAssets(state) {
   return {
     logo: () => `${root()}/HSLogo.svg`,
     /** Vehicle keys are the slugs the renders are named after: `gb01_challenger`. */
-    tank: (key) => (key ? `${root()}/tanks/${key}.png` : ""),
+    tank: (key) => (key ? `${root()}/tanks/${TANK_ART[key] ?? key}.webp` : ""),
 
-    agent: (name) => (name ? `${root()}/agents/${String(name).toLowerCase()}.png` : ""),
+    agent: (name) => (name ? `${root()}/agents/${String(name).toLowerCase()}.webp` : ""),
 
     /** Tag group icons; the slug is the file name, so it is also what the DB stores. */
     tag: (name) => (name ? `${root()}/icons/tags/${name}.svg` : ""),
@@ -34,7 +45,7 @@ export function createAssets(state) {
     role: (role, outline = false) =>
       role ? `${root()}/classes/${String(role).toLowerCase()}${outline ? "_outline" : ""}.svg` : "",
 
-    /** A loadout part by kind and game id: module, equipment, perk or talisman. "" when there is no art. */
+    /** A loadout part by kind and game id: module, equipment, perk, talisman, camo, style or outfit. "" when there is no art. */
     part: (kind, id) => {
       const file = PARTS[kind]?.[id];
       return file ? `${root()}/${file}` : "";

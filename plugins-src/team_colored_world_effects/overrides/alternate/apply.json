@@ -1,0 +1,62 @@
+{
+  "format": "fuse-override/1",
+  "name": "Alternate",
+  "created": "2026-12-02T16:35:18.055Z",
+  "pack": "aa_override.zip",
+  "entries": [
+    ".assets/output/fire_spot_01a34f24b78cacb70d05080fa1cbbefc5d.client.scene",
+    ".assets/output/system_hack_laser_beam_on_tank_fx8b4e02d1d55618d0aca7280f01777c86.client.scene",
+    ".assets/output/system_hack_pulse_fx_allyd3ef3b8eedb358285639fc48170e4d0f.client.scene",
+    ".assets/output/puddle_02_teamally154441c874a601fcc91fef3ca4f0683c.material",
+    ".assets/output/puddle_02_teamenemy45992df2ebc43c428bfe1d43d93858b5.material",
+    ".assets/output/e_grease_base_world_effectb384344db283a1b81429b13fdb4b6db1.client.scene",
+    ".assets/output/napalm_fire_spot_01dd5e83f030fee2dedd5d9f7d2b7ac2cf.client.scene"
+  ],
+  "originals": {
+    ".assets/output/fire_spot_01a34f24b78cacb70d05080fa1cbbefc5d.client.scene": {
+      "size": 5631,
+      "sha256": "fa1f5537febc45e4fe4fba448c4ca12360d5e0d77473c321b287affd3c7f1694"
+    },
+    ".assets/output/system_hack_laser_beam_on_tank_fx8b4e02d1d55618d0aca7280f01777c86.client.scene": {
+      "size": 7546,
+      "sha256": "a01340726dd843b4d9ec30ccc74dca7f175939a56fc0673bc191d03c8cab5c09"
+    },
+    ".assets/output/system_hack_pulse_fx_allyd3ef3b8eedb358285639fc48170e4d0f.client.scene": {
+      "size": 4659,
+      "sha256": "77a8a85ce5335ec304a8108bc6b5f86635e825677311c9842fa7e80ec00c61c3"
+    },
+    ".assets/output/e_grease_base_world_effectb384344db283a1b81429b13fdb4b6db1.client.scene": {
+      "size": 3887,
+      "sha256": "c91fbca5da98a8cadf1bb1d11e171d3335ca67ded10522e79c0b8a37503bc903"
+    },
+    ".assets/output/napalm_fire_spot_01dd5e83f030fee2dedd5d9f7d2b7ac2cf.client.scene": {
+      "size": 6314,
+      "sha256": "2c4da3b15ab2fb593abeaac5b8ceccc0d315cf18321ac700fa2bbd9df01fd14b"
+    }
+  },
+  "added": [
+    ".assets/output/puddle_02_teamally154441c874a601fcc91fef3ca4f0683c.material",
+    ".assets/output/puddle_02_teamenemy45992df2ebc43c428bfe1d43d93858b5.material"
+  ],
+  "project": [
+    {
+      "op": "dependencies",
+      "asset": "/effects/effects_proto/prefabs/world_effects/fire_spot_01.prefab",
+      "dependencies": [
+        "/effects/effects_proto/prefabs/world_effects/fire_particles_area/fire_particles_area.prefab"
+      ]
+    }
+  ],
+  "origin": {
+    "plugin": "team_colored_world_effects",
+    "preset": "alternate",
+    "sources": [
+      "fire_spot_01 · fire puddle var 1",
+      "system_hack_laser_beam_on_tank_fx · Main",
+      "system_hack_pulse_fx_ally",
+      "Grease team colors",
+      "e_grease_base_world_effect · Main",
+      "napalm_fire_spot_01 · napalm var 1"
+    ]
+  }
+}

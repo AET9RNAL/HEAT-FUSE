@@ -91,7 +91,7 @@
       secondary_loader: _loaders.secondary ? _loaders.secondary.tagName.toLowerCase() : null,
       reload_timer:     _first(document.querySelector('reload-timer-widget'), ['common-reload-timer', 'machine-gun-reload-timer',
                           'he-secondary-reload-timer', 'mim-missiles-reload-timer', 'reloading-pause']),
-      reticle:          _first(document.querySelector('reticle-widget'), ['guided-missile-reticle', 'default-reticle'])
+      reticle:          _first(document.querySelector('reticle-widget'), ['lines-reticle'])
     };
 
     // JS presentation models carry a counter (DefaultLoaderAppearance3). Each widget names

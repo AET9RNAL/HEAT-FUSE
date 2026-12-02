@@ -67,11 +67,17 @@ const AGENT_NAMES: Record<string, string> = {
   "1": "EMBER",
   "2": "KENT",
   "3": "CHOPPER",
+  "4": "ANANSI",
   "5": "REAPER",
   "8": "RAKETA",
+  "12": "UDARNIK",
+  "15": "RAY",
+  "27": "BLITZ",
   "28": "HOUND",
   "29": "FLAIR",
   "30": "FUZZER",
+  "31": "GAMBIT",
+  "32": "SOMMELIER",
   "33": "TWISTER",
 };
 

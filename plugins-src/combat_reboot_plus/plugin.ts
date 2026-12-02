@@ -57,7 +57,6 @@ type Phase = "charge" | "cooldown";
 /** Calibration-only phase lengths, so a full charge, the trigger and the cooldown all show while positioning. */
 const SIM_SPAN_S: Record<Phase, number> = { charge: 5, cooldown: 5 };
 
-/** The Figma frame's size; the overlay scales it to whatever box it's given. */
 const DEFAULT_W = 225;
 const DEFAULT_H = 44;
 

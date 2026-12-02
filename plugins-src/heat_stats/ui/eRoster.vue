@@ -114,9 +114,9 @@ function cards(side: "ally" | "enemy"): Card[] {
   }));
 }
 
-const CLASSES = ["assault", "defender", "marksman"];
+const CLASSES = ["assault", "defender", "marksman", "support"];
 
-/** Only the three classes have an icon; a mask that 404s would paint a solid block. */
+/** Only the four classes have an icon; a mask that 404s would paint a solid block. */
 function roleIcon(role: string | null): string {
   const raw = String(role ?? "").toLowerCase();
   const key = CLASSES.find((c) => raw.includes(c));

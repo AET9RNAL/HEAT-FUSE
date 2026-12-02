@@ -31,7 +31,7 @@ const props = withDefaults(
 );
 
 const assetRoot = computed(() => `${props.assetBase ?? ""}/assets`);
-const CLASS_ROLES = new Set(["assault", "defender", "marksman"]);
+const CLASS_ROLES = new Set(["assault", "defender", "marksman", "support"]);
 
 function classIconUrl(role: string): string | undefined {
   return CLASS_ROLES.has(role) ? `${assetRoot.value}/icons/class/${role}.svg` : undefined;

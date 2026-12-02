@@ -97,20 +97,35 @@ interface SimCell extends Cell {
   score: number;
 }
 
+/** Vehicle id -> art slug, from the 1.3 hangar specs. The harvest from topPlayersModel adds ids the game adds later. */
 const SLUG_SEED: Record<string, string> = {
   "1": "a01_chrysler_xm1_volcano",
   "2": "a13_chrysler_xm1_ares_90",
   "3": "a02_m1e1_120",
+  "5": "a14_m60a1",
   "8": "g11_leopard2k_st",
+  "13": "r02_t_72a",
   "24": "gb01_challenger",
+  "25": "a10_m1_railgun",
+  "26": "g06_leopard2fk_atgm",
   "34": "a07_hstv_l",
   "39": "a12_alvt",
+  "40": "a03_m60a3",
   "41": "r01_t_62a",
   "42": "g01_leopard_1_a6_120",
   "53": "a08_m3_bradley",
+  "56": "r08_object_287",
   "97": "a05_m551a1_sheridan",
+  "98": "a17_m1150_abv",
+  "99": "f05_amx_10_rc",
   "100": "g07_marder1a3",
   "101": "a20_m60a2",
+  "103": "a09_losat",
+};
+
+/** Technical names whose art file has another name. In 1.3 the XM1 90 is `a13_xm1_90`. */
+const SLUG_ART: Record<string, string> = {
+  a13_xm1_90: "a13_chrysler_xm1_ares_90",
 };
 
 // Fallback resolver
@@ -133,6 +148,51 @@ const DISPLAY_SLUGS: Record<string, string> = {
   "Marder 1A3": "g07_marder1a3",
   "T-72SH": "r02_t_72a",
   "M60A3E2": "a03_m60a3",
+  "T-62AV": "r01_t_62a",
+  "M1R": "a10_m1_railgun",
+  "M1150 ABV": "a17_m1150_abv",
+  "LOSAT": "a09_losat",
+};
+
+/**
+ * 1.3 agent art: `frontmanIcon` lies in `/ui/assets/frontmen/pc_NNN/`, so its file name no longer names the agent.
+ * The art folder and the agent id both map to the agent's file under assets/agents.
+ */
+const AGENT_BY_ART: Record<string, string> = {
+  pc_000: "sommelier",
+  pc_001: "kent",
+  pc_002: "raketa",
+  pc_003: "reaper",
+  pc_004: "chopper",
+  pc_005: "ember",
+  pc_006: "hound",
+  pc_007: "fuzzer",
+  pc_008: "flair",
+  pc_009: "twister",
+  pc_010: "gambit",
+  pc_011: "ray",
+  pc_012: "anansi",
+  pc_014: "blitz",
+  pc_015: "udarnik",
+};
+
+/** Agent id from the loc key `frontmen.specs.frontmen.<id>.name` -> the agent's file under assets/agents. */
+const AGENT_BY_ID: Record<string, string> = {
+  "1": "ember",
+  "2": "kent",
+  "3": "chopper",
+  "4": "anansi",
+  "5": "reaper",
+  "8": "raketa",
+  "12": "udarnik",
+  "15": "ray",
+  "27": "blitz",
+  "28": "hound",
+  "29": "flair",
+  "30": "fuzzer",
+  "31": "gambit",
+  "32": "sommelier",
+  "33": "twister",
 };
 
 /** Callsigns are punctuated inconsistently across builds; the art is not. */
@@ -147,14 +207,14 @@ const SIM_NAMES = [
   "RIVERA", "OKONKWO", "SVEN", "TAKEDA", "MERCER",
 ];
 /** Ally / enemy role rosters for the calibration battle. */
-const SIM_ROLES = ["marksman", "marksman", "assault", "defender", "defender"];
+const SIM_ROLES = ["marksman", "assault", "defender", "defender", "support"];
 
 // Leader = top `score` 
 const LEAD_MIN = 1;
 const LEAD_REL = 0.05;
 const LEAD_ABS = 25;
 
-const CLASS_ORDER = ["marksman", "assault", "defender"];
+const CLASS_ORDER = ["marksman", "assault", "defender", "support"];
 const classRank = (role: string): number => {
   const i = CLASS_ORDER.indexOf(role);
   return i === -1 ? CLASS_ORDER.length : i;
@@ -371,7 +431,8 @@ export class HudScoreboardPlugin extends FusePlugin {
     const fresh = this.rd("sb_vehicle_slugs") as Record<string, string> | undefined;
     if (!fresh || typeof fresh !== "object") return;
     let changed = false;
-    for (const [id, slug] of Object.entries(fresh)) {
+    for (const [id, tech] of Object.entries(fresh)) {
+      const slug = tech ? (SLUG_ART[tech] ?? tech) : tech;
       if (slug && this.slugMap[id] !== slug) {
         this.slugMap[id] = slug;
         changed = true;
@@ -466,14 +527,15 @@ export class HudScoreboardPlugin extends FusePlugin {
     );
     for (const w of sorted) {
       // First candidate that has art wins
+      const harvested = w.vehicle_id != null ? this.slugMap[String(w.vehicle_id)] : undefined;
       const candidates = [
-        w.vehicle_id != null ? this.slugMap[String(w.vehicle_id)] : undefined,
+        harvested ? (SLUG_ART[harvested] ?? harvested) : undefined,
         w.vehicle_disp ? DISPLAY_BY_KEY[displayKey(w.vehicle_disp)] : undefined,
       ];
       const cell: Cell = {
         tank: candidates.find((slug) => slug && this.knownTanks.has(slug)) ?? null,
         marks: this.marksFor(w.name),
-        agent: w.agent_icon && this.knownAgents.has(w.agent_icon) ? w.agent_icon : null,
+        agent: this.agentArt(w),
         role: w.role,
         dead: w.is_dead === 1,
         respawning: w.respawning === 1,
@@ -492,6 +554,14 @@ export class HudScoreboardPlugin extends FusePlugin {
     const roles = [...byRole.keys()].sort((a, b) => classRank(a) - classRank(b));
     if (reverse) roles.reverse();
     return roles.map((role) => ({ role, cells: byRole.get(role)! }));
+  }
+
+  /** The agent's file under assets/agents: the icon's own name, else its 1.3 art folder, else the agent id. */
+  private agentArt(w: Warrior): string | null {
+    const folder = w.agent_icon ? /^(pc_\d{3})/.exec(w.agent_icon)?.[1] : undefined;
+    const id = w.agent ? /frontmen\.(\d+)\./.exec(w.agent)?.[1] : undefined;
+    const candidates = [w.agent_icon, folder ? AGENT_BY_ART[folder] : undefined, id ? AGENT_BY_ID[id] : undefined];
+    return candidates.find((name): name is string => !!name && this.knownAgents.has(name)) ?? null;
   }
 
   private pick<T>(pool: T[], not?: T): T | undefined {

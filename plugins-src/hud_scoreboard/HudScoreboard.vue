@@ -57,7 +57,7 @@ const teamVars = computed(() => ({
 const allyCells = computed(() => board.value.allies.flatMap((g) => g.cells));
 const enemyCells = computed(() => board.value.enemies.flatMap((g) => g.cells));
 
-const CLASS_ROLES = new Set(["assault", "defender", "marksman"]);
+const CLASS_ROLES = new Set(["assault", "defender", "marksman", "support"]);
 function classIconUrl(role: string): string | undefined {
   return CLASS_ROLES.has(role) ? `${assetRoot.value}/icons/class/${role}.svg` : undefined;
 }
