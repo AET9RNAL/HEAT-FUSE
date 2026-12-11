@@ -12,10 +12,10 @@ import { useGamePresets } from '../../composables/useGamePresets'
 import { useI18n } from '../../composables/useI18n'
 import { eventBus } from '../../events/eventBus'
 import { overrideView, type OverrideView } from '../../utils/overrideState'
-import { FEEDS, GC, WIRED, gameMismatch, loadLayout, saveLayout, wireDrop, type Pt, type WireOp } from './gameChanges'
+import { FEEDS, GC, WIRED, gameCompat, loadLayout, saveLayout, wireDrop, type Pt, type WireOp } from './gameChanges'
 
 const { t } = useI18n()
-const { openPresets, pick } = useGamePresets()
+const { openPresets, pick, toggle } = useGamePresets()
 const appStore = useAppStore()
 const pluginsStore = usePluginsStore()
 const { held, heldAny } = useGameChanges()
@@ -173,14 +173,20 @@ function notifyOff() {
     eventBus.emit('notification', { message: t('components.plugin.overrides.startFuse'), type: 'warning' })
 }
 
-/** Link: the last pick, else the manifest default, else the preset screen opens. */
+/**
+ * Link: the last pick, else the manifest default of each group, else the preset screen opens. A plugin with more than
+ * one pick opens the screen, so a link never drops picks.
+ */
 function link(r: Row) {
     if (linked(r)) return
     if (!connected.value) return notifyOff()
-    const ok = (id: string | null | undefined) => !!id && r.p.overrides!.presets.some(x => x.id === id && !x.problem)
-    const target = ok(r.v.presetId) ? r.v.presetId : r.p.overrides!.presets.find(x => x.isDefault && !x.problem)?.id ?? null
-    if (target) void pick(r.p.plugin_id, target)
-    else open(r.p.plugin_id)
+    const o = r.p.overrides!
+    if (o.picks.length > 1) return open(r.p.plugin_id)
+    const ok = (id: string | null | undefined) => !!id && o.presets.some(x => x.id === id && !x.problem)
+    if (ok(r.v.presetId)) return void pick(r.p.plugin_id, r.v.presetId)
+    const defaults = o.presets.filter(x => x.isDefault && !x.problem).map(x => x.id)
+    if (!defaults.length) return open(r.p.plugin_id)
+    for (const id of defaults) void toggle(r.p.plugin_id, id, true)
 }
 
 function unlink(r: Row) {
@@ -391,7 +397,7 @@ const heldLines = computed<string[]>(() => {
     return lines
 })
 
-const canRemoveAll = computed(() => heldAny.value || rows.value.some(r => r.v.presetId !== null))
+const canRemoveAll = computed(() => heldAny.value || rows.value.some(r => r.v.presetId !== null || r.v.pickCount > 0))
 const removeState = ref<SystemState>('idle')
 
 async function removeAll() {
@@ -532,7 +538,7 @@ onBeforeUnmount(() => {
                 <eGameNode
                     :plugin="r.p"
                     :view="r.v"
-                    :mismatch="gameMismatch(r.p, appStore.gameVersion)"
+                    :game-state="gameCompat(r.p)"
                     :selected="edgeSel === r.p.plugin_id"
                     @port="(ev, side) => onNodePort(ev, r, side)"
                 />

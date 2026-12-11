@@ -32,8 +32,16 @@ export interface OverridePreset {
     problem: string | null
     /** Null for a package without a known kind. */
     kind: OverridePresetKind | null
-    /** The manifest default: FUSE uses it until the user picks a preset. */
+    /** The manifest default of its group: FUSE uses it until the user picks a preset. */
     isDefault: boolean
+    /** The group id, or "" for no group. All presets with no group form one group. */
+    group: string
+}
+
+/** A manifest group: FUSE applies at most one of its presets. */
+export interface OverrideGroup {
+    id: string
+    name: string
 }
 
 export interface OverrideStatus {
@@ -44,10 +52,27 @@ export interface OverrideStatus {
     removing?: boolean
 }
 
-/** The override part of a plugin. `active` is null while the runtime is down: only the runtime knows it. */
+/**
+ * The override part of a plugin. `active` is the pick in the worst state, and null while the runtime is down: only
+ * the runtime knows the state. `picks` has one status for each picked preset. `blocked`: preset -> why FUSE refuses it.
+ */
 export interface PluginOverrides {
     presets: OverridePreset[]
+    groups: OverrideGroup[]
     active: OverrideStatus | null
+    picks: OverrideStatus[]
+    blocked: Record<string, string>
+}
+
+/** Fills the fields that an older runtime or the Electron scan leaves out. */
+export function normalizeOverrides(o: Partial<PluginOverrides> & { presets?: Array<Partial<OverridePreset>> }): PluginOverrides {
+    return {
+        presets: (o.presets ?? []).map(p => ({ ...p, group: p.group ?? '' }) as OverridePreset),
+        groups: o.groups ?? [],
+        active: o.active ?? null,
+        picks: o.picks ?? [],
+        blocked: o.blocked ?? {},
+    }
 }
 
 export interface PluginRecord {
@@ -88,6 +113,7 @@ export const usePluginsStore = defineStore('plugins', () => {
         if (has_runtime !== undefined) rest.hasRuntime = has_runtime
         if (game_versions !== undefined) rest.gameVersions = game_versions
         if (min_host_version !== undefined) rest.minHostVersion = min_host_version
+        if (rest.overrides) rest.overrides = normalizeOverrides(rest.overrides)
         const schema = rawSchema !== undefined ? normalizeConfigSchema(rawSchema) : undefined
         const idx = plugins.value.findIndex(p => p.plugin_id === data.plugin_id)
         if (idx >= 0) {
@@ -110,16 +136,16 @@ export const usePluginsStore = defineStore('plugins', () => {
                 filePath: data.filePath,
                 checksum: data.checksum,
                 hasRuntime: rest.hasRuntime,
-                overrides: data.overrides ?? null,
+                overrides: rest.overrides ?? null,
                 gameVersions: rest.gameVersions ?? [],
                 minHostVersion: rest.minHostVersion ?? null,
             })
         }
     }
 
-    function setOverrides(id: string, overrides: PluginOverrides) {
+    function setOverrides(id: string, overrides: Partial<PluginOverrides>) {
         const plugin = plugins.value.find(p => p.plugin_id === id)
-        if (plugin) plugin.overrides = overrides
+        if (plugin) plugin.overrides = normalizeOverrides(overrides)
     }
 
     /** The `result` of a JSON-RPC reply, or its error as `{ ok: false, error }`. */
@@ -129,7 +155,21 @@ export const usePluginsStore = defineStore('plugins', () => {
         return (reply.result ?? {}) as T
     }
 
-    /** Picks a preset, or null for none. Needs the runtime: it asks for consent and checks the game files. */
+    /**
+     * Adds a preset to the plugin's picks (it replaces the pick of its group), or takes it out. Needs the runtime: it
+     * asks for consent, refuses a blocked preset and checks the game files.
+     */
+    async function pickOverride(id: string, preset: string, on: boolean): Promise<{ ok: boolean; error?: string }> {
+        const { connected, send } = useFuseConnection()
+        if (!connected.value) return { ok: false, error: 'FUSE is off' }
+        // The call waits while the consent card is up.
+        const result = rpcResult<{ ok?: boolean; overrides?: PluginOverrides; error?: string }>(
+            await send('override.pick', { plugin_id: id, preset, on }, 120_000))
+        if (result.ok && result.overrides) setOverrides(id, result.overrides)
+        return { ok: !!result.ok, error: result.error }
+    }
+
+    /** Replaces all picks of the plugin with one preset, or with none for null. Needs the runtime. */
     async function selectOverride(id: string, preset: string | null): Promise<{ ok: boolean; status?: OverrideStatus; error?: string }> {
         const { connected, send } = useFuseConnection()
         if (!connected.value) return { ok: false, error: 'FUSE is off' }
@@ -247,7 +287,7 @@ export const usePluginsStore = defineStore('plugins', () => {
                     ? r.hotkeys as PluginHotkey[]
                     : existing?.hotkeys ?? [],
                 // The runtime's snapshot has the state and the problems: keep it over the manifest list.
-                overrides: existing?.overrides?.active ? existing.overrides : r.overrides,
+                overrides: existing?.overrides?.active ? existing.overrides : r.overrides ? normalizeOverrides(r.overrides) : r.overrides,
             })
         }
     }
@@ -274,7 +314,7 @@ export const usePluginsStore = defineStore('plugins', () => {
         upsert, remove, setStatus, resetRuntimeStatuses,
         updateConfigValue, updateHotkey, setOverrides,
         setEnabled, setPluginConfig, configAction, rebindHotkey,
-        selectOverride, removeAllOverrides,
+        selectOverride, pickOverride, removeAllOverrides,
         scan, watchHostConfig, unwatchHostConfig,
     }
 })

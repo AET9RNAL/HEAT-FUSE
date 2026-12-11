@@ -10,8 +10,13 @@ export type DependencySpec = string[] | Record<string, string>;
 /** The override part of a manifest: prebuilt game file packs that FUSE puts into the game. */
 export interface OverrideManifest {
   format?: number;
-  /** `kind`: what the preset changes. `default: true` on one preset: FUSE uses it before the user picks one. */
-  presets?: Array<{ id?: string; name?: string; dir?: string; preview?: string; kind?: string; default?: boolean }>;
+  /** The groups of presets that exclude each other. A preset names its group with `group`. */
+  groups?: Array<{ id?: string; name?: string }>;
+  /**
+   * `kind`: what the preset changes. `default: true` on one preset of a group: FUSE uses it before the user picks
+   * one. A preset with no `group` belongs to the one group of all such presets.
+   */
+  presets?: Array<{ id?: string; name?: string; dir?: string; preview?: string; kind?: string; default?: boolean; group?: string }>;
 }
 
 export interface Manifest {

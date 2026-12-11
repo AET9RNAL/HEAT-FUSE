@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch, provide } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, provide, toRef } from 'vue'
 import { motion } from 'motion-v'
 import Icons from '../ui/Icons.vue'
 import eThrobber from '../ui/eThrobber.vue'
@@ -17,7 +17,10 @@ import { useFuseConnection } from '../../composables/useFuseConnection'
 import { useI18n } from '../../composables/useI18n'
 import { eventBus } from '../../events/eventBus'
 import { useKeybindCapture } from '../../composables/useKeybindCapture'
-import { overrideView, TONE_COLOR } from '../../utils/overrideState'
+import { overrideView, presetLabel, presetView, TONE_COLOR } from '../../utils/overrideState'
+import { useGameChanges } from '../../composables/useGameChanges'
+import { ALL_GROUPS, usePresetBrowser, type BrowserGroup } from '../../composables/usePresetBrowser'
+import { useLazyPreviews } from '../../composables/useLazyPreviews'
 
 const store = usePluginsStore()
 const appStore = useAppStore()
@@ -263,27 +266,39 @@ function getCombo(action: string): string {
 const overrides = computed(() => props.plugin.overrides
     ? overrideView(props.plugin.overrides, appStore.gameRunning)
     : null)
-const presets = computed(() => props.plugin.overrides?.presets ?? [])
+const pluginRef = toRef(props, 'plugin')
+const {
+    query: presetQuery,
+    open: openGroup,
+    grouped,
+    groups,
+    sections: presetSections,
+    total: presetTotal,
+    hitCount,
+    searching,
+    split,
+} = usePresetBrowser(pluginRef)
+const { held } = useGameChanges()
+const heldSet = computed(() => new Set(held.value?.pack?.presets ?? []))
+const rowView = (id: string) => presetView(props.plugin.overrides!, props.plugin.plugin_id, id, appStore.gameRunning, heldSet.value)
+const pad = (n: number) => String(n).padStart(2, '0')
+const shortText = (kind: string) => t(`components.plugin.overrides.short.${kind}`)
 
-/** The preset id in flight, null for "None". Undefined while no pick runs. */
-const picking = ref<string | null | undefined>(undefined)
+/** The preset id in flight. Undefined while no pick runs. */
+const picking = ref<string | undefined>(undefined)
 /** The pick takes long: the consent card is up on the stage. */
 const slowPick = ref(false)
 const pickError = ref('')
-const canPick = computed(() => connected.value && picking.value === undefined)
+const canPick = computed(() => connected.value && picking.value === undefined && overrides.value?.kind !== 'unknown')
 
-function isPicked(id: string | null): boolean {
-    const v = overrides.value
-    return !!v && v.kind !== 'unknown' && v.presetId === id
-}
-
-async function pick(id: string | null) {
-    if (!canPick.value || isPicked(id)) return
+/** Adds a preset to its group (it replaces the group's pick), or takes it out. */
+async function toggle(id: string, on: boolean) {
+    if (!canPick.value) return
     picking.value = id
     pickError.value = ''
     const slow = setTimeout(() => { slowPick.value = true }, 700)
     try {
-        const result = await store.selectOverride(props.plugin.plugin_id, id)
+        const result = await store.pickOverride(props.plugin.plugin_id, id, on)
         if (!result.ok) pickError.value = result.error ?? ''
     } catch (e) {
         pickError.value = e instanceof Error ? e.message : String(e)
@@ -294,21 +309,32 @@ async function pick(id: string | null) {
     }
 }
 
-const previews = ref<Record<string, string>>({})
+function onRow(id: string) {
+    const v = rowView(id)
+    if (v.state === 'blocked' || v.state === 'problem') return
+    void toggle(id, v.state !== 'picked')
+}
 
-// Previews load when the tab opens, one package read for each image.
-watch(() => [activeTab.value, props.plugin.filePath, presets.value.map(p => p.preview).join('|')] as const, async ([tab, file]) => {
-    if (tab !== 'overrides' || !file) return
-    for (const p of presets.value) {
-        if (!p.preview || previews.value[p.id]) continue
-        const url = await window.pluginsAPI.readPreview(file, p.preview)
-        if (url) previews.value = { ...previews.value, [p.id]: url }
-    }
-}, { immediate: true })
+function onNone(g: BrowserGroup) {
+    if (g.pick?.preset) void toggle(g.pick.preset, false)
+}
+
+/** The line under a preset name: its state, why FUSE refuses it, or nothing. */
+function rowDesc(id: string): { text: string; tone: string } | null {
+    const v = rowView(id)
+    if (v.state === 'picked') return { text: shortText(v.kind), tone: v.tone }
+    if (v.state === 'removing') return { text: shortText(v.kind), tone: 'wait' }
+    if (v.state === 'blocked') return { text: v.reason, tone: 'muted' }
+    if (v.state === 'problem') return { text: v.reason, tone: 'bad' }
+    return null
+}
+
+const presetScroll = ref<HTMLElement | null>(null)
+const { previews, track } = useLazyPreviews(pluginRef, presetScroll)
 
 const overrideText = computed(() => {
     const v = overrides.value
-    return v ? t(`components.plugin.overrides.text.${v.kind}`, { preset: v.presetName }) : ''
+    return v ? t(`components.plugin.overrides.text.${v.kind}`, { preset: presetLabel(v, props.plugin.name) }) : ''
 })
 const showReason = computed(() => {
     const v = overrides.value
@@ -453,7 +479,7 @@ const showReason = computed(() => {
                     </div>
 
                     <!-- Game changes tab -->
-                    <div v-else-if="activeTab === 'overrides' && overrides" class="panel-body">
+                    <div v-else-if="activeTab === 'overrides' && overrides" ref="presetScroll" class="panel-body">
                         <p class="section-desc">{{ t('components.plugin.overrides.intro') }}</p>
 
                         <motion.div
@@ -471,42 +497,94 @@ const showReason = computed(() => {
                             </div>
                         </motion.div>
 
-                        <div class="config-category-label">{{ t('components.plugin.overrides.presets') }}</div>
+                        <div class="preset-search">
+                            <Icons kind="search" size="small" color="var(--text-muted)" />
+                            <input
+                                v-model="presetQuery"
+                                class="preset-search-input"
+                                :placeholder="t('apphome.gameChanges.searchPlaceholder')"
+                                spellcheck="false"
+                            >
+                            <span class="entry-desc" :class="{ main: searching }">
+                                {{ searching ? t('apphome.gameChanges.hitsOf', { hits: hitCount, count: presetTotal }) : presetTotal }}
+                            </span>
+                            <button v-if="searching" class="search-clear" @click="presetQuery = ''">
+                                <Icons kind="cross" size="small" color="var(--text-muted)" />
+                            </button>
+                        </div>
 
-                        <button
-                            class="preset-row"
-                            :class="{ picked: isPicked(null) }"
-                            :disabled="!canPick"
-                            @click="pick(null)"
-                        >
-                            <span class="preset-thumb"><Icons kind="reset" size="normal" /></span>
-                            <span class="preset-body">
-                                <span class="entry-label">{{ t('components.plugin.overrides.none') }}</span>
-                                <span class="entry-desc">{{ t('components.plugin.overrides.noneDesc') }}</span>
-                            </span>
-                            <eThrobber v-if="picking === null" active />
-                            <Icons v-else-if="isPicked(null)" kind="checkmark" size="small" class="preset-check" />
-                        </button>
+                        <div v-if="grouped" class="group-chips">
+                            <button
+                                class="group-chip"
+                                :class="{ selected: openGroup === ALL_GROUPS }"
+                                @click="openGroup = ALL_GROUPS"
+                            >
+                                <span>{{ t('apphome.gameChanges.all') }}</span>
+                                <span class="chip-count">{{ searching ? hitCount : presetTotal }}</span>
+                            </button>
+                            <button
+                                v-for="g in groups"
+                                :key="g.id || '-'"
+                                class="group-chip"
+                                :class="{ selected: openGroup === g.id, faded: searching && !g.hits.length }"
+                                @click="openGroup = g.id"
+                            >
+                                <span class="slot" :class="g.pick ? `tone-${g.pickTone}` : 'empty'" />
+                                <span>{{ g.name }}</span>
+                                <span class="chip-count">{{ searching ? g.hits.length : g.presets.length }}</span>
+                            </button>
+                        </div>
 
-                        <button
-                            v-for="p in presets"
-                            :key="p.id"
-                            class="preset-row"
-                            :class="{ picked: isPicked(p.id) }"
-                            :disabled="!canPick || !!p.problem"
-                            @click="pick(p.id)"
-                        >
-                            <span class="preset-thumb">
-                                <img v-if="previews[p.id]" :src="previews[p.id]" class="preset-img" alt="" />
-                                <Icons v-else kind="missingImage" size="normal" />
-                            </span>
-                            <span class="preset-body">
-                                <span class="entry-label">{{ p.name }}</span>
-                                <span v-if="p.problem" class="entry-desc state-reason">{{ p.problem }}</span>
-                            </span>
-                            <eThrobber v-if="picking === p.id" active />
-                            <Icons v-else-if="isPicked(p.id)" kind="checkmark" size="small" class="preset-check" />
-                        </button>
+                        <p v-if="!presetSections.length" class="section-desc">{{ t('apphome.gameChanges.noMatch', { query: presetQuery }) }}</p>
+
+                        <template v-for="g in presetSections" :key="g.id || '-'">
+                            <div class="config-category-label">
+                                <span>{{ grouped ? `${pad(g.index)} ${g.name}` : t('components.plugin.overrides.presets') }}</span>
+                                <span v-if="g.pick" :class="`tone-${g.pickTone}`">{{ shortText(g.pickKind) }}</span>
+                            </div>
+
+                            <button
+                                v-if="!searching"
+                                class="preset-row"
+                                :class="{ picked: !g.pick }"
+                                :disabled="!canPick || !g.pick"
+                                @click="onNone(g)"
+                            >
+                                <span class="preset-thumb"><Icons kind="reset" size="normal" /></span>
+                                <span class="preset-body">
+                                    <span class="entry-label">{{ t('components.plugin.overrides.none') }}</span>
+                                    <span class="entry-desc">{{ t('components.plugin.overrides.noneDesc') }}</span>
+                                </span>
+                                <Icons v-if="!g.pick" kind="checkmark" size="small" class="preset-check" />
+                            </button>
+
+                            <button
+                                v-for="p in g.hits"
+                                :key="p.id"
+                                :ref="(el) => track(el, p)"
+                                class="preset-row"
+                                :class="[`state-${rowView(p.id).state}`, rowView(p.id).state === 'picked' ? `tone-${rowView(p.id).tone}` : '']"
+                                :disabled="!canPick || rowView(p.id).state === 'blocked' || rowView(p.id).state === 'problem'"
+                                @click="onRow(p.id)"
+                            >
+                                <span class="preset-thumb">
+                                    <img v-if="previews[p.id]" :src="previews[p.id]" class="preset-img" alt="" />
+                                    <Icons v-else kind="missingImage" size="normal" />
+                                </span>
+                                <span class="preset-body">
+                                    <span class="entry-label preset-name">
+                                        <span v-for="(part, i) in split(p.name)" :key="i" :class="{ hit: part.hit }">{{ part.text }}</span>
+                                    </span>
+                                    <span
+                                        v-if="rowDesc(p.id)"
+                                        class="entry-desc"
+                                        :class="`tone-${rowDesc(p.id)?.tone}`"
+                                    >{{ rowDesc(p.id)?.text }}</span>
+                                </span>
+                                <eThrobber v-if="picking === p.id" active />
+                                <Icons v-else-if="rowView(p.id).state === 'picked'" kind="checkmark" size="small" class="preset-check" />
+                            </button>
+                        </template>
 
                         <p v-if="!connected" class="section-desc">{{ t('components.plugin.overrides.startFuse') }}</p>
                         <p v-else-if="slowPick" class="section-desc">{{ t('components.plugin.overrides.waitingConsent') }}</p>
@@ -945,5 +1023,167 @@ const showReason = computed(() => {
 .preset-check {
     flex-shrink: 0;
     color: var(--light-green);
+}
+
+.preset-row.state-picked {
+    border-color: rgba(132, 255, 177, 0.35);
+    background: rgba(132, 255, 177, 0.05);
+}
+
+.preset-row.state-picked.tone-wait {
+    border-color: rgba(254, 255, 123, 0.35);
+    background: rgba(254, 255, 123, 0.05);
+}
+
+.preset-row.state-picked.tone-wait .preset-check {
+    color: var(--accent-600);
+}
+
+.preset-row.state-picked.tone-bad {
+    border-color: rgba(255, 106, 98, 0.35);
+    background: rgba(255, 106, 98, 0.05);
+}
+
+.preset-row.state-removing .preset-name {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.preset-row.state-blocked .preset-name,
+.preset-row.state-blocked .preset-thumb {
+    opacity: 0.5;
+}
+
+.preset-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.hit {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.tone-ok {
+    color: var(--light-green);
+}
+
+.tone-wait {
+    color: var(--accent-600);
+}
+
+.tone-bad {
+    color: var(--error-highlight);
+}
+
+.tone-muted {
+    color: var(--text-muted);
+}
+
+.main {
+    color: var(--text-main);
+}
+
+.preset-search {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 32px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    background: var(--black-2);
+    border: 1px solid var(--base-600);
+    corner-shape: bevel;
+    border-radius: 4px 0 4px 0;
+}
+
+.preset-search:focus-within {
+    border-color: var(--text-muted);
+}
+
+.preset-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font-family: var(--font-microcopy);
+    font-size: var(--secondary-font-size-4);
+    color: var(--text-main);
+    background: none;
+    border: none;
+    outline: none;
+}
+
+.preset-search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.search-clear {
+    display: flex;
+    padding: 2px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.group-chips {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.group-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    font-family: var(--font-microcopy);
+    font-size: var(--secondary-font-size-4);
+    color: var(--text-main);
+    background: none;
+    border: 1px solid var(--base-600);
+    corner-shape: bevel;
+    border-radius: 4px 0 4px 0;
+    cursor: pointer;
+}
+
+.group-chip.selected {
+    color: var(--black-1);
+    background: var(--text-main);
+    border-color: var(--text-main);
+}
+
+.group-chip.faded {
+    opacity: 0.45;
+}
+
+.chip-count {
+    color: var(--text-muted);
+}
+
+.group-chip.selected .chip-count {
+    color: var(--black-1);
+}
+
+.slot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+.slot.empty {
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid currentColor;
+    box-sizing: border-box;
+}
+
+.group-chip.selected .slot {
+    color: var(--black-1);
 }
 </style>

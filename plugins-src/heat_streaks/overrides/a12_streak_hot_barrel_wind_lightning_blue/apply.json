@@ -1,0 +1,227 @@
+{
+  "format": "fuse-override/1",
+  "name": "ALVT Streak: Hot Barrel & Wind Lightning Blue",
+  "created": "2026-12-11T23:11:23.720Z",
+  "pack": "aa_override.zip",
+  "entries": [
+    ".assets/output/a12_wind_fx68ce086faa434c3c718920ef11440d38.material",
+    ".assets/output/a12_wind_fx_t3f99ba1dd209977d8e77a2e903b81f5bc.material",
+    ".assets/output/blue_heat_lut_02294a9df380c66474eb730f675dcd0d7f27e129.dds",
+    ".assets/output/fade_tip_bright_end_dark_c1381e7419779226263d27c37c29ae1271f34433.dds",
+    ".assets/output/wisp_noise_5f3c21e2b50096af956964797ca0d1d7cd38e081.dds",
+    ".assets/output/blue_heat_lut_e512bd606f9bd4f85c22e7437bb9e58087f9616a.dds",
+    ".assets/output/fade_tip_bright_end_dark_cbe78166eaee9f7e96b2d21ce537f6017f84ba2b.dds",
+    ".assets/output/a12_wind_t2e1a8b74fc2154d764e6e76745eb2f961.client.scene",
+    ".assets/output/a12_wind_t333e1e360d1554628871d4e0aab44bef5.client.scene",
+    ".assets/output/a12_wind_controllerdba32b1a5ecba36b08a463c597556b21.client.scene",
+    ".assets/output/a12_pc_spawner_wind35cfefb014d84d56052b62b87fd2a105.client.scene",
+    ".assets/output/a12_wind_fx4b6f51780f1f9b8354a8c2ec6e75a020.mesh",
+    ".assets/output/a12_wind_fx_modeled84fbc09adc9aab78cbc507dab0982e.client.scene",
+    ".assets/output/a12_barrel_sleevea6ea636087641164b28b4f48055c2466.mesh",
+    ".assets/output/a12_barrel_sleeve_modeld65c5164510d72b0f54ce4a846e55e1d.client.scene",
+    ".assets/output/a12_haze_sleevee38b3ffd4820532e508eb4521e9fcc3f.mesh",
+    ".assets/output/a12_haze_sleeve_modelde7d3c5401cf1d6d659085a0ddec199c.client.scene",
+    ".assets/output/a12_tier141338592a50094de1e5183647052e399.client.scene",
+    ".assets/output/a12_heat_sleeve4e1c6638d3523c52a3f1a85830e07959.material",
+    ".assets/output/a12_heat_haze4557a8b93963de1b9e7b0956aea3b60e.material",
+    ".assets/output/blackbody_temperature3cae2d89ac0d9efbd46efdc87814b413.dds",
+    ".assets/output/sleeve_heat_gradbc5584d95b7f2d1425af6c9afad5b893.dds",
+    ".assets/output/zero_color_mt253fa68b67cabd7379051f9fa9d9f4c2.dds",
+    ".assets/output/noise_129bba955ba465c5da9cf254de8924837e.dds",
+    ".assets/output/noise_06cb89126be5bd4ebed0e36d9ec9c95855.dds",
+    ".assets/output/noise_07_normal54279721a12ea9df1e6064da5acc82cb.dds",
+    ".assets/output/gun_01cb7c508050a0c3fdb9bb957193fd83ef.client.scene",
+    ".assets/output/virtual_31b99756facf89874eadecddf8d617e2c893b692.dds"
+  ],
+  "originals": {
+    ".assets/output/gun_01cb7c508050a0c3fdb9bb957193fd83ef.client.scene": {
+      "size": 1171,
+      "sha256": "19ff46f06ea99b21590648d7eb1a6c4d8d42b53863d5d4f3feb01147f9ddb693"
+    }
+  },
+  "added": [
+    ".assets/output/a12_wind_fx68ce086faa434c3c718920ef11440d38.material",
+    ".assets/output/a12_wind_fx_t3f99ba1dd209977d8e77a2e903b81f5bc.material",
+    ".assets/output/blue_heat_lut_02294a9df380c66474eb730f675dcd0d7f27e129.dds",
+    ".assets/output/fade_tip_bright_end_dark_c1381e7419779226263d27c37c29ae1271f34433.dds",
+    ".assets/output/wisp_noise_5f3c21e2b50096af956964797ca0d1d7cd38e081.dds",
+    ".assets/output/blue_heat_lut_e512bd606f9bd4f85c22e7437bb9e58087f9616a.dds",
+    ".assets/output/fade_tip_bright_end_dark_cbe78166eaee9f7e96b2d21ce537f6017f84ba2b.dds",
+    ".assets/output/a12_wind_t2e1a8b74fc2154d764e6e76745eb2f961.client.scene",
+    ".assets/output/a12_wind_t333e1e360d1554628871d4e0aab44bef5.client.scene",
+    ".assets/output/a12_wind_controllerdba32b1a5ecba36b08a463c597556b21.client.scene",
+    ".assets/output/a12_pc_spawner_wind35cfefb014d84d56052b62b87fd2a105.client.scene",
+    ".assets/output/a12_wind_fx4b6f51780f1f9b8354a8c2ec6e75a020.mesh",
+    ".assets/output/a12_wind_fx_modeled84fbc09adc9aab78cbc507dab0982e.client.scene",
+    ".assets/output/a12_barrel_sleevea6ea636087641164b28b4f48055c2466.mesh",
+    ".assets/output/a12_barrel_sleeve_modeld65c5164510d72b0f54ce4a846e55e1d.client.scene",
+    ".assets/output/a12_haze_sleevee38b3ffd4820532e508eb4521e9fcc3f.mesh",
+    ".assets/output/a12_haze_sleeve_modelde7d3c5401cf1d6d659085a0ddec199c.client.scene",
+    ".assets/output/a12_tier141338592a50094de1e5183647052e399.client.scene",
+    ".assets/output/a12_heat_sleeve4e1c6638d3523c52a3f1a85830e07959.material",
+    ".assets/output/a12_heat_haze4557a8b93963de1b9e7b0956aea3b60e.material",
+    ".assets/output/blackbody_temperature3cae2d89ac0d9efbd46efdc87814b413.dds",
+    ".assets/output/sleeve_heat_gradbc5584d95b7f2d1425af6c9afad5b893.dds",
+    ".assets/output/zero_color_mt253fa68b67cabd7379051f9fa9d9f4c2.dds",
+    ".assets/output/noise_129bba955ba465c5da9cf254de8924837e.dds",
+    ".assets/output/noise_06cb89126be5bd4ebed0e36d9ec9c95855.dds",
+    ".assets/output/noise_07_normal54279721a12ea9df1e6064da5acc82cb.dds",
+    ".assets/output/virtual_31b99756facf89874eadecddf8d617e2c893b692.dds"
+  ],
+  "project": [
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/gen/blue_heat_lut_02294a9d.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/gen/fade_tip_bright_end_dark_c1381e74.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/gen/wisp_noise_5f3c21e2.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/gen/blue_heat_lut_e512bd60.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/gen/fade_tip_bright_end_dark_cbe78166.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_wind/models/a12_wind_fx.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_wind/prefabs/a12_wind_fx_model.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_wind/models/a12_wind_fx.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_wind/prefabs/a12_wind_t2.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_wind/prefabs/a12_wind_fx_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_wind/prefabs/a12_wind_t3.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_wind/models/a12_wind_fx.fbx",
+        "/fuse/a12_alvt_wind/prefabs/a12_wind_fx_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_hpt_barrel/models/a12_barrel_sleeve.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_hpt_barrel/prefabs/a12_barrel_sleeve_model.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_hpt_barrel/models/a12_barrel_sleeve.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_hpt_barrel/models/a12_haze_sleeve.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_hpt_barrel/prefabs/a12_haze_sleeve_model.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_hpt_barrel/models/a12_haze_sleeve.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_hpt_barrel/prefabs/a12_tier1.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_hpt_barrel/prefabs/a12_barrel_sleeve_model.prefab",
+        "/fuse/a12_alvt_hpt_barrel/prefabs/a12_haze_sleeve_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_wind/prefabs/a12_wind_controller.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_hpt_barrel/prefabs/a12_tier1.prefab",
+        "/fuse/a12_alvt_wind/prefabs/a12_wind_t2.prefab",
+        "/fuse/a12_alvt_wind/prefabs/a12_wind_t3.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/a12_alvt_wind/prefabs/a12_pc_spawner_wind.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_wind/prefabs/a12_wind_controller.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/blackbody_temperature.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/sleeve_heat_grad.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/zero_color_mt.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_12.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_06.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_07_normal.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/vehicles/american/a12_alvt/a12_alvt_fbx/prefabs/gun_01/gun_01.prefab",
+      "dependencies": [
+        "/fuse/a12_alvt_wind/prefabs/a12_pc_spawner_wind.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/gen/virtual_31b99756.png",
+      "dependencies": []
+    }
+  ],
+  "origin": {
+    "plugin": "heat_streaks",
+    "preset": "a12_streak_hot_barrel_wind_lightning_blue",
+    "sources": [
+      "HEAT Streaks ALVT Wind",
+      "a12_alvt Wind",
+      "a12_alvt Hot Barrel · 13",
+      "HEAT Streaks ALVT Hot Barrel · 13",
+      "gun_01 · ALVT Wind",
+      "Texture Library"
+    ]
+  }
+}

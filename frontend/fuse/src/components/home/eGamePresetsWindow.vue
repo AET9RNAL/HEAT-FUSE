@@ -7,7 +7,7 @@ import { useGamePresets } from '../../composables/useGamePresets'
 import { Dynamics } from '../../composables/useMotion'
 
 const pluginsStore = usePluginsStore()
-const { open, picking, slowPick, pickError, close, pick } = useGamePresets()
+const { open, picking, slowPick, pickError, close, toggle } = useGamePresets()
 
 const plugin = computed(() => {
     const id = open.value?.id
@@ -41,8 +41,8 @@ function onBackdrop(e: MouseEvent) {
     if (surfaceEl.value && !surfaceEl.value.contains(e.target as Node)) close()
 }
 
-function pickPreset(preset: string | null) {
-    if (plugin.value) void pick(plugin.value.plugin_id, preset)
+function togglePreset(preset: string, on: boolean) {
+    if (plugin.value) void toggle(plugin.value.plugin_id, preset, on)
 }
 
 function onKey(e: KeyboardEvent) {
@@ -83,7 +83,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
                         :slow-pick="slowPick"
                         :pick-error="pickError"
                         @back="close"
-                        @pick="pickPreset"
+                        @toggle="togglePreset"
                     />
                 </motion.div>
             </div>

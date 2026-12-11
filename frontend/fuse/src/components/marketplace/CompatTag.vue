@@ -1,5 +1,14 @@
+<script lang="ts">
+/**
+ * ok: it fits, or there is nothing to compare. unknown: the file is not marked for the player's game version, and it
+ * can still work. incompatible: it does not run here.
+ */
+export type CompatState = 'ok' | 'unknown' | 'incompatible'
+</script>
+
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useAppStore } from '../../stores/app'
 import { useI18n } from '../../composables/useI18n'
 import { compareVersions, type PluginType } from '../../utils/registry-api'
 import Icons, { type IconKind } from '../ui/Icons.vue'
@@ -17,11 +26,26 @@ const props = withDefaults(defineProps<{
     fuse?: string | null
     /** Runtime, override or hybrid. Null hides the type item. */
     pluginType?: PluginType | null
-    /** The player's game version is not in `game`. */
-    mismatch?: boolean
-}>(), { game: () => [], fuse: null, pluginType: null, mismatch: false })
+    /** Null: from the player's game version. A caller that knows more (the runtime's check) passes the state. */
+    gameState?: CompatState | null
+    /** Null: from the FUSE version that runs. */
+    fuseState?: CompatState | null
+}>(), { game: () => [], fuse: null, pluginType: null, gameState: null, fuseState: null })
 
 const { t } = useI18n()
+const appStore = useAppStore()
+
+const game = computed<CompatState>(() => {
+    if (props.gameState) return props.gameState
+    const mine = appStore.gameVersion
+    return mine && !props.game.includes(mine) ? 'unknown' : 'ok'
+})
+
+const fuseCheck = computed<CompatState>(() => {
+    if (props.fuseState) return props.fuseState
+    const running = appStore.backendVersion
+    return props.fuse && running && compareVersions(props.fuse, running) > 0 ? 'incompatible' : 'ok'
+})
 
 const sorted = computed(() => [...props.game].sort(compareVersions))
 
@@ -32,24 +56,34 @@ const gameText = computed(() => {
     return l.length === 1 ? l[0] : `${l[0]}–${l[l.length - 1]}`
 })
 
-const gameTip = computed(() => sorted.value.length
-    ? t('registry.compat.gameTip', { list: sorted.value.join(', ') })
-    : t('registry.compat.gameNone'))
-const fuseTip = computed(() => props.fuse
-    ? t('registry.compat.fuseTip', { version: props.fuse })
-    : t('registry.compat.fuseNone'))
+const gameTip = computed(() => {
+    const base = sorted.value.length
+        ? t('registry.compat.gameTip', { list: sorted.value.join(', ') })
+        : t('registry.compat.gameNone')
+    if (game.value === 'incompatible') return `${base}. ${t('registry.compat.gameIncompatible')}`
+    if (game.value === 'unknown') return `${base}. ${t('registry.compat.gameUnknown', { version: appStore.gameVersion })}`
+    return base
+})
+/** The icon on a filled state mark is black. "" keeps the icon's own colors. */
+const markColor = (state: CompatState): string => (state === 'ok' ? '' : 'var(--black-1)')
+
+const fuseTip = computed(() => {
+    if (!props.fuse) return t('registry.compat.fuseNone')
+    if (fuseCheck.value === 'incompatible') return t('registry.compat.fuseIncompatible', { version: props.fuse, current: appStore.backendVersion })
+    return t('registry.compat.fuseTip', { version: props.fuse })
+})
 </script>
 
 <template>
     <span class="ct">
         <span v-tip="gameTip" class="ct-item">
-            <span class="ct-mark"><Icons kind="heatLogo" size="small" /></span>
-            <span class="ct-ver" :class="{ 'ct-bad': mismatch }">{{ gameText }}</span>
+            <span class="ct-mark" :class="`ct-${game}`"><Icons kind="heatLogo" size="small" :color="markColor(game)" /></span>
+            <span class="ct-ver" :class="`ct-${game}`">{{ gameText }}</span>
         </span>
         <span class="ct-notch" aria-hidden="true" />
         <span v-tip="fuseTip" class="ct-item">
-            <span class="ct-mark"><Icons kind="app-icon" size="small" /></span>
-            <span class="ct-ver">{{ fuse ? `≥ ${fuse}` : '—' }}</span>
+            <span class="ct-mark" :class="`ct-${fuseCheck}`"><Icons kind="app-icon" size="small" :color="markColor(fuseCheck)" /></span>
+            <span class="ct-ver" :class="`ct-${fuseCheck}`">{{ fuse ? `≥ ${fuse}` : '—' }}</span>
         </span>
         <template v-if="pluginType">
             <span class="ct-notch" aria-hidden="true" />
@@ -99,6 +133,16 @@ const fuseTip = computed(() => props.fuse
     border-radius: 5px 0 5px 0;
 }
 
+.ct-mark.ct-unknown {
+    background: var(--warning-color);
+    border-color: var(--warning-color);
+}
+
+.ct-mark.ct-incompatible {
+    background: var(--error-base);
+    border-color: var(--error-base);
+}
+
 .ct-ver {
     font-family: var(--font-microcopy);
     font-size: var(--secondary-font-size-4);
@@ -108,8 +152,12 @@ const fuseTip = computed(() => props.fuse
     white-space: nowrap;
 }
 
-.ct-ver.ct-bad {
-    color: var(--error-highlight);
+.ct-ver.ct-unknown {
+    color: var(--warning-color);
+}
+
+.ct-ver.ct-incompatible {
+    color: var(--error-base);
 }
 
 .ct-notch {

@@ -111,6 +111,9 @@ export type IconKind =
   | 'hangar'
   | 'world'
   | 'prefab'
+
+/** One number for each icon instance, shared by all of them. */
+let inlineCount = 0
 </script>
 
 <script setup lang="ts">
@@ -146,6 +149,10 @@ function sanitizeColor(color: string): string {
   return color.replace(/[^a-zA-Z0-9#(),.\s%\-]/g, '')
 }
 
+// An inline SVG shares the document's id space. Two copies of one icon give one clipPath id twice, and url(#id)
+// takes the first one, which can sit in a hidden tab: the clip then fails and the icon draws nothing.
+const uid = `i${++inlineCount}`
+
 const svgContent = computed(() => {
   if (!props.color) return ''
   const key = `../../assets/icons/${props.kind}.svg`
@@ -156,6 +163,9 @@ const svgContent = computed(() => {
   svg = svg.replace(/fill="(?!none)[^"]*"/g, `fill="${safeColor}"`)
   svg = svg.replace(/width="[^"]*"/, `width="${iconSize.value}"`)
   svg = svg.replace(/height="[^"]*"/, `height="${iconSize.value}"`)
+  svg = svg.replace(/\bid="([^"]+)"/g, `id="$1-${uid}"`)
+  svg = svg.replace(/url\(#([^)]+)\)/g, `url(#$1-${uid})`)
+  svg = svg.replace(/href="#([^"]+)"/g, `href="#$1-${uid}"`)
   return svg
 })
 </script>

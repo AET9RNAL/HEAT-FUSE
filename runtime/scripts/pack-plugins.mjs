@@ -88,15 +88,28 @@ async function packOne(id) {
 }
 
 const PRESET_KINDS = ["hangar", "world", "prefab"];
+const GROUP_ID_RE = /^[A-Za-z0-9_-]{1,48}$/;
 
-/** Each preset names its kind. At most one preset is the default. */
+/** Each preset names its kind, and its group from override.groups when it has one. At most one default per group. */
 function checkPresets(id, override) {
   const presets = Array.isArray(override.presets) ? override.presets : [];
+  if (override.groups !== undefined && !Array.isArray(override.groups)) throw new Error(`${id}: "override.groups" must be a list`);
+  const groups = new Set();
+  for (const g of override.groups ?? []) {
+    if (typeof g?.id !== "string" || !GROUP_ID_RE.test(g.id)) throw new Error(`${id}: override group id '${g?.id}' must match ${GROUP_ID_RE}`);
+    if (groups.has(g.id)) throw new Error(`${id}: override group '${g.id}' is listed twice`);
+    if (typeof g.name !== "string" || !g.name.trim()) throw new Error(`${id}: override group '${g.id}' needs a "name"`);
+    groups.add(g.id);
+  }
+  const defaults = new Set();
   for (const p of presets) {
     if (!PRESET_KINDS.includes(p?.kind)) throw new Error(`${id}: override preset '${p?.id}' needs "kind": ${PRESET_KINDS.join(" | ")}`);
     if (p.default !== undefined && typeof p.default !== "boolean") throw new Error(`${id}: override preset '${p.id}' "default" must be true or false`);
+    if (p.group !== undefined && !groups.has(p.group)) throw new Error(`${id}: override preset '${p.id}' names the group '${p.group}', which override.groups does not list`);
+    const group = p.group ?? "";
+    if (p.default === true && defaults.has(group)) throw new Error(`${id}: more than one override preset of group '${group}' has "default": true`);
+    if (p.default === true) defaults.add(group);
   }
-  if (presets.filter((p) => p.default === true).length > 1) throw new Error(`${id}: more than one override preset has "default": true`);
   if ("default" in override) throw new Error(`${id}: "override.default" moved: put "default": true on the preset`);
 }
 

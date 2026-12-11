@@ -101,11 +101,6 @@ function onCreator(e: MouseEvent) {
             <div class="card-foot">
                 <div class="card-tags">
                     <eBadge v-for="tag in project.tags.slice(0, 3)" :key="tag.id" :label="tag.label" :color="tag.color ?? undefined" />
-                    <span
-                        v-if="!preview && project.game_compatible === false && registry.playerGameVersion"
-                        v-tip="t('registry.card.notMarkedTip')"
-                        class="card-unmarked"
-                    >{{ t('registry.card.notMarked', { version: registry.playerGameVersion }) }}</span>
                 </div>
                 <eButton
                     v-if="preview || project.latest_file"
@@ -219,14 +214,6 @@ function onCreator(e: MouseEvent) {
     align-items: center;
     gap: var(--space-1);
     flex-wrap: wrap;
-}
-
-.card-unmarked {
-    font-family: var(--font-microcopy);
-    font-size: 10px;
-    text-transform: uppercase;
-    color: var(--accent-600);
-    opacity: 0.8;
 }
 
 .card-stats {

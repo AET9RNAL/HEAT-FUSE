@@ -1,0 +1,369 @@
+{
+  "format": "fuse-override/1",
+  "name": "T-62AV Streak: Hot Barrel & Lightning Vibrant Orange",
+  "created": "2026-12-11T23:11:23.720Z",
+  "pack": "aa_override.zip",
+  "entries": [
+    ".assets/output/r01_lightning_glow602f81d6552806528af4cd5d88f56fb9.mesh",
+    ".assets/output/r01_lightning_glow_modeleaefffc412bef02d9bfc92b182b6f3fd.client.scene",
+    ".assets/output/lightnings_02eb5e5e7c5308f49fd99f57f054b4b33b.dds",
+    ".assets/output/bolts_inkb9ce6f5c3ecc98577026a045d75598ab.dds",
+    ".assets/output/zero_color_mtea1d9211cfca83c536f8c7d4d56bb9e9.dds",
+    ".assets/output/lightning_green1aba737b28811c8cfc2b089178ac3746.dds",
+    ".assets/output/spark_01_grad3ba4387685bfe5857042ff7541d7f8db.dds",
+    ".assets/output/distortion5b77d2db058635518841978da3cacd1f.dds",
+    ".assets/output/r01_fx_arcs030813267532a82421105f8065c4cad8.client.scene",
+    ".assets/output/r01_fx_arcs_inkc8cc70c9d66481a2b519de97d086aa12.client.scene",
+    ".assets/output/r01_fx_chidori991816dfdb8c0fdda96973f9d9d67f88.client.scene",
+    ".assets/output/r01_fx_chidori_ink94a4dadef473e3ceaf7e43cebcf78f8e.client.scene",
+    ".assets/output/r01_fx_discharge0a72a227418722c8befc9266601c8de5.client.scene",
+    ".assets/output/r01_fx_discharge_inkbbb4b95a7b192a8f78df7fe37f05f035.client.scene",
+    ".assets/output/r01_fx_discharge_lighta09afafe7dfe0e464844a9fbe3d165b3.client.scene",
+    ".assets/output/r01_fx_senbon55b9f6536c1a9151bf51ac968adc3a7e.client.scene",
+    ".assets/output/r01_fx_sparksa58281597220d1e97af1c89560752525.client.scene",
+    ".assets/output/r01_fx_ion_shimmer6ce65b38986818b925e417ae15e5b85e.client.scene",
+    ".assets/output/r01_fx_ion_motes5d19785f08986467ece5660255b550a3.client.scene",
+    ".assets/output/r01_lightning_t221aa9eeda0651c9c0dc031a00a237b3b.client.scene",
+    ".assets/output/r01_lightning_t33d97f24dc6c77735c2f6362595262842.client.scene",
+    ".assets/output/r01_lightning_controller28dc15d64c739f187d668cd95f0a8b08.client.scene",
+    ".assets/output/r01_pc_spawner_lightning74511faff3482c77282e40f8b97cbd16.client.scene",
+    ".assets/output/r01_lightning_glow9b34639e2012871accabdccac84fd31c.material",
+    ".assets/output/a13_kent_green6eb2931397232a9af00bade66fd9e42e.dds",
+    ".assets/output/noise_mask_017a37926114ce6a65b6efae5c00e77294.dds",
+    ".assets/output/visibility_lut_01927a1933401adc63a2dc71e3eaf24310.dds",
+    ".assets/output/r01_heat_sleeve2ec9abf2df558a3ab54c358cc78de1d9.material",
+    ".assets/output/r01_heat_hazebb13d93c1ad61ade0fcdd5a493fac0ca.material",
+    ".assets/output/blackbody_temperature3cae2d89ac0d9efbd46efdc87814b413.dds",
+    ".assets/output/sleeve_heat_gradbc5584d95b7f2d1425af6c9afad5b893.dds",
+    ".assets/output/zero_color_mt253fa68b67cabd7379051f9fa9d9f4c2.dds",
+    ".assets/output/noise_129bba955ba465c5da9cf254de8924837e.dds",
+    ".assets/output/noise_06cb89126be5bd4ebed0e36d9ec9c95855.dds",
+    ".assets/output/noise_07_normal54279721a12ea9df1e6064da5acc82cb.dds",
+    ".assets/output/gun_01e3dd1a4eb9ef2eb33aa5392022b70284.client.scene",
+    ".assets/output/r01_barrel_sleevef74fe0f14f249e915df9ef377169288e.mesh",
+    ".assets/output/r01_barrel_sleeve_model2b43028de17743e98bd4c09e27037ff1.client.scene",
+    ".assets/output/r01_haze_sleeve2c3041939a08470e13e7a98d243903f7.mesh",
+    ".assets/output/r01_haze_sleeve_model9a7bd3066e12d4d3ab5b6452adffa9d6.client.scene",
+    ".assets/output/r01_tier1c1280c9a490fb5e05df822b36bbc8181.client.scene"
+  ],
+  "originals": {
+    ".assets/output/gun_01e3dd1a4eb9ef2eb33aa5392022b70284.client.scene": {
+      "size": 1531,
+      "sha256": "435271514584cbf920a4db7338bdca79cf14d14628f132d4263ca136bf92820c"
+    }
+  },
+  "added": [
+    ".assets/output/r01_lightning_glow602f81d6552806528af4cd5d88f56fb9.mesh",
+    ".assets/output/r01_lightning_glow_modeleaefffc412bef02d9bfc92b182b6f3fd.client.scene",
+    ".assets/output/lightnings_02eb5e5e7c5308f49fd99f57f054b4b33b.dds",
+    ".assets/output/bolts_inkb9ce6f5c3ecc98577026a045d75598ab.dds",
+    ".assets/output/zero_color_mtea1d9211cfca83c536f8c7d4d56bb9e9.dds",
+    ".assets/output/lightning_green1aba737b28811c8cfc2b089178ac3746.dds",
+    ".assets/output/spark_01_grad3ba4387685bfe5857042ff7541d7f8db.dds",
+    ".assets/output/distortion5b77d2db058635518841978da3cacd1f.dds",
+    ".assets/output/r01_fx_arcs030813267532a82421105f8065c4cad8.client.scene",
+    ".assets/output/r01_fx_arcs_inkc8cc70c9d66481a2b519de97d086aa12.client.scene",
+    ".assets/output/r01_fx_chidori991816dfdb8c0fdda96973f9d9d67f88.client.scene",
+    ".assets/output/r01_fx_chidori_ink94a4dadef473e3ceaf7e43cebcf78f8e.client.scene",
+    ".assets/output/r01_fx_discharge0a72a227418722c8befc9266601c8de5.client.scene",
+    ".assets/output/r01_fx_discharge_inkbbb4b95a7b192a8f78df7fe37f05f035.client.scene",
+    ".assets/output/r01_fx_discharge_lighta09afafe7dfe0e464844a9fbe3d165b3.client.scene",
+    ".assets/output/r01_fx_senbon55b9f6536c1a9151bf51ac968adc3a7e.client.scene",
+    ".assets/output/r01_fx_sparksa58281597220d1e97af1c89560752525.client.scene",
+    ".assets/output/r01_fx_ion_shimmer6ce65b38986818b925e417ae15e5b85e.client.scene",
+    ".assets/output/r01_fx_ion_motes5d19785f08986467ece5660255b550a3.client.scene",
+    ".assets/output/r01_lightning_t221aa9eeda0651c9c0dc031a00a237b3b.client.scene",
+    ".assets/output/r01_lightning_t33d97f24dc6c77735c2f6362595262842.client.scene",
+    ".assets/output/r01_lightning_controller28dc15d64c739f187d668cd95f0a8b08.client.scene",
+    ".assets/output/r01_pc_spawner_lightning74511faff3482c77282e40f8b97cbd16.client.scene",
+    ".assets/output/r01_lightning_glow9b34639e2012871accabdccac84fd31c.material",
+    ".assets/output/a13_kent_green6eb2931397232a9af00bade66fd9e42e.dds",
+    ".assets/output/noise_mask_017a37926114ce6a65b6efae5c00e77294.dds",
+    ".assets/output/visibility_lut_01927a1933401adc63a2dc71e3eaf24310.dds",
+    ".assets/output/r01_heat_sleeve2ec9abf2df558a3ab54c358cc78de1d9.material",
+    ".assets/output/r01_heat_hazebb13d93c1ad61ade0fcdd5a493fac0ca.material",
+    ".assets/output/blackbody_temperature3cae2d89ac0d9efbd46efdc87814b413.dds",
+    ".assets/output/sleeve_heat_gradbc5584d95b7f2d1425af6c9afad5b893.dds",
+    ".assets/output/zero_color_mt253fa68b67cabd7379051f9fa9d9f4c2.dds",
+    ".assets/output/noise_129bba955ba465c5da9cf254de8924837e.dds",
+    ".assets/output/noise_06cb89126be5bd4ebed0e36d9ec9c95855.dds",
+    ".assets/output/noise_07_normal54279721a12ea9df1e6064da5acc82cb.dds",
+    ".assets/output/r01_barrel_sleevef74fe0f14f249e915df9ef377169288e.mesh",
+    ".assets/output/r01_barrel_sleeve_model2b43028de17743e98bd4c09e27037ff1.client.scene",
+    ".assets/output/r01_haze_sleeve2c3041939a08470e13e7a98d243903f7.mesh",
+    ".assets/output/r01_haze_sleeve_model9a7bd3066e12d4d3ab5b6452adffa9d6.client.scene",
+    ".assets/output/r01_tier1c1280c9a490fb5e05df822b36bbc8181.client.scene"
+  ],
+  "project": [
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/models/r01_lightning_glow.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_lightning_glow_model.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/models/r01_lightning_glow.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/textures/lightnings_02.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/textures/bolts_ink.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/textures/spark_01_grad.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/textures/distortion.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_arcs.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/lightnings_02.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_arcs_ink.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/bolts_ink.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_chidori.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/lightnings_02.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_chidori_ink.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/bolts_ink.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_discharge.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/lightnings_02.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_discharge_ink.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/bolts_ink.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_discharge_light.prefab",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_senbon.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/spark_01_grad.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_sparks.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/spark_01_grad.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_ion_shimmer.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/textures/distortion.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_fx_ion_motes.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/luts/lightning_green.png",
+        "/fuse/r01_t_62a_lightning/luts/zero_color_mt.png",
+        "/fuse/r01_t_62a_lightning/textures/spark_01_grad.png"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_lightning_t2.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_arcs.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_arcs_ink.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_lightning_t3.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_chidori.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_chidori_ink.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_discharge.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_discharge_ink.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_discharge_light.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_ion_motes.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_ion_shimmer.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_senbon.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_fx_sparks.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_lightning_glow_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_hot_barrel/models/r01_barrel_sleeve.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_hot_barrel/prefabs/r01_barrel_sleeve_model.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_hot_barrel/models/r01_barrel_sleeve.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_hot_barrel/models/r01_haze_sleeve.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_hot_barrel/prefabs/r01_haze_sleeve_model.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_hot_barrel/models/r01_haze_sleeve.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_hot_barrel/prefabs/r01_tier1.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_hot_barrel/prefabs/r01_barrel_sleeve_model.prefab",
+        "/fuse/r01_t_62a_hot_barrel/prefabs/r01_haze_sleeve_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_lightning_controller.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_hot_barrel/prefabs/r01_tier1.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_lightning_t2.prefab",
+        "/fuse/r01_t_62a_lightning/prefabs/r01_lightning_t3.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/r01_t_62a_lightning/prefabs/r01_pc_spawner_lightning.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/prefabs/r01_lightning_controller.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/a13_kent_green.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_mask_01.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/visibility_lut_01.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/blackbody_temperature.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/sleeve_heat_grad.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/zero_color_mt.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_12.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_06.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_07_normal.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/vehicles/russian/r01_t_62a/r01_t_62a_fbx/prefabs/gun_01/gun_01.prefab",
+      "dependencies": [
+        "/fuse/r01_t_62a_lightning/prefabs/r01_pc_spawner_lightning.prefab"
+      ]
+    }
+  ],
+  "origin": {
+    "plugin": "heat_streaks",
+    "preset": "r01_streak_hot_barrel_lightning_vibrant_orange",
+    "sources": [
+      "r01_t_62a Lightning · 4",
+      "HEAT Streaks T-62AV Lightning · 4",
+      "HEAT Streaks T-62AV Hot Barrel · 10",
+      "gun_01 · T-62 Lightning · 4",
+      "r01_t_62a Hot Barrel · 10"
+    ]
+  }
+}

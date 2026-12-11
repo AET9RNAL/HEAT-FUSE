@@ -76,15 +76,24 @@ interface PluginManifest {
   core?: boolean
   min_host_version?: unknown
   game_versions?: unknown
-  override?: { presets?: Array<{ id?: unknown; name?: unknown; dir?: unknown; preview?: unknown; kind?: unknown; default?: unknown }> }
+  override?: {
+    groups?: Array<{ id?: unknown; name?: unknown }>
+    presets?: Array<{ id?: unknown; name?: unknown; dir?: unknown; preview?: unknown; kind?: unknown; default?: unknown; group?: unknown }>
+  }
 }
 
 const PRESET_KINDS = ['hangar', 'world', 'prefab'] as const
+const GROUP_ID_RE = /^[A-Za-z0-9_-]{1,48}$/
 
-/** The presets as the runtime lists them, without a state: only the runtime knows the state. */
+/** The presets and groups as the runtime lists them, without a state: only the runtime knows the state. */
 function manifestOverrides(m: PluginManifest) {
   if (!m.override || !Array.isArray(m.override.presets)) return null
-  let hasDefault = false
+  const groups: Array<{ id: string; name: string }> = []
+  for (const g of Array.isArray(m.override.groups) ? m.override.groups : []) {
+    const id = String(g?.id ?? '')
+    if (GROUP_ID_RE.test(id) && !groups.some((x) => x.id === id)) groups.push({ id, name: String(g?.name ?? id).slice(0, 64) })
+  }
+  const defaultOf = new Set<string>()
   const presets = m.override.presets.map((p) => {
     const id = String(p?.id ?? '')
     let preview: string | null = null
@@ -93,20 +102,25 @@ function manifestOverrides(m: PluginManifest) {
       if (!rel.startsWith('../') && !path.posix.isAbsolute(rel)) preview = rel
     }
     const kind = PRESET_KINDS.find((k) => k === p?.kind) ?? null
-    // The first preset marked default wins, the same rule as the runtime.
-    const isDefault = p?.default === true && !hasDefault
-    if (isDefault) hasDefault = true
-    return { id, name: String(p?.name ?? id).slice(0, 64), preview, problem: null, kind, isDefault }
+    const group = typeof p?.group === 'string' ? p.group : ''
+    if (group && !groups.some((g) => g.id === group)) groups.push({ id: group, name: group.slice(0, 64) })
+    // The first preset of a group marked default wins, the same rule as the runtime.
+    const isDefault = p?.default === true && !defaultOf.has(group)
+    if (isDefault) defaultOf.add(group)
+    return { id, name: String(p?.name ?? id).slice(0, 64), preview, problem: null, kind, isDefault, group }
   }).filter((p) => p.id)
-  return { presets, active: null }
+  return { presets, groups, active: null, picks: [], blocked: {} }
 }
 
 interface HostConfig {
   disabled_plugins: string[]
   enabled_plugins: string[] | null
   hotkey_overrides?: Record<string, Record<string, string>>
-  /** Plugin -> picked override preset. The runtime owns it. Main writes it only while the runtime is down. */
-  override_picks?: Record<string, string | null>
+  /**
+   * Plugin -> its override picks (the runtime's OverrideHub reads every saved form). The runtime owns it. Main writes
+   * it only while the runtime is down: an empty list clears every group.
+   */
+  override_picks?: Record<string, unknown>
 }
 
 // Release notes (GitHub release body)
@@ -1413,8 +1427,8 @@ app.whenReady().then(() => {
     try {
       const ids = (await scanPluginsDir(PATHS.pluginsUser)).filter((r) => r.overrides).map((r) => r.plugin_id)
       const cfg = readHostConfig()
-      const picks: Record<string, string | null> = {}
-      for (const id of new Set([...ids, ...Object.keys(cfg.override_picks ?? {})])) picks[id] = null
+      const picks: Record<string, string[]> = {}
+      for (const id of new Set([...ids, ...Object.keys(cfg.override_picks ?? {})])) picks[id] = []
       writeHostConfig({ ...cfg, override_picks: picks })
       overrideApplier.removeAll()
       return { success: true, waiting: (await _checkGameProcess()).running }

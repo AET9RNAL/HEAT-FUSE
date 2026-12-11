@@ -89,6 +89,8 @@ export interface ApplierDeps {
 }
 
 const sha256 = (b: Buffer | string): string => crypto.createHash('sha256').update(b).digest('hex')
+/** The ledger and the runtime name a pack `plugin/preset`. */
+const packLabel = (p: { pluginId: string; preset: string }): string => `${p.pluginId}/${p.preset}`
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 const fileId = (file: string): string => path.resolve(file).toLowerCase()
 const targetId = (file: string, entry: string | null): string => `${fileId(file)}|${entry ?? ''}`
@@ -234,16 +236,19 @@ export class OverrideApplier {
       return { results: {}, held: [] }
     }
     const file = state.gameDir ? path.join(state.gameDir, '.assets', 'output', PACK_NAME) : null
-    const inPack = new Set(ledger.pack && file && fileId(ledger.pack.file) === fileId(file) ? ledger.pack.presets ?? [] : [])
+    const inPack = ledger.pack && file && fileId(ledger.pack.file) === fileId(file) ? ledger.pack.presets ?? [] : []
     const edits = new Set(ledger.edits.map((e) => (e.op === 'set'
       ? `set|${e.pluginId}|${e.key}|${JSON.stringify(e.value)}`
       : `dependencies|${e.pluginId}|${e.asset}|${JSON.stringify(e.wanted)}`)))
     const results: ApplyResults = {}
-    for (const p of state.packs) {
-      const ops = state.project.filter((o) => o.pluginId === p.pluginId).map((o) => (o.op === 'set'
+    for (const id of new Set(state.packs.map((p) => p.pluginId))) {
+      const wanted = state.packs.filter((p) => p.pluginId === id).map(packLabel)
+      // Exact, so a preset that waits for removal keeps the plugin pending.
+      const inFiles = inPack.filter((label) => label.slice(0, label.lastIndexOf('/')) === id)
+      const ops = state.project.filter((o) => o.pluginId === id).map((o) => (o.op === 'set'
         ? `set|${o.pluginId}|${o.key}|${JSON.stringify(o.value)}`
         : `dependencies|${o.pluginId}|${o.asset}|${JSON.stringify(o.dependencies)}`))
-      if (inPack.has(`${p.pluginId}/${p.preset}`) && ops.every((k) => edits.has(k))) results[p.pluginId] = { state: 'applied' }
+      if (same([...wanted].sort(), [...inFiles].sort()) && ops.every((k) => edits.has(k))) results[id] = { state: 'applied' }
     }
     const held = new Set([
       ...(ledger.pack?.presets ?? []).map((s) => s.slice(0, s.lastIndexOf('/'))),
@@ -282,7 +287,7 @@ export class OverrideApplier {
     for (const p of state.packs) {
       try {
         const stored = storedEntries(p.zip)
-        parts.set(p.pluginId, p.entries.map((name) => {
+        parts.set(packLabel(p), p.entries.map((name) => {
           const data = stored.get(name)
           if (!data) throw new Error(`the '${p.preset}' pack has no stored ${name}`)
           return { name, data }
@@ -303,7 +308,7 @@ export class OverrideApplier {
 
     const live = state.packs.filter((p) => !failed.has(p.pluginId))
     try {
-      this.writePack(state.gameDir, live.flatMap((p) => parts.get(p.pluginId) ?? []), ledger, live.map((p) => `${p.pluginId}/${p.preset}`))
+      this.writePack(state.gameDir, live.map((p) => ({ label: packLabel(p), entries: parts.get(packLabel(p)) ?? [] })), ledger)
     } catch (e) {
       // Without their pack, the project edits of these plugins go back too.
       fail(live.map((p) => p.pluginId), e)
@@ -519,19 +524,29 @@ export class OverrideApplier {
 
   // the FUSE pack
 
-  private writePack(gameDir: string | null, entries: Array<{ name: string; data: Buffer }>, ledger: Ledger, label: string[]): void {
+  private writePack(
+    gameDir: string | null,
+    packs: Array<{ label: string; entries: Array<{ name: string; data: Buffer }> }>,
+    ledger: Ledger,
+  ): void {
     const file = gameDir ? path.join(gameDir, '.assets', 'output', PACK_NAME) : null
+    const merged = new Map<string, { data: Buffer; label: string }>()
+    for (const p of packs) {
+      for (const e of p.entries) {
+        const have = merged.get(e.name)
+        if (!have) merged.set(e.name, { data: e.data, label: p.label })
+        // Presets share an entry only with the same bytes. The runtime refuses other picks, so this guards a bug.
+        else if (!have.data.equals(e.data)) throw new Error(`${have.label} and ${p.label} put different ${e.name} into the game`)
+      }
+    }
+    const entries = [...merged].map(([name, v]) => ({ name, data: v.data }))
+    const label = packs.map((p) => p.label)
     if (ledger.pack && (!file || !entries.length || fileId(ledger.pack.file) !== fileId(file))) {
       this.removePack(ledger.pack)
       ledger.pack = null
       this.saveLedger(ledger)
     }
     if (!file || !entries.length) return
-    const names = new Set<string>()
-    for (const e of entries) {
-      if (names.has(e.name)) throw new Error(`two presets put ${e.name} into the game`)
-      names.add(e.name)
-    }
     const body = storedZip(entries)
     const hash = sha256(body)
     const record = { file, sha256: hash, presets: label }

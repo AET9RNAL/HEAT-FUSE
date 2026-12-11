@@ -7,7 +7,7 @@ import Icons from '../ui/Icons.vue'
 import type { PluginRecord, PluginStatus } from '../../stores/plugins'
 import { useAppStore } from '../../stores/app'
 import { cdnUrl, type RegistryProject } from '../../utils/registry-api'
-import { overrideView, TONE_COLOR } from '../../utils/overrideState'
+import { overrideView, presetLabel, TONE_COLOR } from '../../utils/overrideState'
 import { useI18n } from '../../composables/useI18n'
 
 const { t } = useI18n()
@@ -71,7 +71,7 @@ const overrideLabel = computed(() => override.value ? t(`components.plugin.overr
 const overrideTip = computed(() => {
   const v = override.value
   if (!v) return undefined
-  const text = t(`components.plugin.overrides.text.${v.kind}`, { preset: v.presetName })
+  const text = t(`components.plugin.overrides.text.${v.kind}`, { preset: presetLabel(v, props.plugin.name) })
   return v.reason && (v.kind === 'failed' || v.kind === 'outdated') ? `${text} ${v.reason}` : text
 })
 </script>

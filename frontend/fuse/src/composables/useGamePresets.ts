@@ -25,14 +25,17 @@ export function useGamePresets() {
         pickError.value = ''
     }
 
-    async function runPick(id: string, preset: string | null) {
+    /** `on` undefined: the preset replaces all picks (null: none). true or false: it joins its group or leaves it. */
+    async function runPick(id: string, preset: string | null, on?: boolean) {
         picking.value = { id, preset }
         pickError.value = ''
         // The runtime waits while the consent card is up on the stage.
         const slow = setTimeout(() => { slowPick.value = true }, 700)
         let error = ''
         try {
-            const result = await pluginsStore.selectOverride(id, preset)
+            const result = on === undefined || preset === null
+                ? await pluginsStore.selectOverride(id, preset)
+                : await pluginsStore.pickOverride(id, preset, on)
             if (!result.ok) error = result.error ?? ''
         } catch (e) {
             error = e instanceof Error ? e.message : String(e)
@@ -46,8 +49,15 @@ export function useGamePresets() {
         else eventBus.emit('notification', { message: t('components.plugin.overrides.pickFailed', { reason: error }), type: 'error' })
     }
 
+    /** Replaces all picks of the plugin with one preset, or with none for null. */
     function pick(id: string, preset: string | null): Promise<void> {
         queue = queue.then(() => runPick(id, preset))
+        return queue
+    }
+
+    /** Adds a preset to the plugin's picks (it replaces the pick of its group), or takes it out. */
+    function toggle(id: string, preset: string, on: boolean): Promise<void> {
+        queue = queue.then(() => runPick(id, preset, on))
         return queue
     }
 
@@ -59,5 +69,6 @@ export function useGamePresets() {
         openPresets,
         close,
         pick,
+        toggle,
     }
 }

@@ -35,8 +35,10 @@ export interface RuntimeBridge {
   /** Master volume and the sounds to warm, for a newly-connected stage. */
   audioHydration(): { master: { volume: number; muted: boolean }; preload: string[] };
   rpcSetEnabled(params: Record<string, unknown>): Promise<Record<string, unknown>>;
-  /** A preset of a plugin's override part, picked in the App. */
+  /** A preset of a plugin's override part, picked in the App. It replaces all picks of that plugin. */
   rpcOverrideSelect(params: Record<string, unknown>): Promise<Record<string, unknown>>;
+  /** A preset added to or taken out of a plugin's picks in the App. */
+  rpcOverridePick(params: Record<string, unknown>): Promise<Record<string, unknown>>;
   /** Remove every FUSE change from the game files. */
   rpcOverridesRemoveAll(): Promise<Record<string, unknown>>;
   rpcHotkeyRebind(params: Record<string, unknown>): Record<string, unknown>;
@@ -384,6 +386,9 @@ export class WsServer {
           break;
         case "override.select":
           result = await this.bridge.rpcOverrideSelect(params);
+          break;
+        case "override.pick":
+          result = await this.bridge.rpcOverridePick(params);
           break;
         case "override.removeAll":
           result = await this.bridge.rpcOverridesRemoveAll();

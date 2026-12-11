@@ -27,7 +27,6 @@ const optional = computed(() => deps.value.filter(d => d.relation === 'optional'
 const incompatible = computed(() => deps.value.filter(d => d.relation === 'incompatible'))
 const descHtml = computed(() => renderMarkdown(project.value.description ?? ''))
 const versions = computed(() => [...registry.files].sort((a, b) => compareVersions(b.version, a.version)))
-const marked = computed(() => !registry.playerGameVersion || !latest.value || latest.value.game_versions.includes(registry.playerGameVersion))
 
 // Height of the header band of each frame.
 const BAND = 34
@@ -111,7 +110,6 @@ function openDep(d: RegistryDependency) { void registry.openProject(d.project_id
                                 :disabled="stateOf(latest) === 'installed'"
                                 @click="registry.requestInstall(latest.id)"
                             />
-                            <span v-if="!marked" class="mp-label mp-label--warn">{{ t('registry.card.notMarked', { version: registry.playerGameVersion ?? '' }) }}</span>
                         </div>
                     </div>
                     <HudReadout class="pp-stats" :cells="stats" />

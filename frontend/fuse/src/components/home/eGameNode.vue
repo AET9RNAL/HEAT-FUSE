@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { motion } from 'motion-v'
 import Icons from '../ui/Icons.vue'
-import CompatTag from '../marketplace/CompatTag.vue'
+import CompatTag, { type CompatState } from '../marketplace/CompatTag.vue'
 import type { PluginRecord } from '../../stores/plugins'
 import type { OverrideView } from '../../utils/overrideState'
 import { useI18n } from '../../composables/useI18n'
@@ -13,7 +13,7 @@ import { FEEDS, KIND_ICON, WIRED, pluginKinds } from './gameChanges'
 const props = defineProps<{
     plugin: PluginRecord
     view: OverrideView
-    mismatch: boolean
+    gameState: CompatState | null
     selected: boolean
 }>()
 
@@ -31,11 +31,21 @@ const wired = computed(() => WIRED.has(props.view.kind))
 const linked = computed(() => FEEDS.has(props.view.kind))
 const removing = computed(() => props.view.kind === 'removeWait' || props.view.kind === 'removing')
 
+const groupCount = computed(() => props.plugin.overrides?.groups.length ?? 0)
+
 const countText = computed(() => {
+    if (groupCount.value > 0) {
+        return t('apphome.gameChanges.groupsOf', { picked: props.view.pickCount, count: groupCount.value })
+    }
     const i = presets.value.findIndex(p => p.id === props.view.presetId)
     return i >= 0
         ? t('apphome.gameChanges.presetIndex', { index: i + 1, count: presets.value.length })
         : t('apphome.gameChanges.presetCount', { count: presets.value.length })
+})
+
+const fieldText = computed(() => {
+    if (props.view.pickCount > 1) return t('apphome.gameChanges.presetsPicked', { count: props.view.pickCount })
+    return props.view.presetId ? props.view.presetName : t('apphome.gameChanges.choosePreset')
 })
 </script>
 
@@ -71,7 +81,7 @@ const countText = computed(() => {
             <span
                 class="preset"
                 :class="{ chosen: !!view.presetId, struck: removing }"
-            >{{ view.presetId ? view.presetName : t('apphome.gameChanges.choosePreset') }}</span>
+            >{{ fieldText }}</span>
             <span class="mono muted">{{ countText }}</span>
             <Icons kind="chevron-down" size="small" class="open" color="var(--text-muted)" />
         </motion.div>
@@ -79,7 +89,7 @@ const countText = computed(() => {
             class="compat"
             :game="plugin.gameVersions ?? []"
             :fuse="plugin.minHostVersion ?? null"
-            :mismatch="mismatch"
+            :game-state="gameState"
         />
         <motion.span
             v-if="view.kind === 'applying' || view.kind === 'removing'"

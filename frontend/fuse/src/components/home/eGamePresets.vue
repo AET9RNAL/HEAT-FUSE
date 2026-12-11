@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, toRef } from 'vue'
 import { motion } from 'motion-v'
 import eButton from '../inputs/eButton.vue'
 import Icons from '../ui/Icons.vue'
 import CompatTag from '../marketplace/CompatTag.vue'
 import { useAppStore } from '../../stores/app'
-import type { OverridePresetKind, PluginRecord } from '../../stores/plugins'
+import type { OverridePreset, OverridePresetKind, PluginRecord } from '../../stores/plugins'
 import { useFuseConnection } from '../../composables/useFuseConnection'
+import { useGameChanges } from '../../composables/useGameChanges'
+import { ALL_GROUPS, usePresetBrowser, type BrowserGroup } from '../../composables/usePresetBrowser'
+import { useLazyPreviews } from '../../composables/useLazyPreviews'
 import { useI18n } from '../../composables/useI18n'
-import { overrideView } from '../../utils/overrideState'
+import { overrideView, presetLabel, presetView, type PresetView } from '../../utils/overrideState'
 import { Dynamics } from '../../composables/useMotion'
-import { KIND_ICON, gameMismatch, pluginKinds } from './gameChanges'
+import { KIND_ICON, gameCompat, pluginKinds } from './gameChanges'
 
 
 const props = defineProps<{
@@ -22,50 +25,113 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     back: []
-    pick: [preset: string | null]
+    /** Adds a preset to its group, or takes it out. */
+    toggle: [preset: string, on: boolean]
 }>()
 
 const { t } = useI18n()
 const appStore = useAppStore()
 const { connected } = useFuseConnection()
+const { held } = useGameChanges()
+
+const browser = usePresetBrowser(toRef(props, 'plugin'))
+const { query, open, grouped, groups, sections, total, hitCount, pickedGroups, searching, split } = browser
 
 const view = computed(() => overrideView(props.plugin.overrides!, appStore.gameRunning))
 const presets = computed(() => props.plugin.overrides?.presets ?? [])
 const kinds = computed(() => pluginKinds(props.plugin))
 const filter = ref<OverridePresetKind | null>(null)
-const shown = computed(() => presets.value
-    .map((p, i) => ({ p, index: i + 1 }))
-    .filter(x => !filter.value || x.p.kind === filter.value))
+const heldSet = computed(() => new Set(held.value?.pack?.presets ?? []))
 
 const canPick = computed(() => connected.value && props.picking === undefined && view.value.kind !== 'unknown')
-const isPicked = (id: string | null) => view.value.kind !== 'unknown' && view.value.presetId === id
 const pad = (n: number) => String(n).padStart(2, '0')
 
-function pick(id: string | null) {
-    if (!canPick.value || isPicked(id)) return
-    emit('pick', id)
+/** The cards of a section: the hits, then the kind filter. */
+const cardsOf = (g: BrowserGroup) => g.hits.filter(p => !filter.value || p.kind === filter.value)
+const cardView = (p: OverridePreset): PresetView =>
+    presetView(props.plugin.overrides!, props.plugin.plugin_id, p.id, appStore.gameRunning, heldSet.value)
+
+/** A card under the pointer in a group with another pick: it shows what it replaces. */
+const hovered = ref<string | null>(null)
+function swapsFor(p: OverridePreset, g: BrowserGroup, v: PresetView): boolean {
+    return hovered.value === p.id && v.state === 'idle' && !!g.pick && g.pick.preset !== p.id && canPick.value
 }
 
-const stateText = computed(() => t(`components.plugin.overrides.text.${view.value.kind}`, { preset: view.value.presetName }))
+function onCard(p: OverridePreset, v: PresetView) {
+    if (!canPick.value || v.state === 'blocked' || v.state === 'problem') return
+    emit('toggle', p.id, v.state !== 'picked')
+}
+
+function onNone(g: BrowserGroup) {
+    if (!canPick.value || !g.pick?.preset) return
+    emit('toggle', g.pick.preset, false)
+}
+
+const stateText = computed(() => t(`components.plugin.overrides.text.${view.value.kind}`, { preset: presetLabel(view.value, props.plugin.name) }))
 const showReason = computed(() => !!view.value.reason && (view.value.kind === 'failed' || view.value.kind === 'outdated'))
 const tagText = computed(() => t(`components.plugin.overrides.short.${view.value.kind}`))
+const shortText = (kind: string) => t(`components.plugin.overrides.short.${kind}`)
 
-const previews = ref<Record<string, string>>({})
-watch(() => [props.plugin.filePath, presets.value.map(p => p.preview).join('|')] as const, async ([file]) => {
-    if (!file) return
-    for (const p of presets.value) {
-        if (!p.preview || previews.value[p.id]) continue
-        const url = await window.pluginsAPI.readPreview(file, p.preview)
-        if (url) previews.value = { ...previews.value, [p.id]: url }
-    }
-}, { immediate: true })
+function badgeOf(p: OverridePreset, g: BrowserGroup, v: PresetView): string {
+    if (v.state === 'picked') return shortText(v.kind)
+    if (v.state === 'removing') return t('apphome.gameChanges.removingBadge')
+    if (v.state === 'blocked') return t('apphome.gameChanges.blockedBadge')
+    if (swapsFor(p, g, v)) return t('apphome.gameChanges.swapBadge')
+    return ''
+}
 
-const HOVER = { borderColor: 'rgba(179, 179, 179, 1)' }
+function reasonOf(p: OverridePreset, g: BrowserGroup, v: PresetView): string {
+    if (v.state === 'blocked') return v.reason
+    if (swapsFor(p, g, v)) return t('apphome.gameChanges.replaces', { preset: g.pickName })
+    return ''
+}
+
+function countText(g: BrowserGroup): string {
+    return searching.value ? t('apphome.gameChanges.hitsOf', { hits: g.hits.length, count: g.presets.length }) : String(g.presets.length)
+}
+
+const scrollEl = ref<HTMLElement | null>(null)
+const { previews, track } = useLazyPreviews(toRef(props, 'plugin'), scrollEl)
+
+const searchEl = ref<HTMLInputElement | null>(null)
+onMounted(() => searchEl.value?.focus())
+
+/** Escape in a filled search field clears the query. The window closes on the next Escape. */
+function onSearchKey(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || !query.value) return
+    e.stopPropagation()
+    query.value = ''
+}
+
+// motion-v writes the colors it animates inline, and an inline color beats a state class. So motion owns every color
+// that a state changes (the rail background, the card border), and the state picks the target from the CSS tokens.
+const token = (name: string, fallback: string): string =>
+    getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+const COLOR = {
+    line: 'rgba(82, 82, 82, 1)',
+    hover: 'rgba(179, 179, 179, 1)',
+    clear: 'rgba(242, 242, 242, 0)',
+    lift: 'rgba(242, 242, 242, 0.05)',
+    main: token('--text-main', 'rgba(242, 242, 242, 1)'),
+    ok: token('--accent-200', 'rgb(143, 255, 184)'),
+    wait: token('--accent-600', 'rgb(255, 248, 122)'),
+    bad: token('--error-highlight', 'rgba(255, 106, 98, 1)'),
+}
+const HOVER = { borderColor: COLOR.hover }
+const RAIL_HOVER = { backgroundColor: COLOR.lift }
+const FAST = { duration: 0.15 }
+const railFill = (selected: boolean) => ({ backgroundColor: selected ? COLOR.main : COLOR.clear })
+
+function cardBorder(v: PresetView): string {
+    if (v.state === 'removing') return COLOR.wait
+    if (v.state !== 'picked') return COLOR.line
+    return v.tone === 'wait' ? COLOR.wait : v.tone === 'bad' ? COLOR.bad : v.tone === 'ok' ? COLOR.ok : COLOR.line
+}
 
 const WIPE = { duration: 0.6, times: [0, 0.4, 0.5, 1], ease: Dynamics.snappy.ease }
 const REVEAL = { duration: 0, delay: WIPE.duration * WIPE.times[1] }
 const WIPE_X = ['-101%', '0%', '0%', '101%']
-const pickedName = computed(() => view.value.presetId ? view.value.presetName : t('apphome.gameChanges.noPreset'))
+const pickedName = computed(() => view.value.presetId ? presetLabel(view.value, props.plugin.name) : t('apphome.gameChanges.noPreset'))
 </script>
 
 <template>
@@ -92,32 +158,80 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
             <CompatTag
                 :game="plugin.gameVersions ?? []"
                 :fuse="plugin.minHostVersion ?? null"
-                :mismatch="gameMismatch(plugin, appStore.gameVersion)"
+                :game-state="gameCompat(plugin)"
             />
             <span class="mono tag" :class="`tone-${view.tone}`">{{ tagText }}</span>
         </div>
 
         <div class="body">
             <aside class="side">
-                <span class="kicker">{{ t('apphome.gameChanges.picked') }}</span>
-                <span class="wipe-box">
-                    <motion.span
-                        :key="`picked:${pickedName}`"
-                        class="picked"
-                        :initial="{ opacity: 0 }"
-                        :animate="{ opacity: 1 }"
-                        :transition="REVEAL"
-                    >{{ pickedName }}</motion.span>
-                    <motion.span
-                        :key="`wipe:${pickedName}`"
-                        class="wipe"
-                        :initial="{ x: '-101%' }"
-                        :animate="{ x: WIPE_X }"
-                        :transition="WIPE"
-                    />
-                </span>
-                <p class="mono muted">{{ stateText }}</p>
-                <p v-if="showReason" class="mono bad">{{ view.reason }}</p>
+                <template v-if="grouped">
+                    <div class="kicker-row">
+                        <span class="kicker">{{ t('apphome.gameChanges.groups') }}</span>
+                        <span class="mono tag">{{ t('apphome.gameChanges.pickedOf', { picked: pickedGroups, count: groups.length }) }}</span>
+                    </div>
+                    <p class="mono muted">{{ t('apphome.gameChanges.groupRule') }}</p>
+                    <div class="rail">
+                        <motion.button
+                            class="rail-item"
+                            :class="{ selected: open === ALL_GROUPS }"
+                            :initial="railFill(open === ALL_GROUPS)"
+                            :animate="railFill(open === ALL_GROUPS)"
+                            :while-hover="open === ALL_GROUPS ? undefined : RAIL_HOVER"
+                            :transition="FAST"
+                            @click="open = ALL_GROUPS"
+                        >
+                            <span class="mono rail-index">00</span>
+                            <span class="rail-name">{{ t('apphome.gameChanges.allGroups') }}</span>
+                            <span class="mono rail-count">{{ searching ? t('apphome.gameChanges.hitsOf', { hits: hitCount, count: total }) : total }}</span>
+                            <span class="rail-pick mono">
+                                <span class="slot" :class="pickedGroups ? 'tone-main' : 'empty'" />
+                                <span class="pick-text">{{ t('apphome.gameChanges.pickedCount', { count: pickedGroups }) }}</span>
+                            </span>
+                        </motion.button>
+                        <motion.button
+                            v-for="g in groups"
+                            :key="g.id || '-'"
+                            class="rail-item"
+                            :class="{ selected: open === g.id, faded: searching && !g.hits.length }"
+                            :initial="railFill(open === g.id)"
+                            :animate="railFill(open === g.id)"
+                            :while-hover="open === g.id ? undefined : RAIL_HOVER"
+                            :transition="FAST"
+                            @click="open = g.id"
+                        >
+                            <span class="mono rail-index">{{ pad(g.index) }}</span>
+                            <span class="rail-name">{{ g.name }}</span>
+                            <span class="mono rail-count">{{ countText(g) }}</span>
+                            <span class="rail-pick mono" :class="g.pick ? `tone-${g.pickTone}` : 'muted'">
+                                <span class="slot" :class="{ empty: !g.pick }" />
+                                <span class="pick-text">{{ g.pick ? g.pickName : t('apphome.gameChanges.noPreset') }}</span>
+                            </span>
+                        </motion.button>
+                    </div>
+                    <p v-if="showReason" class="mono bad">{{ view.reason }}</p>
+                </template>
+                <template v-else>
+                    <span class="kicker">{{ t('apphome.gameChanges.picked') }}</span>
+                    <span class="wipe-box">
+                        <motion.span
+                            :key="`picked:${pickedName}`"
+                            class="picked"
+                            :initial="{ opacity: 0 }"
+                            :animate="{ opacity: 1 }"
+                            :transition="REVEAL"
+                        >{{ pickedName }}</motion.span>
+                        <motion.span
+                            :key="`wipe:${pickedName}`"
+                            class="wipe"
+                            :initial="{ x: '-101%' }"
+                            :animate="{ x: WIPE_X }"
+                            :transition="WIPE"
+                        />
+                    </span>
+                    <p class="mono muted">{{ stateText }}</p>
+                    <p v-if="showReason" class="mono bad">{{ view.reason }}</p>
+                </template>
                 <p v-if="!connected" class="mono wait">{{ t('components.plugin.overrides.startFuse') }}</p>
                 <p v-else-if="slowPick" class="mono wait">{{ t('components.plugin.overrides.waitingConsent') }}</p>
                 <p v-if="pickError" class="mono bad">{{ t('components.plugin.overrides.pickFailed', { reason: pickError }) }}</p>
@@ -126,7 +240,7 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
                 <p class="desc">{{ plugin.description }}</p>
                 <span v-if="plugin.author" class="mono muted">{{ t('apphome.gameChanges.byAuthor', { author: plugin.author }) }}</span>
 
-                <template v-if="kinds.length">
+                <template v-if="kinds.length && !grouped">
                     <span class="kicker gap">{{ t('apphome.gameChanges.kinds') }}</span>
                     <span v-for="k in kinds" :key="k" class="kind-row">
                         <Icons :kind="KIND_ICON[k]" size="small" color="var(--text-main)" />
@@ -137,6 +251,28 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
             </aside>
 
             <div class="list">
+                <div class="search">
+                    <Icons kind="search" size="small" color="var(--text-muted)" />
+                    <input
+                        ref="searchEl"
+                        v-model="query"
+                        class="mono search-input"
+                        :placeholder="t('apphome.gameChanges.searchPlaceholder')"
+                        spellcheck="false"
+                        @keydown="onSearchKey"
+                    >
+                    <span class="mono" :class="searching ? 'main' : 'muted'">
+                        {{ searching ? t('apphome.gameChanges.hitsOf', { hits: hitCount, count: total }) : total }}
+                    </span>
+                    <button
+                        v-if="searching"
+                        v-tip="t('apphome.gameChanges.clearSearch')"
+                        class="clear"
+                        @click="query = ''"
+                    >
+                        <Icons kind="cross" size="small" color="var(--text-muted)" />
+                    </button>
+                </div>
                 <div v-if="kinds.length > 1" class="filters">
                     <button class="chip" :class="{ on: filter === null }" @click="filter = null">{{ t('apphome.gameChanges.all') }}</button>
                     <button
@@ -150,51 +286,98 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
                         {{ t(`apphome.gameChanges.kind.${k}`) }}
                     </button>
                 </div>
-                <div class="grid">
-                    <motion.button
-                        class="card"
-                        :class="{ picked: isPicked(null) }"
-                        :disabled="!canPick"
-                        :while-hover="isPicked(null) ? undefined : HOVER"
-                        @click="pick(null)"
-                    >
-                        <span class="thumb">
-                            <span class="hatch" />
-                            <Icons kind="reset" size="large" color="var(--text-muted)" class="thumb-icon" />
-                            <span class="mono muted index">00</span>
-                        </span>
-                        <span class="name">{{ t('apphome.gameChanges.noPreset') }}</span>
-                        <span class="meta">
-                            <span class="mono muted">{{ t('apphome.gameChanges.originalFiles') }}</span>
-                        </span>
-                    </motion.button>
-                    <motion.button
-                        v-for="x in shown"
-                        :key="x.p.id"
-                        class="card"
-                        :class="[{ picked: isPicked(x.p.id), busy: picking === x.p.id }, isPicked(x.p.id) ? `tone-${view.tone}` : '']"
-                        :disabled="!canPick || !!x.p.problem"
-                        :while-hover="isPicked(x.p.id) ? undefined : HOVER"
-                        @click="pick(x.p.id)"
-                    >
-                        <span class="thumb">
-                            <img v-if="previews[x.p.id]" :src="previews[x.p.id]" class="img" alt="" />
-                            <template v-else>
-                                <span class="hatch" />
-                                <Icons v-if="x.p.kind" :kind="KIND_ICON[x.p.kind]" size="large" color="var(--text-muted)" class="thumb-icon" />
+
+                <div ref="scrollEl" class="scroll">
+                    <p v-if="!sections.length" class="mono muted empty">{{ t('apphome.gameChanges.noMatch', { query }) }}</p>
+                    <section v-for="g in sections" :key="g.id || '-'" class="section">
+                        <div v-if="grouped" class="group-head">
+                            <span class="mono muted">{{ pad(g.index) }}</span>
+                            <span class="group-name">{{ g.name }}</span>
+                            <span class="mono muted upper">
+                                {{ searching ? t('apphome.gameChanges.sectionHits', { hits: g.hits.length, count: g.presets.length }) : t('apphome.gameChanges.presetCount', { count: g.presets.length }) }}
+                            </span>
+                            <span class="rule" />
+                            <template v-if="g.pick">
+                                <span class="mono head-pick" :class="`tone-${g.pickTone}`">
+                                    <span class="slot" />
+                                    {{ g.pickName }}
+                                </span>
+                                <span class="mono tag" :class="`tone-${g.pickTone}`">{{ shortText(g.pickKind) }}</span>
                             </template>
-                            <span v-if="isPicked(x.p.id)" class="mono badge">{{ tagText }}</span>
-                            <span class="mono muted index">{{ pad(x.index) }}</span>
-                        </span>
-                        <span class="name">{{ x.p.name }}</span>
-                        <span class="meta">
-                            <Icons v-if="x.p.kind" :kind="KIND_ICON[x.p.kind]" size="small" color="var(--text-muted)" />
-                            <span v-if="x.p.kind" class="mono muted">{{ t(`apphome.gameChanges.kind.${x.p.kind}`) }}</span>
-                            <span class="grow" />
-                            <span v-if="x.p.isDefault" class="mono ok">{{ t('apphome.gameChanges.default') }}</span>
-                        </span>
-                        <span v-if="x.p.problem" class="mono bad problem">{{ x.p.problem }}</span>
-                    </motion.button>
+                            <span v-else class="mono muted upper">{{ t('apphome.gameChanges.noPreset') }}</span>
+                        </div>
+                        <div class="grid">
+                            <motion.button
+                                v-if="!searching"
+                                class="card"
+                                :class="{ picked: !g.pick }"
+                                :disabled="!canPick || !g.pick"
+                                :initial="{ borderColor: g.pick ? COLOR.line : COLOR.ok }"
+                                :animate="{ borderColor: g.pick ? COLOR.line : COLOR.ok }"
+                                :while-hover="g.pick ? HOVER : undefined"
+                                :transition="FAST"
+                                @click="onNone(g)"
+                            >
+                                <span class="thumb">
+                                    <span class="hatch" />
+                                    <Icons kind="reset" size="large" color="var(--text-muted)" class="thumb-icon" />
+                                    <span class="mono muted index">00</span>
+                                </span>
+                                <span class="name">{{ t('apphome.gameChanges.noPreset') }}</span>
+                                <span class="meta">
+                                    <span class="mono muted">{{ t('apphome.gameChanges.originalFiles') }}</span>
+                                </span>
+                            </motion.button>
+                            <template v-for="p in cardsOf(g)" :key="p.id">
+                                <motion.button
+                                    :ref="(el) => track(el, p)"
+                                    class="card"
+                                    :class="[
+                                        `state-${cardView(p).state}`,
+                                        { busy: picking === p.id, swap: swapsFor(p, g, cardView(p)) },
+                                        cardView(p).state === 'picked' || cardView(p).state === 'removing' ? `tone-${cardView(p).tone}` : '',
+                                    ]"
+                                    :disabled="!canPick || cardView(p).state === 'blocked' || cardView(p).state === 'problem'"
+                                    :initial="{ borderColor: cardBorder(cardView(p)) }"
+                                    :animate="{ borderColor: cardBorder(cardView(p)) }"
+                                    :while-hover="cardView(p).state === 'picked' ? undefined : HOVER"
+                                    :transition="FAST"
+                                    @pointerenter="hovered = p.id"
+                                    @pointerleave="hovered = hovered === p.id ? null : hovered"
+                                    @click="onCard(p, cardView(p))"
+                                >
+                                    <span class="thumb">
+                                        <img v-if="previews[p.id]" :src="previews[p.id]" class="img" alt="" />
+                                        <template v-else>
+                                            <span class="hatch" />
+                                            <Icons
+                                                v-if="p.kind && !reasonOf(p, g, cardView(p))"
+                                                :kind="KIND_ICON[p.kind]"
+                                                size="large"
+                                                color="var(--text-muted)"
+                                                class="thumb-icon"
+                                            />
+                                        </template>
+                                        <span v-if="badgeOf(p, g, cardView(p))" class="mono badge">{{ badgeOf(p, g, cardView(p)) }}</span>
+                                        <span class="mono muted index">{{ pad(g.presets.indexOf(p) + 1) }}</span>
+                                        <span v-if="reasonOf(p, g, cardView(p))" v-tip="reasonOf(p, g, cardView(p))" class="mono reason">
+                                            {{ reasonOf(p, g, cardView(p)) }}
+                                        </span>
+                                    </span>
+                                    <span class="name">
+                                        <span v-for="(part, i) in split(p.name)" :key="i" :class="{ hit: part.hit }">{{ part.text }}</span>
+                                    </span>
+                                    <span class="meta">
+                                        <Icons v-if="p.kind" :kind="KIND_ICON[p.kind]" size="small" color="var(--text-muted)" />
+                                        <span v-if="p.kind" class="mono muted">{{ t(`apphome.gameChanges.kind.${p.kind}`) }}</span>
+                                        <span class="grow" />
+                                        <span v-if="p.isDefault" class="mono ok">{{ t('apphome.gameChanges.default') }}</span>
+                                    </span>
+                                    <span v-if="p.problem" class="mono bad problem">{{ p.problem }}</span>
+                                </motion.button>
+                            </template>
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
@@ -264,6 +447,15 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     color: var(--text-muted);
 }
 
+.main {
+    color: var(--text-main);
+}
+
+.upper {
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
 .ok,
 .tone-ok {
     color: var(--accent-200);
@@ -281,6 +473,10 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
 
 .tone-muted {
     color: var(--text-muted);
+}
+
+.tone-main {
+    color: var(--text-main);
 }
 
 .tag {
@@ -319,6 +515,13 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     margin-top: 14px;
 }
 
+.kicker-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--text-main);
+}
+
 .picked {
     font-family: var(--font-primary);
     font-size: var(--main-font-size-3);
@@ -340,6 +543,85 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     color: var(--text-main);
 }
 
+.rail {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.rail-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: center;
+    padding: 8px 10px;
+    text-align: left;
+    color: var(--text-main);
+    border: none;
+    corner-shape: bevel;
+    border-radius: 4px 0 4px 0;
+    cursor: pointer;
+}
+
+.rail-item.selected {
+    color: var(--black-1);
+    cursor: default;
+}
+
+.rail-item.faded {
+    opacity: 0.45;
+}
+
+.rail-index,
+.rail-count {
+    color: var(--text-muted);
+}
+
+.rail-item.selected .rail-index,
+.rail-item.selected .rail-count,
+.rail-item.selected .rail-pick {
+    color: var(--black-1);
+}
+
+.rail-name {
+    overflow: hidden;
+    font-family: var(--font-primary);
+    font-size: var(--main-font-size-4);
+    font-weight: var(--font-weight-2);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rail-pick {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    grid-column: 2 / 4;
+    min-width: 0;
+}
+
+.pick-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.slot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+.slot.empty {
+    background: none;
+    border: 1px solid currentColor;
+    box-sizing: border-box;
+}
+
 .list {
     display: flex;
     flex-direction: column;
@@ -347,6 +629,46 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     flex: 1;
     min-width: 0;
     padding: 16px 16px 16px 0;
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    height: 32px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    background: var(--black-2);
+    border: 1px solid var(--base-600);
+    corner-shape: bevel;
+    border-radius: 4px 0 4px 0;
+}
+
+.search:focus-within {
+    border-color: var(--text-muted);
+}
+
+.search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    color: var(--text-main);
+    background: none;
+    border: none;
+    outline: none;
+}
+
+.search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.clear {
+    display: flex;
+    padding: 2px;
+    background: none;
+    border: none;
+    cursor: pointer;
 }
 
 .filters {
@@ -376,11 +698,10 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     border-color: var(--text-main);
 }
 
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px;
-    align-content: start;
+.scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -388,17 +709,17 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
 }
 
 /* The App scrollbar, the same as AppTab. */
-.grid::-webkit-scrollbar,
+.scroll::-webkit-scrollbar,
 .side::-webkit-scrollbar {
     width: 6px;
 }
 
-.grid::-webkit-scrollbar-track,
+.scroll::-webkit-scrollbar-track,
 .side::-webkit-scrollbar-track {
     background: transparent;
 }
 
-.grid::-webkit-scrollbar-thumb,
+.scroll::-webkit-scrollbar-thumb,
 .side::-webkit-scrollbar-thumb {
     background-color: hsla(0, 0%, 100%, 0.15);
     border-radius: 4px;
@@ -406,9 +727,56 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     background-clip: padding-box;
 }
 
-.grid::-webkit-scrollbar-thumb:hover,
+.scroll::-webkit-scrollbar-thumb:hover,
 .side::-webkit-scrollbar-thumb:hover {
     background-color: rgba(255, 255, 255, 0.25);
+}
+
+.empty {
+    margin: 0;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.group-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+}
+
+.group-name {
+    font-family: var(--font-primary);
+    font-size: var(--main-font-size-3);
+    font-weight: var(--font-weight-2);
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.rule {
+    flex: 1;
+    min-width: 16px;
+    height: 1px;
+    background: var(--base-600);
+}
+
+.head-pick {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
 }
 
 .card {
@@ -429,20 +797,8 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     cursor: default;
 }
 
-.card:disabled:not(.picked) {
+.card:disabled:not(.picked):not(.state-picked):not(.state-blocked) {
     opacity: 0.55;
-}
-
-.card.picked {
-    border-color: var(--accent-200);
-}
-
-.card.picked.tone-wait {
-    border-color: var(--accent-600);
-}
-
-.card.picked.tone-bad {
-    border-color: var(--error-highlight);
 }
 
 .card.busy {
@@ -495,12 +851,43 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     text-transform: uppercase;
 }
 
-.tone-wait .badge {
+.tone-wait .badge,
+.state-removing .badge {
     background: var(--accent-600);
 }
 
 .tone-bad .badge {
     background: var(--error-highlight);
+}
+
+.state-blocked .badge {
+    background: var(--text-muted);
+}
+
+.swap .badge {
+    background: var(--text-main);
+}
+
+.reason {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: -webkit-box;
+    overflow: hidden;
+    padding: 5px 8px;
+    color: var(--text-main);
+    background: rgba(11, 11, 11, 0.9);
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.state-blocked .hatch,
+.state-blocked .index,
+.state-blocked .name,
+.state-blocked .meta {
+    opacity: 0.45;
 }
 
 .name {
@@ -511,6 +898,16 @@ const pickedName = computed(() => view.value.presetId ? view.value.presetName : 
     color: var(--text-main);
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+.state-removing .name {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.hit {
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .meta {

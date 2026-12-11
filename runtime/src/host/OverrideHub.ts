@@ -2,17 +2,24 @@
  * Override parts of plugins: prebuilt game file packs (presets) and the project edits they need.
  *
  * A pack entry replaces a game file (apply.json `originals` holds the size and SHA-256 it was built against) or adds
- * a new asset (apply.json `added`: the game must not have that entry). The hub keeps each plugin's pick, checks the
- * picked preset against the game files, and refuses exact collisions between plugins (the same pack entry or the
- * same project key). It sends the wanted state to
- * Electron main, the only writer of game files. Main applies the state while the game is closed and answers
- * with a status for each plugin.
+ * a new asset (apply.json `added`: the game must not have that entry). The hub keeps each plugin's picks, at most one
+ * for each manifest group, and checks each picked preset against the game files. Two picks can share a pack entry or
+ * a project key only when they hold the same content: different content is a collision, and the newer pick fails.
+ * The hub sends the wanted state to Electron main, the only writer of game files. Main applies the state while the
+ * game is closed and answers with a status for each plugin.
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { logger } from "../log.js";
-import type { OverridePresetInfo, OverridePresetKind, OverrideState, OverrideStatus, OverridesSnapshot } from "../sdk/overrides.js";
+import type {
+  OverrideGroupInfo,
+  OverridePresetInfo,
+  OverridePresetKind,
+  OverrideState,
+  OverrideStatus,
+  OverridesSnapshot,
+} from "../sdk/overrides.js";
 import type { DiscoveredPlugin } from "./types.js";
 
 const APPLY_FORMAT = "fuse-override/1";
@@ -32,6 +39,7 @@ interface Preset {
   problem: string | null;
   kind: OverridePresetKind | null;
   isDefault: boolean;
+  group: string;
   /** The pack inside the plugin's package. */
   zip: string;
   entries: string[];
@@ -40,13 +48,34 @@ interface Preset {
   /** Pack entries that are new assets: the game has no file of that name, so there is no original. */
   added: string[];
   project: ProjectOp[];
+  /**
+   * Everything the preset changes, as key -> content signature: `entry:<name>` -> CRC-32 and size of the stored
+   * entry, `set:<key>` and `dependencies:<asset>` -> the value as JSON.
+   */
+  keys: Map<string, string>;
 }
 
 interface OverridePlugin {
   pluginId: string;
   name: string;
   presets: Preset[];
-  defaultPreset: string | null;
+  groups: OverrideGroupInfo[];
+  /** Group -> its manifest default. */
+  defaults: Map<string, string>;
+}
+
+/** A pick that holds a key in the wanted state. */
+interface Holder {
+  pluginId: string;
+  preset: string;
+  group: string;
+  sig: string;
+}
+
+interface PluginStatus {
+  picks: OverrideStatus[];
+  active: OverrideStatus;
+  blocked: Record<string, string>;
 }
 
 export interface WantedPack {
@@ -71,13 +100,21 @@ export interface OverrideHubDeps {
   contentPatchDirs(): string[];
   isEnabled(pluginId: string): boolean;
   allowed(pluginId: string): boolean;
-  picks(): Record<string, string | null>;
-  savePicks(picks: Record<string, string | null>): void;
+  /** Plugin -> its saved picks: a PickMap, or a string, null or a list (see `pickMap`). */
+  picks(): Record<string, unknown>;
+  savePicks(picks: Record<string, unknown>): void;
   onChange(pluginId: string): void;
 }
 
-/** Stored entries of a zip: name, local header offset, stored size. Only stored (not compressed) entries. */
-function centralDirectory(file: string): Array<{ name: string; offset: number; size: number }> {
+/**
+ * Group -> its pick, or null when the user cleared the group. A group with no key uses its manifest default, so a
+ * default still applies while the plugin has picks in other groups, and a group that a plugin update adds gets its
+ * default too.
+ */
+export type PickMap = Record<string, string | null>;
+
+/** Stored entries of a zip: name, local header offset, stored size, CRC-32. Only stored (not compressed) entries. */
+function centralDirectory(file: string): Array<{ name: string; offset: number; size: number; crc: number }> {
   const fd = fs.openSync(file, "r");
   try {
     const size = fs.fstatSync(fd).size;
@@ -97,10 +134,11 @@ function centralDirectory(file: string): Array<{ name: string; offset: number; s
     if (cdOffset + cdSize > size) return [];
     const cd = Buffer.alloc(cdSize);
     fs.readSync(fd, cd, 0, cdSize, cdOffset);
-    const out: Array<{ name: string; offset: number; size: number }> = [];
+    const out: Array<{ name: string; offset: number; size: number; crc: number }> = [];
     let p = 0;
     while (p + 46 <= cd.length && cd.readUInt32LE(p) === 0x02014b50) {
       const method = cd.readUInt16LE(p + 10);
+      const crc = cd.readUInt32LE(p + 16);
       const csize = cd.readUInt32LE(p + 20);
       const nameLen = cd.readUInt16LE(p + 28);
       const extraLen = cd.readUInt16LE(p + 30);
@@ -108,7 +146,7 @@ function centralDirectory(file: string): Array<{ name: string; offset: number; s
       const offset = cd.readUInt32LE(p + 42);
       const name = cd.toString("utf8", p + 46, p + 46 + nameLen);
       p += 46 + nameLen + extraLen + commentLen;
-      if (method === 0) out.push({ name, offset, size: csize });
+      if (method === 0) out.push({ name, offset, size: csize, crc });
     }
     return out;
   } finally {
@@ -201,6 +239,20 @@ function projectKey(op: ProjectOp): string {
   return op.op === "set" ? `set:${op.key}` : `dependencies:${op.asset}`;
 }
 
+/** What a key names, for a message: the entry file name, the project key, or the asset path. */
+function keyLabel(key: string): string {
+  return key.startsWith("entry:") ? baseName(key) : key.slice(key.indexOf(":") + 1);
+}
+
+const STATE_RANK: Record<OverrideState, number> = { off: 0, applied: 1, pending: 2, outdated: 3, failed: 4 };
+
+/** The pick in the worst state, the first one on a tie. "off" with no preset when there is no pick. */
+function worst(picks: OverrideStatus[]): OverrideStatus {
+  let out: OverrideStatus | null = null;
+  for (const p of picks) if (!out || STATE_RANK[p.state] > STATE_RANK[out.state]) out = p;
+  return out ? { ...out } : { preset: null, state: "off" };
+}
+
 function parseProject(raw: unknown): ProjectOp[] | string {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) return "apply.json 'project' is not a list";
@@ -226,8 +278,8 @@ function parseProject(raw: unknown): ProjectOp[] | string {
 
 export class OverrideHub {
   private plugins = new Map<string, OverridePlugin>();
-  private status = new Map<string, OverrideStatus>();
-  /** Plugin -> the preset key main reported as applied for the current state. */
+  private status = new Map<string, PluginStatus>();
+  /** Plugin -> the key of its presets that main reported as applied for the current state. */
   private applied = new Map<string, string>();
   /** Plugin -> main's reason, for the current state. */
   private mainFailed = new Map<string, string>();
@@ -262,28 +314,65 @@ export class OverrideHub {
       problem: p.problem,
       kind: p.kind,
       isDefault: p.isDefault,
+      group: p.group,
     }));
-    return { presets, active: { ...(this.status.get(pluginId) ?? { preset: null, state: "off" as OverrideState }) } };
+    const st = this.status.get(pluginId);
+    return {
+      presets,
+      groups: (plugin?.groups ?? []).map((g) => ({ ...g })),
+      active: { ...(st?.active ?? { preset: null, state: "off" as OverrideState }) },
+      picks: (st?.picks ?? []).map((p) => ({ ...p })),
+      blocked: { ...(st?.blocked ?? {}) },
+    };
   }
 
-  /** Picks a preset, or null for none. Returns the status once the hub has checked the pick. */
+  /** Replaces all picks of the plugin with one preset, or with none for null. Returns the summary once checked. */
   async select(pluginId: string, preset: string | null): Promise<OverrideStatus> {
     const plugin = this.plugins.get(pluginId);
     if (!plugin) throw new Error(`'${pluginId}' has no override part`);
-    if (preset !== null && !plugin.presets.some((p) => p.id === preset)) throw new Error(`'${pluginId}' has no preset '${preset}'`);
-    const picks = this.deps.picks();
+    const chosen = preset === null ? null : plugin.presets.find((p) => p.id === preset);
+    if (chosen === undefined) throw new Error(`'${pluginId}' has no preset '${preset}'`);
+    const map: PickMap = Object.fromEntries(this.groupIds(plugin).map((g) => [g, null]));
+    if (chosen) map[chosen.group] = chosen.id;
+    const saved = this.saved();
     // The newest pick goes last: on a collision, the older pick keeps its place.
-    delete picks[pluginId];
-    picks[pluginId] = preset;
-    this.deps.savePicks(picks);
+    delete saved[pluginId];
+    saved[pluginId] = map;
+    this.deps.savePicks(saved);
     await this.recompute();
     return this.snapshot(pluginId).active;
   }
 
-  /** Clears every pick, so main removes every FUSE change from the game files. */
+  /**
+   * Adds a preset to the plugin's picks, or takes it out. An added preset replaces the pick of its group. A preset
+   * that collides with a current pick is refused, so the picks never collide when the user makes them.
+   */
+  async pick(pluginId: string, presetId: string, on: boolean): Promise<OverridesSnapshot> {
+    const plugin = this.plugins.get(pluginId);
+    if (!plugin) throw new Error(`'${pluginId}' has no override part`);
+    const preset = plugin.presets.find((p) => p.id === presetId);
+    if (!preset) throw new Error(`'${pluginId}' has no preset '${presetId}'`);
+    // The blocked list of the last check must include every pick saved before this one.
+    await this.queue.catch(() => undefined);
+    const reason = on ? this.status.get(pluginId)?.blocked[presetId] : undefined;
+    if (reason) throw new Error(reason);
+
+    const saved = this.saved();
+    const map = this.pickMap(plugin, saved[pluginId]);
+    if (on === this.effective(plugin, map).includes(presetId)) return this.snapshot(pluginId);
+    // Only this group changes: the other groups keep their picks, or their defaults while they have no key.
+    map[preset.group] = on ? presetId : null;
+    // An existing key keeps its place in the pick order, so the plugin's older picks keep their place too.
+    saved[pluginId] = map;
+    this.deps.savePicks(saved);
+    await this.recompute();
+    return this.snapshot(pluginId);
+  }
+
+  /** Clears every group of every plugin, defaults too, so main removes every FUSE change from the game files. */
   async removeAll(): Promise<void> {
-    const picks: Record<string, string | null> = {};
-    for (const id of this.plugins.keys()) picks[id] = null;
+    const picks: Record<string, PickMap> = {};
+    for (const plugin of this.plugins.values()) picks[plugin.pluginId] = Object.fromEntries(this.groupIds(plugin).map((g) => [g, null]));
     this.deps.savePicks(picks);
     await this.recompute();
   }
@@ -301,8 +390,8 @@ export class OverrideHub {
     for (const id of [...this.applied.keys()]) if (!inState.has(id)) this.applied.delete(id);
     this.mainFailed.clear();
     for (const [id, r] of Object.entries(results)) {
-      const pack = (wanted.packs ?? []).find((p) => p.pluginId === id);
-      if (r.state === "applied" && pack) this.applied.set(id, this.appliedKey(id, pack.preset));
+      const mine = (wanted.packs ?? []).filter((p) => p.pluginId === id);
+      if (r.state === "applied" && mine.length) this.applied.set(id, this.appliedKey(id, mine.map((p) => p.preset)));
       else if (r.state === "failed") this.mainFailed.set(id, String(r.reason ?? "the game files could not be written"));
     }
     void this.recompute();
@@ -317,31 +406,114 @@ export class OverrideHub {
     return this.queue.catch((e) => logger.exception("overrides: the check failed", e));
   }
 
-  private appliedKey(pluginId: string, presetId: string): string {
-    const preset = this.plugins.get(pluginId)?.presets.find((p) => p.id === presetId);
-    if (!preset) return "";
-    let stamp = "";
-    try {
-      const st = fs.statSync(preset.zip);
-      stamp = `${st.size}:${st.mtimeMs}`;
-    } catch {
-      /* a missing pack never matches */
-    }
-    return `${presetId}|${preset.zip}|${stamp}`;
+  /** One key for the plugin's presets in the state, so a changed pack on disk no longer counts as applied. */
+  private appliedKey(pluginId: string, presetIds: string[]): string {
+    const presets = this.plugins.get(pluginId)?.presets ?? [];
+    return presetIds
+      .map((presetId) => {
+        const preset = presets.find((p) => p.id === presetId);
+        if (!preset) return `${presetId}|missing`;
+        let stamp = "";
+        try {
+          const st = fs.statSync(preset.zip);
+          stamp = `${st.size}:${st.mtimeMs}`;
+        } catch {
+          /* a missing pack never matches */
+        }
+        return `${presetId}|${preset.zip}|${stamp}`;
+      })
+      .join("\n");
   }
 
-  /** Plugins with a pick, in pick order. A plugin without a saved pick uses its manifest default. */
-  private picked(): Array<{ plugin: OverridePlugin; preset: string }> {
-    const picks = this.deps.picks();
-    const out: Array<{ plugin: OverridePlugin; preset: string }> = [];
-    for (const [id, preset] of Object.entries(picks)) {
-      const plugin = this.plugins.get(id);
-      if (plugin && preset) out.push({ plugin, preset });
+  /** The saved picks of every plugin, as saved. Plugins that are not installed keep their value. */
+  private saved(): Record<string, unknown> {
+    return { ...this.deps.picks() };
+  }
+
+  /** The group ids of a plugin in manifest order, then "" when presets with no group exist. */
+  private groupIds(plugin: OverridePlugin): string[] {
+    const ids = plugin.groups.map((g) => g.id);
+    if (plugin.presets.some((p) => p.group === "")) ids.push("");
+    return ids;
+  }
+
+  /**
+   * One plugin's saved picks as a PickMap. Other saved forms: a string is one pick, null clears every group, and a
+   * list holds picked presets (an empty list clears every group, and a group that a longer list does not name keeps
+   * its default).
+   */
+  private pickMap(plugin: OverridePlugin, raw: unknown): PickMap {
+    const groupOf = new Map(plugin.presets.map((p) => [p.id, p.group]));
+    const cleared = (): PickMap => Object.fromEntries(this.groupIds(plugin).map((g) => [g, null]));
+    if (raw === null) return cleared();
+    if (typeof raw === "string") {
+      const g = groupOf.get(raw);
+      return g === undefined ? {} : { [g]: raw };
     }
-    for (const plugin of [...this.plugins.values()].sort((a, b) => a.pluginId.localeCompare(b.pluginId))) {
-      if (!(plugin.pluginId in picks) && plugin.defaultPreset) out.push({ plugin, preset: plugin.defaultPreset });
+    if (Array.isArray(raw)) {
+      if (!raw.length) return cleared();
+      const out: PickMap = {};
+      for (const id of raw) {
+        const g = typeof id === "string" ? groupOf.get(id) : undefined;
+        if (g !== undefined) out[g] = id as string;
+      }
+      return out;
+    }
+    const out: PickMap = {};
+    if (raw && typeof raw === "object") {
+      for (const [g, v] of Object.entries(raw as Record<string, unknown>)) if (v === null || typeof v === "string") out[g] = v;
     }
     return out;
+  }
+
+  /** The presets that a PickMap puts into the game, in group order: each group's pick, else its default. */
+  private effective(plugin: OverridePlugin, map: PickMap): string[] {
+    const out: string[] = [];
+    for (const g of this.groupIds(plugin)) {
+      const preset = g in map ? map[g] : (plugin.defaults.get(g) ?? null);
+      if (preset) out.push(preset);
+    }
+    return out;
+  }
+
+  /** Every pick: plugins in saved order, then the plugins with nothing saved. */
+  private picked(): Array<{ plugin: OverridePlugin; preset: string }> {
+    const saved = this.saved();
+    const out: Array<{ plugin: OverridePlugin; preset: string }> = [];
+    const add = (plugin: OverridePlugin, raw: unknown): void => {
+      for (const preset of this.effective(plugin, this.pickMap(plugin, raw))) out.push({ plugin, preset });
+    };
+    for (const [id, raw] of Object.entries(saved)) {
+      const plugin = this.plugins.get(id);
+      if (plugin) add(plugin, raw);
+    }
+    for (const plugin of [...this.plugins.values()].sort((a, b) => a.pluginId.localeCompare(b.pluginId))) {
+      if (!(plugin.pluginId in saved)) add(plugin, undefined);
+    }
+    return out;
+  }
+
+  /**
+   * Why `preset` cannot join the picks that hold keys now, or null. A pick of the same plugin and group does not
+   * count, because a new pick replaces it.
+   */
+  private clash(preset: Preset, pluginId: string, holders: Map<string, Holder[]>): string | null {
+    for (const [key, sig] of preset.keys) {
+      // Every holder of a key has the same signature: a pick with another one never gets in.
+      const other = holders.get(key)?.find((h) => h.pluginId !== pluginId || h.group !== preset.group);
+      if (other && other.sig !== sig) return `collides with ${this.pickLabel(other)}: both change ${keyLabel(key)}`;
+    }
+    return null;
+  }
+
+  private pickLabel(h: Holder): string {
+    const plugin = this.plugins.get(h.pluginId);
+    const preset = plugin?.presets.find((p) => p.id === h.preset);
+    return `${plugin?.name ?? h.pluginId} · ${preset?.name ?? h.preset}`;
+  }
+
+  private groupLabel(plugin: OverridePlugin, group: string): string {
+    return group ? (plugin.groups.find((g) => g.id === group)?.name ?? group) : plugin.name;
   }
 
   private async gameIndex(gameDir: string): Promise<GameIndex | null> {
@@ -382,16 +554,22 @@ export class OverrideHub {
     const gameDir = this.deps.gameDir();
     const index = gameDir ? await this.gameIndex(gameDir) : null;
     const patched = this.patchEntries();
-    const next = new Map<string, OverrideStatus>();
-    for (const id of this.plugins.keys()) next.set(id, { preset: null, state: "off" });
+    const picks = new Map<string, OverrideStatus[]>();
+    for (const id of this.plugins.keys()) picks.set(id, []);
 
-    const taken = new Map<string, string>();
+    const holders = new Map<string, Holder[]>();
+    const groupsTaken = new Set<string>();
+    /** The statuses of the picks that go into the wanted state: main's answer decides their state. */
+    const entered = new Map<string, OverrideStatus[]>();
     const packs: WantedPack[] = [];
     const project: Array<ProjectOp & { pluginId: string }> = [];
     for (const { plugin, preset: presetId } of this.picked()) {
       const id = plugin.pluginId;
+      const status: OverrideStatus = { preset: presetId, state: "off" };
+      picks.get(id)?.push(status);
       const set = (state: OverrideState, reason?: string): void => {
-        next.set(id, { preset: presetId, state, ...(reason ? { reason } : {}) });
+        status.state = state;
+        if (reason) status.reason = reason;
       };
       const preset = plugin.presets.find((p) => p.id === presetId);
       if (!this.deps.isEnabled(id)) {
@@ -402,6 +580,13 @@ export class OverrideHub {
         set("failed", `the plugin has no preset '${presetId}'`);
         continue;
       }
+      // A saved group key can name a preset that a plugin update moved to another group, next to that group's own pick.
+      const slot = `${id}\n${preset.group}`;
+      if (groupsTaken.has(slot)) {
+        set("failed", `${this.groupLabel(plugin, preset.group)} has another picked preset`);
+        continue;
+      }
+      groupsTaken.add(slot);
       if (preset.problem) {
         set("failed", preset.problem);
         continue;
@@ -425,40 +610,66 @@ export class OverrideHub {
         set("outdated", `the game files changed (${changed}): the preset needs an update from its author`);
         continue;
       }
-      const keys = [...preset.entries.map((e) => `entry:${e}`), ...preset.project.map(projectKey)];
-      const clash = keys.find((k) => taken.has(k));
+      const clash = this.clash(preset, id, holders);
       if (clash) {
-        const other = this.plugins.get(taken.get(clash)!)?.name ?? taken.get(clash);
-        set("failed", `collides with ${other}: both change ${clash.replace(/^entry:\.assets\/output\//, "")}`);
+        set("failed", clash);
         continue;
       }
-      for (const k of keys) taken.set(k, id);
+      const fresh = new Set<string>();
+      for (const [key, sig] of preset.keys) {
+        const list = holders.get(key);
+        const holder: Holder = { pluginId: id, preset: preset.id, group: preset.group, sig };
+        if (list) list.push(holder);
+        else {
+          holders.set(key, [holder]);
+          fresh.add(key);
+        }
+      }
       packs.push({ pluginId: id, preset: preset.id, zip: preset.zip, entries: [...preset.entries] });
-      for (const op of preset.project) project.push({ ...op, pluginId: id });
-      const failure = this.mainFailed.get(id);
-      if (failure) set("failed", failure);
-      else set(this.applied.get(id) === this.appliedKey(id, preset.id) ? "applied" : "pending");
+      // A shared project edit goes to main once, under the first pick that holds it.
+      for (const op of preset.project) if (fresh.has(projectKey(op))) project.push({ ...op, pluginId: id });
+      entered.set(id, [...(entered.get(id) ?? []), status]);
     }
 
     // A plugin that leaves the state is no longer confirmed: back in, it waits for main again.
-    for (const id of [...this.applied.keys()]) if (!packs.some((p) => p.pluginId === id)) this.applied.delete(id);
-
-    // Off, but the game files still hold its changes: main takes them out when the game is closed.
-    for (const [id, st] of next) {
-      if (st.state === "off" && this.mainHeld.has(id)) next.set(id, { ...st, state: "pending", removing: true });
-    }
+    for (const id of [...this.applied.keys()]) if (!entered.has(id)) this.applied.delete(id);
 
     const body = JSON.stringify({ gameDir, packs, project });
     if (body !== this.lastSentBody()) {
       this.seq++;
+      // A new state is pending until main answers, also for the plugins it keeps.
       this.mainFailed.clear();
       this.lastSent = JSON.stringify({ seq: this.seq, gameDir, packs, project } satisfies WantedState);
       this.deps.send({ type: "overrides:apply", state: JSON.parse(this.lastSent) as WantedState });
-      // A new state is pending until main answers, also for the plugins it keeps.
-      for (const p of packs) {
-        const st = next.get(p.pluginId);
-        if (st?.state === "failed") next.set(p.pluginId, { preset: p.preset, state: "pending" });
+    }
+
+    // Main answers for each plugin, so every pick of a plugin gets the same state.
+    for (const [id, list] of entered) {
+      const failure = this.mainFailed.get(id);
+      const done = this.applied.get(id) === this.appliedKey(id, list.map((s) => s.preset ?? ""));
+      for (const s of list) {
+        if (failure) {
+          s.state = "failed";
+          s.reason = failure;
+        } else s.state = done ? "applied" : "pending";
       }
+    }
+
+    const next = new Map<string, PluginStatus>();
+    for (const plugin of this.plugins.values()) {
+      const id = plugin.pluginId;
+      const list = picks.get(id) ?? [];
+      const pickedIds = new Set(list.map((s) => s.preset));
+      const blocked: Record<string, string> = {};
+      for (const preset of plugin.presets) {
+        if (pickedIds.has(preset.id) || preset.problem) continue;
+        const why = this.clash(preset, id, holders);
+        if (why) blocked[preset.id] = why;
+      }
+      let active = worst(list);
+      // Off, but the game files still hold its changes: main takes them out when the game is closed.
+      if (active.state === "off" && this.mainHeld.has(id)) active = { ...active, state: "pending", removing: true };
+      next.set(id, { picks: list, active, blocked });
     }
 
     for (const [id, st] of next) {
@@ -476,6 +687,15 @@ export class OverrideHub {
 
   private parse(spec: DiscoveredPlugin): OverridePlugin {
     const m = spec.manifest.override ?? {};
+    const groups: OverrideGroupInfo[] = [];
+    for (const raw of Array.isArray(m.groups) ? m.groups : []) {
+      const id = String(raw?.id ?? "");
+      if (!PRESET_ID_RE.test(id) || groups.some((g) => g.id === id)) {
+        logger.warning(`${spec.pluginId}: override group id '${id}' is not valid or not unique - ignored`);
+        continue;
+      }
+      groups.push({ id, name: String(raw?.name ?? id).slice(0, 64) });
+    }
     const presets: Preset[] = [];
     const seen = new Set<string>();
     for (const raw of Array.isArray(m.presets) ? m.presets : []) {
@@ -487,13 +707,20 @@ export class OverrideHub {
       seen.add(id);
       const kind = PRESET_KINDS.find((k) => k === raw?.kind) ?? null;
       if (raw?.kind !== undefined && !kind) logger.warning(`${spec.pluginId}: override preset '${id}' has an unknown kind '${String(raw.kind)}'`);
-      // The first preset marked default wins.
-      const isDefault = raw?.default === true && !presets.some((p) => p.isDefault);
-      if (raw?.default === true && !isDefault) logger.warning(`${spec.pluginId}: override preset '${id}' is a second default - ignored`);
-      presets.push(this.readPreset(spec, raw ?? {}, id, m.format, kind, isDefault));
+      const group = typeof raw?.group === "string" ? raw.group : "";
+      // An unlisted group still excludes its presets from each other: only its display name is missing.
+      if (group && !groups.some((g) => g.id === group)) {
+        logger.warning(`${spec.pluginId}: override preset '${id}' names the group '${group}', which override.groups does not list`);
+        groups.push({ id: group, name: group.slice(0, 64) });
+      }
+      // The first preset of a group marked default wins.
+      const isDefault = raw?.default === true && !presets.some((p) => p.isDefault && p.group === group);
+      if (raw?.default === true && !isDefault) logger.warning(`${spec.pluginId}: override preset '${id}' is a second default of its group - ignored`);
+      presets.push(this.readPreset(spec, raw ?? {}, id, m.format, kind, isDefault, group));
     }
-    const def = presets.find((p) => p.isDefault)?.id ?? null;
-    return { pluginId: spec.pluginId, name: spec.name, presets, defaultPreset: def };
+    const defaults = new Map<string, string>();
+    for (const p of presets) if (p.isDefault) defaults.set(p.group, p.id);
+    return { pluginId: spec.pluginId, name: spec.name, presets, groups, defaults };
   }
 
   private readPreset(
@@ -503,6 +730,7 @@ export class OverrideHub {
     format: unknown,
     kind: OverridePresetKind | null,
     isDefault: boolean,
+    group: string,
   ): Preset {
     const preset: Preset = {
       id,
@@ -511,11 +739,13 @@ export class OverrideHub {
       problem: null,
       kind,
       isDefault,
+      group,
       zip: "",
       entries: [],
       originals: {},
       added: [],
       project: [],
+      keys: new Map(),
     };
     const fail = (problem: string): Preset => {
       logger.warning(`${spec.pluginId}: override preset '${id}': ${problem}`);
@@ -562,18 +792,20 @@ export class OverrideHub {
       }
       preset.originals[e] = { size: o.size, sha256: o.sha256 };
     }
-    let inZip: string[];
+    let inZip: Map<string, string>;
     try {
-      inZip = centralDirectory(zip).map((e) => e.name);
+      inZip = new Map(centralDirectory(zip).map((e) => [e.name, `${e.crc.toString(16)}:${e.size}`]));
     } catch (e) {
       return fail(`the pack cannot be read (${e instanceof Error ? e.message : String(e)})`);
     }
-    if (inZip.length !== preset.entries.length || !preset.entries.every((e) => inZip.includes(e))) {
+    if (inZip.size !== preset.entries.length || !preset.entries.every((e) => inZip.has(e))) {
       return fail("the pack entries differ from apply.json 'entries' (only stored entries count)");
     }
     const project = parseProject(apply.project);
     if (typeof project === "string") return fail(project);
     preset.project = project;
+    for (const e of preset.entries) preset.keys.set(`entry:${e}`, inZip.get(e) ?? "");
+    for (const op of project) preset.keys.set(projectKey(op), JSON.stringify(op.op === "set" ? op.value : op.dependencies));
     return preset;
   }
 }

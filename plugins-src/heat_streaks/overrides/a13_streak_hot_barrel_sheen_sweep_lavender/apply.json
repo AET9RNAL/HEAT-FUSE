@@ -1,7 +1,7 @@
 {
   "format": "fuse-override/1",
   "name": "XM1 90 Streak: Hot Barrel & Sheen Sweep Lavender",
-  "created": "2026-12-01T19:32:48.293Z",
+  "created": "2026-12-11T23:11:23.720Z",
   "pack": "aa_override.zip",
   "entries": [
     ".assets/output/a13_heat_cored636f9adb610f7e58a54e7d5ac4b0e58.material",
@@ -40,8 +40,8 @@
   ],
   "originals": {
     ".assets/output/gun_01d22063bf25a0e9ce57d195ad7f9bb177.client.scene": {
-      "size": 3060,
-      "sha256": "fdb8d104a0b2a87ecdd573e30f20a9746b3f35e39ef07869729177e87a07ab90"
+      "size": 3292,
+      "sha256": "4091172c0142f18e925db520b5107b2a0e6403af3072692a409159b159072a7d"
     }
   },
   "added": [

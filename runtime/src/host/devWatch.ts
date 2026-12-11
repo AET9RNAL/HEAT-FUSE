@@ -7,6 +7,44 @@ import type { WsServer } from "../server/WsServer.js";
 const WATCHED_EXT = new Set([".vue", ".js", ".mjs", ".css", ".json", ".svg", ".png", ".riv"]);
 const DEBOUNCE_MS = 80;
 
+type FileStamp = { mtimeMs: number; size: number };
+
+function isWatched(file: string): boolean {
+  return WATCHED_EXT.has(path.extname(file).toLowerCase());
+}
+
+function readStamp(file: string): FileStamp | null {
+  try {
+    const st = fs.statSync(file);
+    return st.isFile() ? { mtimeMs: st.mtimeMs, size: st.size } : null;
+  } catch {
+    return null;
+  }
+}
+
+function snapshot(dir: string): Map<string, FileStamp> {
+  const stamps = new Map<string, FileStamp>();
+  for (const rel of fs.readdirSync(dir, { encoding: "utf8", recursive: true })) {
+    if (!isWatched(rel)) continue;
+    const file = path.join(dir, rel);
+    const stamp = readStamp(file);
+    if (stamp) stamps.set(file, stamp);
+  }
+  return stamps;
+}
+
+// On Windows, libuv asks ReadDirectoryChangesW for last-access and attribute
+// changes too, so a plain read of a source file fires a watch event. Only a new
+// mtime or size, a new file, or a removed file counts as a write.
+function takeWrite(stamps: Map<string, FileStamp>, file: string): boolean {
+  const next = readStamp(file);
+  if (!next) return stamps.delete(file);
+  const prev = stamps.get(file);
+  if (prev && prev.mtimeMs === next.mtimeMs && prev.size === next.size) return false;
+  stamps.set(file, next);
+  return true;
+}
+
 export class DevWatcher {
   private server: WsServer;
   private watchers = new Map<string, fs.FSWatcher>();
@@ -26,9 +64,12 @@ export class DevWatcher {
       return;
     }
     try {
+      const stamps = snapshot(dir);
       const w = fs.watch(dir, { recursive: true }, (_event, filename) => {
         if (!filename) return;
-        if (!WATCHED_EXT.has(path.extname(String(filename)).toLowerCase())) return;
+        const rel = String(filename);
+        if (!isWatched(rel)) return;
+        if (!takeWrite(stamps, path.join(dir, rel))) return;
         this.schedule(pluginId);
       });
       w.on("error", (e) => logger.warning(`dev watch error for '${pluginId}': ${String(e)}`));

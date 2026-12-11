@@ -40,7 +40,7 @@ import { HotkeyInput, type MouseCallback } from "../input/hotkeys.js";
 import type { PluginHydration, RuntimeBridge, WsServer } from "../server/WsServer.js";
 
 /** 5.1.0: manifest `apps` and `lifecycle`, `ctx.apps`. */
-export const HOST_VERSION = "5.2.0";
+export const HOST_VERSION = "5.3.0";
 const HOST_CONFIG_FILENAME = "fuse_host.json";
 // Also the action names the app's keybind settings and hotkey_overrides use.
 const LOCK_HOTKEY_LABEL = "Toggle Calibrate/Lock";
@@ -112,8 +112,8 @@ interface HostConfigState {
   enabled_plugins: string[] | null;
   disabled_plugins: string[];
   hotkey_overrides: Record<string, Record<string, string>>;
-  /** Plugin -> its picked override preset, or null for none. Key order is pick order. */
-  override_picks?: Record<string, string | null>;
+  /** Plugin -> its override picks (OverrideHub `PickMap` and the older forms that it reads). Key order is pick order. */
+  override_picks?: Record<string, unknown>;
   /** Taskbar, console, favorites and window places (AppHub). */
   apps?: unknown;
   [key: string]: unknown;
@@ -626,10 +626,11 @@ export class FuseHost implements RuntimeBridge {
   }
 
   /** Invalid links throw; a valid one without a recent user action returns false. */
-  /** `ctx.overrides.select` from the plugin's process. */
+  /** `ctx.overrides.select` and `ctx.overrides.pick` from the plugin's process. */
   private async brokerOverrides(pluginId: string, op: string, args: unknown[]): Promise<unknown> {
-    if (op !== "select") throw new Error(`unknown overrides operation '${op}'`);
+    if (op !== "select" && op !== "pick") throw new Error(`unknown overrides operation '${op}'`);
     if (!this.permissions.check(pluginId, "game_overrides")) throw new Error("overrides need the 'game_overrides' permission");
+    if (op === "pick") return (await this.overrides.pick(pluginId, String(args[0] ?? ""), args[1] === true)).picks;
     return this.overrides.select(pluginId, args[0] === null || args[0] === undefined ? null : String(args[0]));
   }
 
@@ -1536,6 +1537,23 @@ export class FuseHost implements RuntimeBridge {
     }
     try {
       return { ok: true, status: await this.overrides.select(pluginId, preset) };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  /** A preset added to or taken out of a plugin's picks in the App. Asks for the scope if it is still open. */
+  async rpcOverridePick(params: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const pluginId = String(params.plugin_id ?? "");
+    const preset = String(params.preset ?? "");
+    const on = params.on === true;
+    this.permissions.noteUserAction(pluginId);
+    await this.permissions.ensureConsent(pluginId);
+    if (on && !this.permissions.check(pluginId, "game_overrides")) {
+      return { ok: false, error: "the 'Game file changes' permission is off" };
+    }
+    try {
+      return { ok: true, overrides: await this.overrides.pick(pluginId, preset, on) };
     } catch (e) {
       return { ok: false, error: e instanceof Error ? e.message : String(e) };
     }

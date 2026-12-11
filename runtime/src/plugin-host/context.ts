@@ -21,7 +21,7 @@ import type { PluginServices, ServiceHandle, ServiceSpec } from "../sdk/services
 import type { PluginStorage, StorageCollection } from "../sdk/storage.js";
 import type { PluginSecrets } from "../sdk/secrets.js";
 import type { PluginLinks } from "../sdk/links.js";
-import type { OverridePresetInfo, OverrideStatus, OverridesSnapshot, PluginOverrides } from "../sdk/overrides.js";
+import type { OverrideGroupInfo, OverridePresetInfo, OverrideStatus, OverridesSnapshot, PluginOverrides } from "../sdk/overrides.js";
 import type { AppHandlers, AppManager, AppWindow, AppWindowCommand, AppWindowState } from "../sdk/apps.js";
 import type { FuseContext, FusePlugin, HostState, HostView, TeardownReason } from "../sdk/plugin.js";
 
@@ -848,7 +848,7 @@ class RemoteLinks implements PluginLinks {
 
 // --- overrides ----------------------------------------------------------------
 
-const NO_OVERRIDES: OverridesSnapshot = { presets: [], active: { preset: null, state: "off" } };
+const NO_OVERRIDES: OverridesSnapshot = { presets: [], groups: [], active: { preset: null, state: "off" }, picks: [], blocked: {} };
 
 class RemoteOverrides implements PluginOverrides {
   private listeners = new Set<() => void>();
@@ -863,12 +863,24 @@ class RemoteOverrides implements PluginOverrides {
     return this.snap.presets.map((p) => ({ ...p }));
   }
 
+  groups(): OverrideGroupInfo[] {
+    return (this.snap.groups ?? []).map((g) => ({ ...g }));
+  }
+
   active(): OverrideStatus {
     return { ...this.snap.active };
   }
 
+  picks(): OverrideStatus[] {
+    return (this.snap.picks ?? []).map((p) => ({ ...p }));
+  }
+
   select(preset: string | null): Promise<OverrideStatus> {
     return this.channel.request<OverrideStatus>({ t: "overrides", op: "select", args: [preset === null ? null : String(preset)] });
+  }
+
+  pick(preset: string, on: boolean): Promise<OverrideStatus[]> {
+    return this.channel.request<OverrideStatus[]>({ t: "overrides", op: "pick", args: [String(preset), on === true] });
   }
 
   onChange(cb: () => void): () => void {

@@ -1,4 +1,5 @@
 import type { IconKind } from '../ui/Icons.vue'
+import type { CompatState } from '../marketplace/CompatTag.vue'
 import type { OverridePresetKind, PluginRecord } from '../../stores/plugins'
 import type { OverrideKind } from '../../utils/overrideState'
 
@@ -73,10 +74,12 @@ export function pluginKinds(p: PluginRecord): OverridePresetKind[] {
     return KINDS.filter(k => have.has(k))
 }
 
-/** True when the player's game version is known and not in the plugin's list. */
-export function gameMismatch(p: PluginRecord, gameVersion: string): boolean {
-    const list = p.gameVersions ?? []
-    return !!gameVersion && list.length > 0 && !list.includes(gameVersion)
+/**
+ * The game state for CompatTag: incompatible when the runtime found that the game files changed under a pick
+ * (outdated). Null leaves the state to CompatTag, which compares the game versions.
+ */
+export function gameCompat(p: PluginRecord): CompatState | null {
+    return p.overrides?.picks.some(s => s.state === 'outdated') ? 'incompatible' : null
 }
 
 export interface CanvasLayout {
