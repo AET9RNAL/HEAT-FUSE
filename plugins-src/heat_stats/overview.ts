@@ -21,6 +21,34 @@ export interface SessionRow {
   [column: string]: unknown;
 }
 
+/**
+ * The queue slug of a battle, such as `quick_match`, or "" when unknown. A battle stored while the hangar reader
+ * could not name the queue has the queue id and no slug. The game keeps the same id for a queue, so another
+ * battle with that id and a slug names it.
+ */
+export function queueResolver(sessions: readonly SessionRow[]): (s: SessionRow) => string {
+  const slugs = new Map<string, string>();
+  for (const s of sessions) {
+    if (s.play_mode != null && s.play_mode_slug) slugs.set(String(s.play_mode), String(s.play_mode_slug));
+  }
+  return (s) => {
+    if (s.play_mode_slug) return String(s.play_mode_slug);
+    return s.play_mode != null ? (slugs.get(String(s.play_mode)) ?? "") : "";
+  };
+}
+
+/** Bots and private lobbies say nothing about how the player does against other players. */
+const UNCOUNTED_QUEUES: ReadonlySet<string> = new Set(["versus_ai", "custom_game"]);
+
+/**
+ * Whether a battle counts in the Overview and the Charts. The Battles list shows every battle.
+ * An unknown queue counts: battles recorded before the recorder kept the queue cannot be sorted,
+ * and a filter on them would drop most of an older history.
+ */
+export function countsInStats(queue: string): boolean {
+  return !UNCOUNTED_QUEUES.has(queue);
+}
+
 export interface PerformanceRow {
   key: string;
   name: string;
@@ -212,7 +240,8 @@ export function aggregateSessions(sessions: SessionRow[], group?: StatGroup): St
     for (const r of rows) {
       const outcome = String(r.outcome ?? "");
       if (outcome === "win") wins++;
-      else if (outcome === "loss") losses++;
+      // The game counts an abandoned battle as a loss.
+      else if (outcome === "loss" || outcome === "abandoned") losses++;
       kills += num(r.final_kills);
       deaths += num(r.final_deaths);
       damage += num(r.final_damage);

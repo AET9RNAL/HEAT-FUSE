@@ -507,7 +507,7 @@
     },
     "gameVersions": {
       "add": "Добавить версию",
-      "hint": "Предложенные версии. Подходит любое значение X.Y.Z.",
+      "hint": "Предложенные версии. Подходит любое значение X.Y.Z или X.Y.Z.W.",
       "yours": "Ваша версия игры"
     },
     "icon": {
@@ -753,7 +753,7 @@
       "summary_required": "Добавьте краткое описание.",
       "tags_required": "Добавьте хотя бы один тег.",
       "too_many_tags": "Не больше 3 тегов.",
-      "game_version_format": "Версии игры в формате X.Y.Z.",
+      "game_version_format": "Версии игры в формате X.Y.Z или X.Y.Z.W.",
       "dependency_unpublished": "У зависимости нет опубликованного файла.",
       "dependency_not_found": "Проект зависимости не существует.",
       "dependency_file_invalid": "Закреплённый файл не является опубликованным файлом этого проекта.",
@@ -793,7 +793,7 @@
       "min_host_version_invalid": "min_host_version в манифесте неверен.",
       "min_host_version_missing": "В манифесте override или гибридного плагина нужен min_host_version.",
       "game_versions_missing": "В манифесте override или гибридного плагина нужен game_versions.",
-      "game_versions_invalid": "game_versions в манифесте должен быть списком версий X.Y.Z.",
+      "game_versions_invalid": "game_versions в манифесте должен быть списком версий X.Y.Z или X.Y.Z.W.",
       "preset_kind_invalid": "Каждому пресету override нужен kind: hangar, world или prefab.",
       "preset_default_ambiguous": "\"default\": true может быть только у одного пресета override в каждой группе.",
       "preset_group_unknown": "Каждая группа пресета override должна быть в override.groups, с уникальным id.",

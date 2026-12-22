@@ -451,6 +451,21 @@ export interface Attribution {
   problems: string[];
 }
 
+/**
+ * For a battle with no result, such as one the player left. Only the battle-start selection is known to have been
+ * played. It stays unverified, because a vehicle swap later in the battle leaves no trace without a result.
+ */
+export function attributeSelection(snapshot: LoadoutSnapshot | null, catalog: LoadoutCatalog | null): Attribution {
+  const selected = snapshot?.selected ?? null;
+  const encoded = parseLoadoutId(selected);
+  if (!selected || !encoded) {
+    return { loadouts: [], problems: ["no result, and no hangar selection was read at battle start"] };
+  }
+  const problem = "no result, so only the battle-start selection is known";
+  const played: PlayedLoadout = { loadoutId: selected, vehicleId: encoded.vehicleId, frontmanId: encoded.frontmanId };
+  return { loadouts: [unverified(played, catalog, problem)], problems: [problem] };
+}
+
 /** Attributes a battle's played loadouts. `verified` rests on ids alone. Catalog names never change it. */
 export function attributeLoadouts(
   played: PlayedLoadout[],

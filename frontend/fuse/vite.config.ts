@@ -27,7 +27,8 @@ export default defineConfig({
   },
   plugins: [
     vue(),
-    !isRelease && vueDevTools(),
+    // Only the App entry gets the devtools hook. In the stage page it reports every component update of every plugin view, and a large view drops to a few frames per second.
+    !isRelease && vueDevTools({ appendTo: /[\\/]src[\\/]main\.ts$/ }),
     electron({
       main: {
         entry: 'electron/main.ts',

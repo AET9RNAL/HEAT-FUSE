@@ -11,7 +11,8 @@ export type ProjectKind = 'plugin' | 'library'
 export type SortKey = 'downloads' | 'views' | 'updated' | 'name'
 
 export const CHANNELS: Channel[] = ['release', 'beta', 'alpha']
-export const GAME_VERSION_RE = /^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$/
+/** 3 or 4 parts. Keep in step with registry.valid_game_versions in SQL. */
+export const GAME_VERSION_RE = /^[0-9]{1,4}(\.[0-9]{1,4}){2,3}$/
 
 /** A plugin process (runtime), game file changes (override), or both parts (hybrid). */
 export type PluginType = 'runtime' | 'override' | 'hybrid'

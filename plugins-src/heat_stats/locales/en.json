@@ -95,6 +95,7 @@
     "win": "Win",
     "loss": "Loss",
     "draw": "Draw",
+    "abandoned": "Abandoned",
     "sortPlayed": "Last played",
     "sortScore": "Score",
     "sortKd": "K/D",

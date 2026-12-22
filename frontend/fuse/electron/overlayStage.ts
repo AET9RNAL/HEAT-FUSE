@@ -404,7 +404,6 @@ function createStageWindow(): void {
     fitToStage(win)
     setTimeout(() => fitToStage(win), 500)
     setTimeout(() => fitToStage(win), 1500)
-    if (env?.devServerUrl) win.webContents.openDevTools({ mode: 'detach' })
   })
   win.on('focus', () => {
     syncIgnore(win)

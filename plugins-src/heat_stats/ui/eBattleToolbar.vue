@@ -22,7 +22,7 @@ const { t } = useI18n();
 
 const PAGE_SIZES = [5, 10, 20, 50, 75];
 const SORTS = ["played", "score", "kd", "damage", "place"];
-const OUTCOMES = ["win", "loss", "draw"];
+const OUTCOMES = ["win", "loss", "draw", "abandoned"];
 const SEARCH_DELAY_MS = 250;
 
 function modeName(key: string): string {

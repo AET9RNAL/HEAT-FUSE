@@ -227,6 +227,18 @@ export class MatchStore {
     return this.cloud.count();
   }
 
+  /** Drops every mirrored match whose id is not in `keep`, the server's full id list for this account. */
+  async pruneCloud(keep: ReadonlySet<string>): Promise<number> {
+    const rows = await this.readAll(this.cloud);
+    let removed = 0;
+    for (const { id } of rows) {
+      if (keep.has(id)) continue;
+      await this.cloud.delete(id);
+      removed++;
+    }
+    return removed;
+  }
+
 
   async everything(): Promise<Record<string, unknown>[]> {
     const [cloud, local] = await Promise.all([this.cloudAll(), this.localAll()]);

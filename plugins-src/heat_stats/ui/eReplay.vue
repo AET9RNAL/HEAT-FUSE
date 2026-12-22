@@ -64,7 +64,8 @@ const art = computed(() => assets.map(props.replay.mapSlug));
 
 const tone = computed(() => {
   const o = props.replay.result?.outcome;
-  return o === "win" || o === "loss" ? o : "even";
+  if (o === "win") return "win";
+  return o === "loss" || o === "abandoned" ? "loss" : "even";
 });
 
 const build = computed(() => {

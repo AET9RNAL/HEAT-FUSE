@@ -96,6 +96,7 @@
     "win": "Victoire",
     "loss": "Défaite",
     "draw": "Égalité",
+    "abandoned": "Abandon",
     "sortPlayed": "Dernière partie",
     "sortScore": "Score",
     "sortKd": "K/D",

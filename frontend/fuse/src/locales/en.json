@@ -508,7 +508,7 @@
     },
     "gameVersions": {
       "add": "Add version",
-      "hint": "Suggested versions. Any X.Y.Z value is accepted.",
+      "hint": "Suggested versions. Any X.Y.Z or X.Y.Z.W value is accepted.",
       "yours": "Your game version"
     },
     "icon": {
@@ -754,7 +754,7 @@
       "summary_required": "Add a summary.",
       "tags_required": "Add at least one tag.",
       "too_many_tags": "Use 3 tags or fewer.",
-      "game_version_format": "Game versions use the X.Y.Z format.",
+      "game_version_format": "Game versions use the X.Y.Z or X.Y.Z.W format.",
       "dependency_unpublished": "A dependency has no published file.",
       "dependency_not_found": "A dependency project does not exist.",
       "dependency_file_invalid": "The pinned file is not a published file of that project.",
@@ -794,7 +794,7 @@
       "min_host_version_invalid": "The manifest min_host_version is invalid.",
       "min_host_version_missing": "An override or hybrid manifest needs min_host_version.",
       "game_versions_missing": "An override or hybrid manifest needs game_versions.",
-      "game_versions_invalid": "The manifest game_versions must be a list of X.Y.Z versions.",
+      "game_versions_invalid": "The manifest game_versions must be a list of X.Y.Z or X.Y.Z.W versions.",
       "preset_kind_invalid": "Each override preset needs a kind: hangar, world or prefab.",
       "preset_default_ambiguous": "Only one override preset of each group can have \"default\": true.",
       "preset_group_unknown": "Each override preset group must be in override.groups, with a unique id.",

@@ -4,7 +4,7 @@ import { PM_STAT_MAP, type FinishedBattle } from "./session.js";
 const HMAC_KEY = Buffer.from("heat_fuse_stats_v1");
 const HMAC_EXCLUDE = new Set(["hmac_hex", "type"]);
 // The client's version. The backend's HMAC and version checks still expect it.
-const CLIENT_VERSION = "5.0.0";
+const CLIENT_VERSION = "5.3.0";
 
 // Sorted keys and fixed spellings, or the same payload signs two different ways.
 function canonical(v: unknown): string {

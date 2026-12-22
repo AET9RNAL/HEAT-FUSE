@@ -507,7 +507,7 @@
     },
     "gameVersions": {
       "add": "Ajouter une version",
-      "hint": "Versions suggérées. Toute valeur X.Y.Z est acceptée.",
+      "hint": "Versions suggérées. Toute valeur X.Y.Z ou X.Y.Z.W est acceptée.",
       "yours": "Votre version du jeu"
     },
     "icon": {
@@ -753,7 +753,7 @@
       "summary_required": "Ajoutez un résumé.",
       "tags_required": "Ajoutez au moins un tag.",
       "too_many_tags": "Utilisez 3 tags au maximum.",
-      "game_version_format": "Les versions du jeu utilisent le format X.Y.Z.",
+      "game_version_format": "Les versions du jeu utilisent le format X.Y.Z ou X.Y.Z.W.",
       "dependency_unpublished": "Une dépendance n'a aucun fichier publié.",
       "dependency_not_found": "Un projet de dépendance n'existe pas.",
       "dependency_file_invalid": "Le fichier épinglé n'est pas un fichier publié de ce projet.",
@@ -793,7 +793,7 @@
       "min_host_version_invalid": "Le min_host_version du manifeste est invalide.",
       "min_host_version_missing": "Un manifeste override ou hybride doit indiquer min_host_version.",
       "game_versions_missing": "Un manifeste override ou hybride doit indiquer game_versions.",
-      "game_versions_invalid": "Le game_versions du manifeste doit être une liste de versions X.Y.Z.",
+      "game_versions_invalid": "Le game_versions du manifeste doit être une liste de versions X.Y.Z ou X.Y.Z.W.",
       "preset_kind_invalid": "Chaque preset override doit indiquer un kind : hangar, world ou prefab.",
       "preset_default_ambiguous": "Un seul preset override de chaque groupe peut avoir \"default\": true.",
       "preset_group_unknown": "Chaque groupe de preset override doit figurer dans override.groups, avec un id unique.",

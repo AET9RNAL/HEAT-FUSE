@@ -5,7 +5,17 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FuseContext } from "@fuse/plugin-sdk";
-import { aggregateSessions, buildOverview, STAT_GROUPS, type Overview, type SessionRow, type StatGroup, type StatRow } from "./overview.js";
+import {
+  aggregateSessions,
+  buildOverview,
+  countsInStats,
+  queueResolver,
+  STAT_GROUPS,
+  type Overview,
+  type SessionRow,
+  type StatGroup,
+  type StatRow,
+} from "./overview.js";
 import type { Sample } from "./session.js";
 import type { MatchStore } from "./store.js";
 
@@ -110,10 +120,12 @@ export class StatsClient {
 
     // The configured name, else the player of the newest match.
     const player = this.player() || String(sessions[0]?.player_name ?? "");
+    const queueOf = queueResolver(sessions);
+    const counted = sessions.filter((s) => countsInStats(queueOf(s)));
     const groups = Object.fromEntries(
-      STAT_GROUPS.map((g) => [g, aggregateSessions(sessions, g)]),
+      STAT_GROUPS.map((g) => [g, aggregateSessions(counted, g)]),
     ) as Record<StatGroup, StatRow[]>;
-    const overview = buildOverview(player, aggregateSessions(sessions)[0], groups, sessions);
+    const overview = buildOverview(player, aggregateSessions(counted)[0], groups, counted);
 
     this.onLoaded(overview, sessions);
     this.ctx.logger.info(`heat_stats: overview for ${player || "this PC"} - ${overview.battles} battles (${this.lastSource})`);

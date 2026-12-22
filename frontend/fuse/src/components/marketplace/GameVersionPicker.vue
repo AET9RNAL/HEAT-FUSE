@@ -61,7 +61,7 @@ function add() {
                     class="gv-input"
                     :class="{ bad: draft && !draftValid }"
                     placeholder="1.2.3"
-                    maxlength="14"
+                    maxlength="19"
                     autofocus
                     @keydown.enter="add"
                     @keydown.escape="adding = false"

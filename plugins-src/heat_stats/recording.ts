@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import type { FuseContext, StorageCollection } from "@fuse/plugin-sdk";
 import {
   attributeLoadouts,
+  attributeSelection,
   playedLoadouts,
+  type Attribution,
   type LoadoutCatalog,
   type LoadoutSnapshot,
   type PlayedLoadout,
 } from "./loadout.js";
-import { PM_STAT_MAP, type FinishedBattle, type Num, type Phase, type Sample } from "./session.js";
+import { PM_STAT_MAP, type FinishedBattle, type LeaveEvent, type Num, type Phase, type Sample } from "./session.js";
 
 const MS_FINISH = "ActiveFinish";
 const SKIP_GAME_MODES = new Set(["FiringRange"]);
@@ -15,6 +17,11 @@ const SKIP_GAME_MODES = new Set(["FiringRange"]);
 /** A parked battle older than this cannot belong to whatever is starting now. */
 const RESUME_MAX_AGE_S = 2 * 3600;
 const STALE_TICKS = 3;
+/**
+ * The battle pages close about a second after a confirmed leave. A battle that still runs this long after one
+ * did not end, for example because the game refused the leave, so recording goes on.
+ */
+const LEAVE_CONFIRM_S = 20;
 const SAMPLE_INTERVAL_S = 1;
 const MAX_SAMPLES = (60 * (20 + 3)) / SAMPLE_INTERVAL_S;
 const PARK_EVERY_SAMPLES = 30;
@@ -31,6 +38,11 @@ const IDENTITY: ReadonlyArray<[string, string]> = [
   ["player_role", "player_role"],
   ["player_agent_id", "player_agent_id"],
 ];
+
+/** A leave from the battle menu, with the scoreboard deaths read while the battle page still existed. */
+interface Left extends LeaveEvent {
+  sbDeaths: number | null;
+}
 
 /** Everything needed to pick a battle back up after a crash, quit or rejoin. */
 interface Parked {
@@ -49,6 +61,8 @@ interface Parked {
   elapsed: number;
   /** The hangar read at battle start. Records parked before loadouts were kept have none. */
   loadoutSnapshot?: LoadoutSnapshot | null;
+  /** Set when the player left. The game allows no rejoin after a leave, so this record is filed, never resumed. */
+  left?: Left | null;
 }
 
 type State = "IDLE" | "WAITING" | "RECORDING" | "SUMMARIZING";
@@ -100,6 +114,11 @@ export class MatchRecorder {
   /** What the postmatch result says was played. */
   private played: PlayedLoadout[] = [];
 
+  /** The player's leave from the battle menu. Only this files a battle without a postmatch. */
+  private left: Left | null = null;
+  /** Seconds since the leave while the battle still reads as running. */
+  private leftFor = 0;
+
   private readonly parkedStore: StorageCollection<Parked>;
   /** The stored parked battle, kept here so battle start can read it without waiting. */
   private parked: Parked | null = null;
@@ -114,7 +133,11 @@ export class MatchRecorder {
     void this.parkedStore
       .get(PARKED_ID)
       .then(
-        (rec) => { this.parked = rec ?? null; },
+        (rec) => {
+          this.parked = rec ?? null;
+          // A shutdown between the leave and the filing leaves this record behind.
+          if (rec?.left && !this.session) this.fileParkedLeave(rec);
+        },
         (e: unknown) => ctx.logger.warning(`heat_stats: could not read the parked battle: ${String(e)}`),
       )
       .finally(() => { this.parkedLoaded = true; });
@@ -164,6 +187,10 @@ export class MatchRecorder {
       this.checkMatchStart();
     } else if (this.state === "RECORDING") {
       this.elapsed += dt;
+      if (this.left) {
+        this.awaitLeaveClose(dt);
+        return;
+      }
       if (!this.pmCaptured && this.rd("pm_available") === 1) {
         if (this.capturePostmatch()) {
           this.pmCaptured = true;
@@ -210,8 +237,9 @@ export class MatchRecorder {
 
   onDisconnected(): void {
     if (this.session) {
-      // A disconnect is not a result. Only an already-captured postmatch is.
+      // A disconnect is not a result. Only an already-captured postmatch, or a leave from the battle menu, ends the battle.
       if (this.pmCaptured) this.finish();
+      else if (this.left) this.fileLeave();
       else this.park("CDP disconnected");
     } else if (this.state === "WAITING") {
       this.state = "IDLE";
@@ -221,8 +249,54 @@ export class MatchRecorder {
   }
 
   teardown(): void {
-    // On exit, only a captured postmatch is a complete battle. Anything else is parked, so a restart can resume it.
-    if (this.session) this.pmCaptured ? this.finish() : this.park();
+    // On exit, only a captured postmatch or a leave ends a battle. Anything else is parked, so a restart can resume it.
+    if (!this.session) return;
+    if (this.pmCaptured) this.finish();
+    else if (this.left) this.fileLeave();
+    else this.park();
+  }
+
+  /**
+   * The player confirmed a leave or a quit in the battle menu. A sample is taken at once, and the battle is filed
+   * when its pages close. Sampling goes on until then, because a refused leave must not leave a gap: the server
+   * refuses a battle whose samples do not cover its span.
+   */
+  onLeave(ev: LeaveEvent): void {
+    if (this.state !== "RECORDING" || !this.session) {
+      this.ctx.logger.info(`heat_stats: ${ev.kind} while not recording - nothing to file`);
+      return;
+    }
+    if (this.left) return;
+    this.takeSample();
+    this.sampleTimer = 0;
+    this.left = { ...ev, sbDeaths: this.numOrNull("sb_player_deaths") };
+    this.leftFor = 0;
+    this.staleTicks = 0;
+    // On disk at once, so a shutdown before the pages close still files it at the next start.
+    this.park();
+    this.ctx.logger.info(`heat_stats: player chose ${ev.kind} - the battle is filed as abandoned when it closes`);
+  }
+
+  private awaitLeaveClose(dt: number): void {
+    const ms = this.rd("match_state");
+    if (ms === null || ms === undefined) {
+      if (++this.staleTicks >= STALE_TICKS) this.fileLeave();
+      return;
+    }
+    this.staleTicks = 0;
+    this.sampleTimer += dt;
+    if (this.sampleTimer >= SAMPLE_INTERVAL_S) {
+      this.sampleTimer -= SAMPLE_INTERVAL_S;
+      this.takeSample();
+    }
+    this.leftFor += dt;
+    if (this.leftFor < LEAVE_CONFIRM_S) return;
+    this.ctx.logger.warning(
+      `heat_stats: the battle still runs ${LEAVE_CONFIRM_S}s after a ${this.left?.kind ?? "leave"} - recording goes on`,
+    );
+    this.left = null;
+    this.leftFor = 0;
+    this.park();
   }
 
   /** Identity reads are empty for the first ticks after a rejoin. This fills them later, or the battle stores a null map_slug. */
@@ -370,6 +444,7 @@ export class MatchRecorder {
       perfCount: this.perfCount,
       elapsed: this.elapsed,
       loadoutSnapshot: this.loadoutSnapshot,
+      left: this.left,
     };
     this.parked = rec;
     // The call copies rec at once, and the runtime applies writes in order, so a later clear cannot land first.
@@ -381,17 +456,25 @@ export class MatchRecorder {
     this.ctx.logger.info(
       `heat_stats: battle parked (${reason}) - ${this.samples.length} samples held, nothing submitted`,
     );
+    this.clearBattle();
+    this.state = "IDLE";
+    this.setPhase("idle");
+  }
+
+  /** Ends the battle in memory. A new battle must never inherit any of it. */
+  private clearBattle(): void {
     this.session = null;
     this.samples = [];
     this.pmCaptured = false;
     this.roster = null;
     this.resetLoadouts();
     this.staleTicks = 0;
-    this.state = "IDLE";
-    this.setPhase("idle");
+    this.left = null;
+    this.leftFor = 0;
   }
 
-  private resumeSession(rec: Parked): void {
+  /** Loads a parked battle's counters. It reads nothing from the game. */
+  private restore(rec: Parked): void {
     this.startedAt = Number(rec.started_at) || Date.now() / 1000;
     this.session = rec.session;
     this.samples = Array.isArray(rec.samples) ? rec.samples : [];
@@ -403,27 +486,39 @@ export class MatchRecorder {
     this.fpsSum = Number(rec.fpsSum) || 0;
     this.perfCount = Number(rec.perfCount) || 0;
     this.elapsed = Number(rec.elapsed) || 0;
-    this.lastHp = this.numOrNull("health");
     this.pmCaptured = false;
     this.roster = null;
     this.sampleTimer = 0;
     this.staleTicks = 0;
-    this.state = "RECORDING";
-    this.setPhase("recording");
-    this.fillIdentity();
-    this.ctx.logger.info(
-      `heat_stats: resumed battle ${rec.session_id} on ${String(this.session.map_slug ?? "?")} ` +
-        `- ${this.samples.length} samples carried over`,
-    );
-    // Keep the read the battle started with. A record without one (a crash before the read, or an older build)
-    // reads now. A resume happens only inside the battle, so the loadout is still locked.
+    this.left = rec.left ?? null;
+    this.leftFor = 0;
     this.resetLoadouts();
     if (rec.loadoutSnapshot) {
       this.loadoutSnapshot = rec.loadoutSnapshot;
       this.snapshotSettled = true;
-    } else {
-      this.captureLoadouts();
     }
+  }
+
+  private resumeSession(rec: Parked): void {
+    this.restore(rec);
+    this.lastHp = this.numOrNull("health");
+    this.state = "RECORDING";
+    this.setPhase("recording");
+    this.fillIdentity();
+    this.ctx.logger.info(
+      `heat_stats: resumed battle ${rec.session_id} on ${String(this.session?.map_slug ?? "?")} ` +
+        `- ${this.samples.length} samples carried over`,
+    );
+    // Keep the read the battle started with. A record without one (a crash before the read, or an older build)
+    // reads now. A resume happens only inside the battle, so the loadout is still locked.
+    if (!rec.loadoutSnapshot) this.captureLoadouts();
+  }
+
+  /** A left battle parked by an earlier run that shut down before the battle pages closed. */
+  private fileParkedLeave(rec: Parked): void {
+    this.restore(rec);
+    this.ctx.logger.info(`heat_stats: filing battle ${rec.session_id}, left before the last shutdown`);
+    this.fileLeave();
   }
 
   private beginSession(): void {
@@ -454,6 +549,8 @@ export class MatchRecorder {
     this.pmCaptured = false;
     this.roster = null;
     this.resetLoadouts();
+    this.left = null;
+    this.leftFor = 0;
     this.prev = {
       ki: this.numOr("player_kills"),
       de: 0,
@@ -648,8 +745,8 @@ export class MatchRecorder {
   }
 
   /**
-   * The ONLY path that files a battle for upload. It needs a captured postmatch panel, the game's own
-   * end-of-battle result. Anything less is parked or dropped.
+   * Files a battle with a captured postmatch panel, the game's own end-of-battle result. Only this and
+   * fileLeave() file a battle for upload. Anything less is parked or dropped.
    */
   private finish(): void {
     if (!this.session) {
@@ -663,15 +760,6 @@ export class MatchRecorder {
     if (this.rd("match_state") != null) this.takeSample();
 
     const sess = this.session;
-    const now = Date.now() / 1000;
-    sess.ended_at = now;
-    sess.duration_s = Math.round((now - this.startedAt) * 100) / 100;
-
-    if (this.perfCount > 0) {
-      sess.avg_ping = Math.round((this.pingSum / this.perfCount) * 10) / 10;
-      sess.avg_fps = Math.round((this.fpsSum / this.perfCount) * 10) / 10;
-    }
-
     const allyScore = Number(sess.final_ally_score ?? 0);
     const enemyScore = Number(sess.final_enemy_score ?? 0);
     if (allyScore > enemyScore) sess.outcome = "win";
@@ -680,7 +768,53 @@ export class MatchRecorder {
 
     // Attributed here, where the battle is filed, and nowhere earlier. The postmatch picks the loadout,
     // and the battle-start hangar read supplies it.
-    const attribution = attributeLoadouts(this.played, this.loadoutSnapshot, this.hooks.catalog());
+    this.file(Date.now() / 1000, attributeLoadouts(this.played, this.loadoutSnapshot, this.hooks.catalog()));
+  }
+
+  /**
+   * Files a battle the player left from the battle menu. The game gives no result for it, so the totals are the
+   * recorder's last readable sample. The game counts the battle as a loss, and HEAT Stats counts `abandoned` as one.
+   */
+  private fileLeave(): void {
+    const sess = this.session;
+    const left = this.left;
+    if (!sess || !left) return;
+    const s = this.snap;
+    sess.outcome = "abandoned";
+    sess.final_kills = s.ki;
+    // The HP-zero count misses a death while the HUD was away. The scoreboard counts every death.
+    sess.final_deaths = Math.max(s.de, left.sbDeaths ?? 0);
+    sess.final_assists = s.as;
+    sess.final_damage = s.da;
+    sess.final_confirms = s.co;
+    sess.final_denies = s.dn;
+    sess.final_score = s.sc;
+    sess.final_ally_score = s.al;
+    sess.final_enemy_score = s.es;
+
+    // The page's clock. A value outside the battle falls back to now, so the duration cannot go negative.
+    const now = Date.now() / 1000;
+    const leftAt = left.at / 1000;
+    const endedAt = leftAt >= this.startedAt && leftAt <= now ? leftAt : now;
+    this.ctx.logger.info(
+      `heat_stats: battle filed as abandoned (${left.kind}) - ${this.samples.length} samples, ` +
+        `${String(s.ki)} kills, ${String(s.da)} damage`,
+    );
+    this.file(endedAt, attributeSelection(this.loadoutSnapshot, this.hooks.catalog()));
+  }
+
+  /** The shared tail of finish() and fileLeave(): the closing figures, the upload, and a clean recorder. */
+  private file(endedAt: number, attribution: Attribution): void {
+    const sess = this.session;
+    if (!sess) return;
+    sess.ended_at = endedAt;
+    sess.duration_s = Math.round((endedAt - this.startedAt) * 100) / 100;
+
+    if (this.perfCount > 0) {
+      sess.avg_ping = Math.round((this.pingSum / this.perfCount) * 10) / 10;
+      sess.avg_fps = Math.round((this.fpsSum / this.perfCount) * 10) / 10;
+    }
+
     sess.loadouts = attribution.loadouts;
     if (attribution.problems.length) {
       this.ctx.logger.warning(`heat_stats: loadout not verified - ${attribution.problems.join("; ")}`);
@@ -699,12 +833,7 @@ export class MatchRecorder {
 
     // A submitted battle must not stay resumable, or the next match resumes it and does not start clean.
     this.clearParked();
-    this.session = null;
-    this.samples = [];
-    this.pmCaptured = false;
-    this.roster = null;
-    this.resetLoadouts();
-    this.staleTicks = 0;
+    this.clearBattle();
     this.state = "IDLE";
     if (this.hooks.connected()) {
       this.state = "WAITING";

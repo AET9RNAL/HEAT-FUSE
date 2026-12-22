@@ -1,10 +1,10 @@
 /** The Battles tab: stored battles, filtered, sorted and paged for the window. */
-import { agentName, prettyMap, prettyVehicle, type SessionRow } from "./overview.js";
+import { agentName, prettyMap, prettyVehicle, queueResolver, type SessionRow } from "./overview.js";
 
 export const PAGE_SIZES = [5, 10, 20, 50, 75];
 export const BATTLE_SORTS = ["played", "score", "kd", "damage", "place"] as const;
 export type BattleSort = (typeof BATTLE_SORTS)[number];
-export const OUTCOMES = ["win", "loss", "draw"];
+export const OUTCOMES = ["win", "loss", "draw", "abandoned"];
 
 export interface BattleQuery {
   search: string;
@@ -371,7 +371,8 @@ function toRow(s: SessionRow): BattleRow {
 
 /** Shaped once per load. Every query runs over the result. */
 export function toBattleRows(sessions: SessionRow[]): BattleRow[] {
-  return sessions.map(toRow);
+  const queueOf = queueResolver(sessions);
+  return sessions.map((s) => ({ ...toRow(s), playMode: queueOf(s) }));
 }
 
 function kd(r: BattleRow): number {

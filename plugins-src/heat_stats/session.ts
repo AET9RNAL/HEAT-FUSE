@@ -17,6 +17,17 @@ export interface Sample {
 
 export type Phase = "idle" | "waiting" | "recording" | "summarizing" | "finalizing";
 
+/** The game's battle-menu action that ended the player's battle. */
+export type LeaveKind = "leave" | "quit_battle" | "quit_game";
+
+export interface LeaveEvent {
+  kind: LeaveKind;
+  /** The game's `isAbandonPenaltyEnabled`, or null when the page could not read it. */
+  penalty: boolean | null;
+  /** Epoch ms on the game's clock, when the player confirmed. */
+  at: number;
+}
+
 /** Session column -> postmatch player field. */
 export const PM_STAT_MAP: Record<string, string> = {
   p_shell_hits_damage: "shellHitsDamage",

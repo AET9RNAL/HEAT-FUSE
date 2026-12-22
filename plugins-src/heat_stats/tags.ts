@@ -208,15 +208,31 @@ export class TagStore {
   }
 }
 
+/** A CDP event, such as `Runtime.bindingCalled`, from the page. */
+export type PageEventHandler = (method: string, params: Record<string, unknown>) => void;
+
 /** One CDP socket to one game page. It connects again on demand. */
 export class PageCdp {
   private ws: WebSocket | null = null;
   private msgId = 0;
   private pending = new Map<number, { resolve: (v: unknown) => void; timer: NodeJS.Timeout }>();
   private connecting = false;
+  private opened = 0;
 
   /** The port is read per call: the App can change it while FUSE runs. */
-  constructor(private port: () => number, readonly fragment: string) {}
+  constructor(
+    private port: () => number,
+    readonly fragment: string,
+    private onEvent?: PageEventHandler,
+  ) {}
+
+  /**
+   * Goes up by one for each new socket. Per-socket state, such as a CDP binding, must be set again when it changes,
+   * because each battle opens a new page.
+   */
+  get connection(): number {
+    return this.opened;
+  }
 
   async ensure(): Promise<boolean> {
     if (this.ws) return true;
@@ -262,6 +278,7 @@ export class PageCdp {
       ws.onopen = () => {
         clearTimeout(timer);
         this.ws = ws;
+        this.opened++;
         resolve(true);
       };
       ws.onerror = () => {
@@ -283,21 +300,26 @@ export class PageCdp {
   }
 
   private onMessage(text: string): void {
-    let msg: { id?: number; result?: { result?: { value?: unknown } } };
+    let msg: { id?: number; method?: string; params?: Record<string, unknown>; result?: unknown; error?: unknown };
     try {
       msg = JSON.parse(text);
     } catch {
+      return;
+    }
+    if (typeof msg.method === "string") {
+      this.onEvent?.(msg.method, msg.params ?? {});
       return;
     }
     if (typeof msg.id === "number" && this.pending.has(msg.id)) {
       const p = this.pending.get(msg.id)!;
       clearTimeout(p.timer);
       this.pending.delete(msg.id);
-      p.resolve(msg.result?.result?.value ?? null);
+      p.resolve(msg.error ? null : (msg.result ?? {}));
     }
   }
 
-  evaluate(expr: string, timeoutMs = 3000): Promise<unknown> {
+  /** The CDP reply's `result`, or null on an error, a timeout or no socket. */
+  call(method: string, params: Record<string, unknown> = {}, timeoutMs = 3000): Promise<Record<string, unknown> | null> {
     const ws = this.ws;
     if (!ws) return Promise.resolve(null);
     const id = ++this.msgId;
@@ -306,15 +328,21 @@ export class PageCdp {
         this.pending.delete(id);
         resolve(null);
       }, timeoutMs);
-      this.pending.set(id, { resolve, timer });
+      this.pending.set(id, { resolve: (v) => resolve(v as Record<string, unknown> | null), timer });
       try {
-        ws.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression: expr, returnByValue: true } }));
+        ws.send(JSON.stringify({ id, method, params }));
       } catch {
         clearTimeout(timer);
         this.pending.delete(id);
         resolve(null);
       }
     });
+  }
+
+  async evaluate(expr: string, timeoutMs = 3000): Promise<unknown> {
+    const res = await this.call("Runtime.evaluate", { expression: expr, returnByValue: true }, timeoutMs);
+    const value = (res?.result as { value?: unknown } | undefined)?.value;
+    return value ?? null;
   }
 
   close(): void {

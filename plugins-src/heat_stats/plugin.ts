@@ -20,9 +20,10 @@ import { buildCharts } from "./charts.js";
 import { StatsClient } from "./fetching.js";
 import { compactCatalog, snapshotLoadouts, type LoadoutCatalog, type LoadoutSnapshot } from "./loadout.js";
 import { LOCALES, messagesFor, resolveLocale, translator, type Translate } from "./i18n.js";
-import { DEFAULT_STREAK_LENGTH, STREAK_LENGTHS } from "./overview.js";
+import { countsInStats, DEFAULT_STREAK_LENGTH, STREAK_LENGTHS } from "./overview.js";
 import { DEFAULT_WIDGET_SCENES, RateWidgets, WIDGET_SCENES, widgetRectKey, widgetResetKey } from "./rateWidgets.js";
 import { BLOCK_RESUME_KEY, QueueGuard, type GuardLabels } from "./queueGuard.js";
+import { LeaveHook } from "./leaveHook.js";
 import { MatchRecorder } from "./recording.js";
 import { ReplayLibrary } from "./replays.js";
 import { SamplesCache } from "./samples.js";
@@ -75,6 +76,7 @@ export class HeatStatsPlugin extends FusePlugin {
   /** The data of the app window. */
   private readonly view = new ViewFeed();
   private recorder!: MatchRecorder;
+  private leaveHook!: LeaveHook;
   private widgets!: RateWidgets;
   private stats!: StatsClient;
   private samples!: SamplesCache;
@@ -346,6 +348,8 @@ export class HeatStatsPlugin extends FusePlugin {
       loadoutSnapshot: () => this.readLoadouts(),
       catalog: () => this.catalog,
     });
+    this.leaveHook = new LeaveHook(ctx, (ev) => this.recorder.onLeave(ev));
+    this.leaveHook.setup();
     this.widgets = new RateWidgets(ctx, (name) => this.acc?.read(name));
     this.widgets.readConfig();
     this.stats = new StatsClient(
@@ -547,7 +551,8 @@ export class HeatStatsPlugin extends FusePlugin {
 
   /** The Charts tab's data. Computed here, so only the plotted points cross the bridge, not the battle list. */
   private pushCharts(): void {
-    this.view.set("charts", buildCharts(this.battleRows));
+    const counted = this.battleRows?.filter((r) => countsInStats(r.playMode)) ?? null;
+    this.view.set("charts", buildCharts(counted));
   }
 
   /**
@@ -716,6 +721,7 @@ export class HeatStatsPlugin extends FusePlugin {
     // Its own CDP socket, so tagging works whether or not a battle is recording.
     void this.tagsInjector.pump(dt);
     void this.guard.pump(dt);
+    void this.leaveHook.pump(dt);
     this.widgets.tick(dt);
     if (this.ctx.state !== "locked" || !this.acc) return;
     // A replay's battle looks live to Accessors. It is not a new battle.
@@ -726,6 +732,7 @@ export class HeatStatsPlugin extends FusePlugin {
   override teardown(): void {
     this.tagsInjector.teardown();
     this.guard.teardown();
+    this.leaveHook.teardown();
     this.replays.teardown();
     this.recorder.teardown();
     this.widgets.teardown();

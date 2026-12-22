@@ -295,7 +295,7 @@
     // The queue the player is set to. UserStore holds the current pick (the
     // platoon store holds its own, which is not it), and the catalogue turns
     // the 64-bit id into the art slug the mode is named by: versus_ai,
-    // quick_match, plant_and_defuse, 20v20_conquest, ftue, custom_game...
+    // quick_match, plant_defuse, 20v20_conquest, ftue, custom_game...
     // This is what tells a Versus AI battle from a quick match that happened
     // to fill with bots; the roster can only ever guess at it.
     try {
@@ -303,12 +303,15 @@
       var picked = personality && personality.internalValue && personality.internalValue.playMode;
       if (picked != null) {
         r.play_mode = String(num(picked));
-        var modeInfo = ctx.PlayModesStore && ctx.PlayModesStore.internalPlayModeInfo;
-        var modes = modeInfo && modeInfo.internalValue && arr(modeInfo.internalValue.all);
+        // The store's own getter, so a change in how the store keeps the list
+        // does not break the read.
+        var modes = ctx.PlayModesStore && arr(ctx.PlayModesStore.playModes);
         for (var pmi = 0; modes && pmi < modes.length; pmi++) {
           var mode = modes[pmi];
           if (!mode || mode.playMode == null || String(num(mode.playMode)) !== r.play_mode) continue;
-          var art = String(mode.icon || mode.bgImg || "").match(/([^/]+?)(?:_bg)?\.png$/i);
+          // The icon name gives the same slugs the battles before HEAT 1.3 stored.
+          var icon = mode.icons && mode.icons.base;
+          var art = String(icon || mode.backgroundImage || "").match(/([^/]+?)(?:_bg)?\.png$/i);
           if (art) r.play_mode_slug = art[1];
           break;
         }

@@ -32,6 +32,8 @@ const RATE_LIMIT_BACKOFF_MS = 120_000;
 const DRAIN_BATCH = 10;
 /** Rows per mirror request. */
 const PULL_PAGE = 500;
+/** Ids per request when the mirror is checked against the server. The API returns at most 1000 rows. */
+const ID_PAGE = 1000;
 /** Marks per drain. */
 const TAG_BATCH = 50;
 /** The most marks one account reads. */
@@ -262,8 +264,12 @@ export class Sync {
 
   // ── Matches down ──────────────────────────────────────────────────
 
-  /** Brings the mirror up to date. Usually one count and one empty page. Only a first sign-in or a match from another PC moves rows. */
-  async pull(force = false): Promise<void> {
+  /**
+   * Brings the mirror up to date. Usually one count and one empty page. The count never skips the page:
+   * a match deleted on the server and a new one leave the count the same, and the new match must still come down.
+   * A mirror with more matches than the server drops the ones the server no longer has.
+   */
+  async pull(): Promise<void> {
     const client = this.client;
     const userId = this.userId;
     if (!client || !userId || this.pulling) return;
@@ -293,14 +299,10 @@ export class Sync {
       const total = count ?? 0;
       this.setProgress({ remote: total });
 
-      // Up to date, and the backfill is complete.
-      if (!force && complete && mirrored >= total) {
-        this.setProgress({ phase: "idle", direction: null, done: 0, total: null, message: null });
-        return;
+      // The bar shows only for a backfill or a known gap, and it measures this run, not the whole history.
+      if (!complete || mirrored < total) {
+        this.setProgress({ phase: "syncing", done: 0, total: Math.max(total - mirrored, 0) || null });
       }
-
-      // The bar measures this run, not the whole history.
-      this.setProgress({ phase: "syncing", done: 0, total: Math.max(total - mirrored, 0) || null });
       complete = false;
 
       for (let page = 0; page < MAX_PULL_PAGES; page++) {
@@ -347,13 +349,15 @@ export class Sync {
         }
       }
 
+      let pruned = 0;
+      if (complete && (await this.store.cloudCount()) > total) pruned = await this.pruneMirror(client, userId, total);
+
       if (this.state.phase !== "offline") {
         this.setProgress({ phase: "idle", direction: null, done: 0, total: null, message: null });
       }
-      if (pulled) {
-        this.ctx.logger.info(`heat_stats: mirrored ${pulled} match(es) from the account`);
-        this.hooks.onMatchesChanged();
-      }
+      if (pulled) this.ctx.logger.info(`heat_stats: mirrored ${pulled} match(es) from the account`);
+      if (pruned) this.ctx.logger.info(`heat_stats: removed ${pruned} match(es) the account no longer has`);
+      if (pulled || pruned) this.hooks.onMatchesChanged();
     } catch (e) {
       this.setProgress({ phase: "error", message: e instanceof Error ? e.message : String(e) });
     } finally {
@@ -363,6 +367,27 @@ export class Sync {
         .catch((e: unknown) => this.ctx.logger.warning(`heat_stats: could not save the sync cursor: ${String(e)}`));
       this.pulling = false;
     }
+  }
+
+  /** Drops mirrored matches the server no longer has. Nothing is dropped unless the server's id list is whole. */
+  private async pruneMirror(client: SupabaseClient, userId: string, total: number): Promise<number> {
+    const ids = new Set<string>();
+    for (let page = 0; page < MAX_PULL_PAGES; page++) {
+      const from = page * ID_PAGE;
+      const { data, error } = await client
+        .from("match_sessions")
+        .select("id")
+        .eq("user_id", userId)
+        .order("id", { ascending: true })
+        .range(from, from + ID_PAGE - 1);
+      if (error) return 0;
+      const rows = (data ?? []) as Array<{ id?: unknown }>;
+      for (const r of rows) if (r.id != null) ids.add(String(r.id));
+      if (rows.length < ID_PAGE) break;
+    }
+    // An upload or a delete while the list was read makes it differ from the count. The next pull tries again.
+    if (ids.size !== total) return 0;
+    return this.store.pruneCloud(ids);
   }
 
   // ── Tags both ways ────────────────────────────────────────────────

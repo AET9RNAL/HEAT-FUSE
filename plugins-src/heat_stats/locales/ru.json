@@ -97,6 +97,7 @@
     "win": "Победа",
     "loss": "Поражение",
     "draw": "Ничья",
+    "abandoned": "Покинут",
     "sortPlayed": "Недавние",
     "sortScore": "Очки",
     "sortKd": "K/D",

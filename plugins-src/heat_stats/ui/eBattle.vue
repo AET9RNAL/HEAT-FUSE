@@ -182,7 +182,12 @@ const agent = computed(() => {
   return r.agentId ? t("performance.agentName", { id: r.agentId }) : n(null);
 });
 
-const tone = computed(() => (props.row.outcome === "win" || props.row.outcome === "loss" ? props.row.outcome : "even"));
+// The game counts an abandoned battle as a loss.
+const tone = computed(() => {
+  const o = props.row.outcome;
+  if (o === "win") return "win";
+  return o === "loss" || o === "abandoned" ? "loss" : "even";
+});
 
 /** The game counts place from 0; people count from 1. */
 const place = computed(() => (props.row.place != null ? props.row.place + 1 : null));
