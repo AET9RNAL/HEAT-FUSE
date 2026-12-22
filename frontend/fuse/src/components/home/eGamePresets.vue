@@ -3,6 +3,7 @@ import { computed, onMounted, ref, toRef } from 'vue'
 import { motion } from 'motion-v'
 import eButton from '../inputs/eButton.vue'
 import Icons from '../ui/Icons.vue'
+import eRichText from '../ui/eRichText.vue'
 import CompatTag from '../marketplace/CompatTag.vue'
 import { useAppStore } from '../../stores/app'
 import type { OverridePreset, OverridePresetKind, PluginRecord } from '../../stores/plugins'
@@ -209,7 +210,7 @@ const pickedName = computed(() => view.value.presetId ? presetLabel(view.value, 
                             </span>
                         </motion.button>
                     </div>
-                    <p v-if="showReason" class="mono bad">{{ view.reason }}</p>
+                    <p v-if="showReason" class="mono bad"><eRichText :text="view.reason" /></p>
                 </template>
                 <template v-else>
                     <span class="kicker">{{ t('apphome.gameChanges.picked') }}</span>
@@ -230,7 +231,7 @@ const pickedName = computed(() => view.value.presetId ? presetLabel(view.value, 
                         />
                     </span>
                     <p class="mono muted">{{ stateText }}</p>
-                    <p v-if="showReason" class="mono bad">{{ view.reason }}</p>
+                    <p v-if="showReason" class="mono bad"><eRichText :text="view.reason" /></p>
                 </template>
                 <p v-if="!connected" class="mono wait">{{ t('components.plugin.overrides.startFuse') }}</p>
                 <p v-else-if="slowPick" class="mono wait">{{ t('components.plugin.overrides.waitingConsent') }}</p>
@@ -361,7 +362,7 @@ const pickedName = computed(() => view.value.presetId ? presetLabel(view.value, 
                                         <span v-if="badgeOf(p, g, cardView(p))" class="mono badge">{{ badgeOf(p, g, cardView(p)) }}</span>
                                         <span class="mono muted index">{{ pad(g.presets.indexOf(p) + 1) }}</span>
                                         <span v-if="reasonOf(p, g, cardView(p))" v-tip="reasonOf(p, g, cardView(p))" class="mono reason">
-                                            {{ reasonOf(p, g, cardView(p)) }}
+                                            <eRichText :text="reasonOf(p, g, cardView(p))" />
                                         </span>
                                     </span>
                                     <span class="name">
@@ -373,7 +374,7 @@ const pickedName = computed(() => view.value.presetId ? presetLabel(view.value, 
                                         <span class="grow" />
                                         <span v-if="p.isDefault" class="mono ok">{{ t('apphome.gameChanges.default') }}</span>
                                     </span>
-                                    <span v-if="p.problem" class="mono bad problem">{{ p.problem }}</span>
+                                    <span v-if="p.problem" class="mono bad problem"><eRichText :text="p.problem" /></span>
                                 </motion.button>
                             </template>
                         </div>

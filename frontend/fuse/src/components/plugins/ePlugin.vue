@@ -4,10 +4,13 @@ import eCheckbox from '../inputs/eCheckbox.vue'
 import eToggle from '../inputs/eToggle.vue'
 import eContextMenu, { type MenuOption } from '../ui/eContextMenu.vue'
 import Icons from '../ui/Icons.vue'
-import type { PluginRecord, PluginStatus } from '../../stores/plugins'
+import ePluginStatus from './ePluginStatus.vue'
+import eOverrideStatus from './eOverrideStatus.vue'
+import type { PluginRecord } from '../../stores/plugins'
 import { useAppStore } from '../../stores/app'
 import { cdnUrl, type RegistryProject } from '../../utils/registry-api'
-import { overrideView, presetLabel, TONE_COLOR } from '../../utils/overrideState'
+import { overrideView, presetLabel } from '../../utils/overrideState'
+import { richStrong } from '../../utils/richText'
 import { useI18n } from '../../composables/useI18n'
 
 const { t } = useI18n()
@@ -39,39 +42,21 @@ const mpIconUrl = computed(() => cdnUrl(props.marketplaceProject?.icon_key))
 
 const rowEl = ref<HTMLElement | null>(null)
 
-const statusColors: Record<PluginStatus, string> = {
-  active:   '#84ffb1',
-  error:    '#c84554',
-  pending:  '#feff7b',
-  loading:  '#feff7b',
-  skipped:  '#525252',
-  disabled: '#525252',
-  idle:     '#84ffb1',
-}
-
-const indicatorColor = computed(() => statusColors[props.plugin.status])
-
-const indicatorGlow = computed(() => {
-  const s = props.plugin.status
-  // idle: ready, with no process yet.
-  if (s === 'skipped' || s === 'disabled' || s === 'idle') return 'none'
-  const c = statusColors[s]
-  return `0 0 4px 2px ${c}, 0 0 8px 3px ${c}66`
-})
-
 const filename = computed(() =>
   `${props.plugin.name}-${props.plugin.version}.fuse`
 )
 
 const statusLabel = computed(() => t(`components.plugin.status.${props.plugin.status}`))
 
-// Game changes: one short line under the status. The tooltip carries the full text.
+// An override-only plugin has no process, so its runtime tile shows only a reason FUSE did not take it.
+const showRuntime = computed(() =>
+  props.plugin.hasRuntime !== false || props.plugin.status === 'skipped' || props.plugin.status === 'error')
+
 const override = computed(() => props.plugin.overrides ? overrideView(props.plugin.overrides, appStore.gameRunning) : null)
-const overrideLabel = computed(() => override.value ? t(`components.plugin.overrides.short.${override.value.kind}`) : '')
 const overrideTip = computed(() => {
   const v = override.value
-  if (!v) return undefined
-  const text = t(`components.plugin.overrides.text.${v.kind}`, { preset: presetLabel(v, props.plugin.name) })
+  if (!v) return ''
+  const text = t(`components.plugin.overrides.text.${v.kind}`, { preset: richStrong(presetLabel(v, props.plugin.name)) })
   return v.reason && (v.kind === 'failed' || v.kind === 'outdated') ? `${text} ${v.reason}` : text
 })
 </script>
@@ -119,19 +104,8 @@ const overrideTip = computed(() => {
     </div>
 
     <div class="col-status">
-      <div class="status-row">
-        <span
-          class="indicator"
-          :style="{ background: indicatorColor, boxShadow: indicatorGlow }"
-        />
-        <span class="status-label">{{ statusLabel }}</span>
-      </div>
-      <span
-        v-if="override && override.kind !== 'unknown'"
-        v-tip="overrideTip"
-        class="override-line"
-        :style="{ color: override.tone === 'muted' ? undefined : TONE_COLOR[override.tone] }"
-      >{{ overrideLabel }}</span>
+      <ePluginStatus v-if="showRuntime" :status="plugin.status" :label="statusLabel" />
+      <eOverrideStatus v-if="override" :kind="override.kind" :label="overrideTip" />
     </div>
 
     <div class="col-actions">
@@ -156,7 +130,7 @@ const overrideTip = computed(() => {
 <style scoped>
 .e-plugin {
   display: grid;
-  grid-template-columns: var(--plugin-grid-cols, 26px 56px 1fr 180px 130px 100px);
+  grid-template-columns: var(--plugin-grid-cols);
   align-items: center;
   padding: 0 var(--space-4);
   width: 100%;
@@ -267,6 +241,8 @@ const overrideTip = computed(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-0);
+  min-width: 0;
+  padding-left: var(--space-5);
 }
 
 .version {
@@ -307,48 +283,9 @@ const overrideTip = computed(() => {
 
 .col-status {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-0);
-  min-width: 0;
-}
-
-.status-row {
-  display: flex;
   align-items: center;
-  gap: var(--space-1);
-}
-
-.override-line {
-  font-family: var(--font-microcopy);
-  font-size: var(--secondary-font-size-4);
-  font-weight: var(--font-weight-3);
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.indicator {
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  transform: rotate(45deg);
-  flex-shrink: 0;
-  transition: background 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.status-label {
-  font-family: var(--font-microcopy);
-  font-size: var(--secondary-font-size-4);
-  font-weight: var(--font-weight-3);
-  color: var(--text-muted);
-  white-space: nowrap;
-  user-select: none;
-  -webkit-user-select: none;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .col-actions {

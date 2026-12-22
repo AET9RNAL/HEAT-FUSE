@@ -96,6 +96,23 @@ export interface PluginRecord {
     minHostVersion?: string | null
 }
 
+/** Why the plugin's config cannot be edited now. */
+export type ConfigBlock = 'fuseOff' | 'disabled' | 'starting' | 'error' | 'skipped' | 'idle' | 'noSettings'
+
+/**
+ * Null when the config can be edited. Manifests ship no config layout: the schema and the values come from the
+ * running plugin process, and only that process applies a change.
+ */
+export function configBlock(plugin: PluginRecord, connected: boolean): ConfigBlock | null {
+    if (!connected) return 'fuseOff'
+    switch (plugin.status) {
+        case 'active': return plugin.configSchema.length > 0 ? null : 'noSettings'
+        case 'pending':
+        case 'loading': return 'starting'
+        default: return plugin.status
+    }
+}
+
 /** Incoming schemas may be sections or legacy categories; they're normalised on the way in. */
 export type PluginUpsert = Partial<Omit<PluginRecord, 'configSchema'>> & {
     plugin_id: string
@@ -235,14 +252,11 @@ export const usePluginsStore = defineStore('plugins', () => {
         }
     }
 
+    /** The store takes the value from the runtime's `config:value_changed`, after the plugin accepts it. */
     async function setPluginConfig(id: string, key: string, value: unknown) {
         const { connected, send } = useFuseConnection()
-        if (connected.value) {
-            await send('config.update', { plugin_id: id, key, value })
-        } else {
-            await window.pluginConfigAPI.writeKey(id, key, value)
-            updateConfigValue(id, key, value)
-        }
+        if (!connected.value) return
+        await send('config.update', { plugin_id: id, key, value })
     }
 
     /** A config-panel button. Buttons talk to the running plugin, so offline they do nothing. */

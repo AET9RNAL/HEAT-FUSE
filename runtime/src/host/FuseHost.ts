@@ -469,6 +469,7 @@ export class FuseHost implements RuntimeBridge {
     );
 
     this.pluginStates.set(spec.pluginId, PluginState.LOADING);
+    this.notifyPluginStatusChanged(spec.pluginId, PluginState.LOADING);
     try {
       await proc.start();
       spec.requiresCalibration = proc.requiresCalibration;
@@ -719,6 +720,14 @@ export class FuseHost implements RuntimeBridge {
     this.setupPending = [];
     this.setupActive = null;
 
+    // No process runs from the teardown to the next start, and the App only edits the config of a plugin it sees as active.
+    const before = new Set(this.discovered.keys());
+    for (const [pluginId, state] of this.pluginStates) {
+      if (state === PluginState.DISABLED || state === PluginState.SKIPPED) continue;
+      this.pluginStates.set(pluginId, PluginState.PENDING);
+      this.server.broadcastControl({ type: "plugin:status_changed", plugin_id: pluginId, status: PluginState.PENDING.valueOf() });
+    }
+
     await this.stopAll("restart");
     this.pluginStates.clear();
     this.discovered.clear();
@@ -727,6 +736,13 @@ export class FuseHost implements RuntimeBridge {
     this.autoLockQueue = true;
     await this.permissions.waitForDecisions(3000);
     await this.loadPlugins();
+    for (const pluginId of before) {
+      if (!this.discovered.has(pluginId)) this.server.broadcastControl({ type: "plugin:deregistered", plugin_id: pluginId });
+    }
+    for (const [pluginId, state] of this.pluginStates) {
+      this.server.broadcastControl({ type: "plugin:status_changed", plugin_id: pluginId, status: state.valueOf() });
+    }
+    this.broadcastPluginList();
     setImmediate(() => void this.dequeueNextPlugin());
     logger.info("FUSE: plugin reload queued.");
   }

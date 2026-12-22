@@ -15,6 +15,9 @@ export interface MenuOption {
     action: () => void
     /** When true, this option is shown in compact mode during keystroke hold */
     shortcut?: boolean
+    /** The option stays in the list, so the user learns that it exists and, from `hint`, what makes it available. */
+    disabled?: boolean
+    hint?: string
 }
 
 export type MenuPlacement = 'bottom' | 'right'
@@ -61,7 +64,7 @@ const { isHovering, isPressed } = keystrokeEnabled
         mode: props.keystrokeMode,
         active: props.keystrokeActive,
         onStroke: props.keystrokeMode === 'press'
-            ? () => { shortcutOptions.value[0]?.action() }
+            ? () => { shortcutOptions.value.find(o => !o.disabled)?.action() }
             : undefined,
     })
     : { isHovering: ref(false), isPressed: ref(false) }
@@ -166,6 +169,7 @@ function close() {
 }
 
 function executeOption(option: MenuOption) {
+    if (option.disabled) return
     show.value = false
     option.action()
 }
@@ -180,7 +184,9 @@ defineExpose({ close, isHovering, isPressed })
             <span
                 v-for="(opt, i) in shortcutOptions"
                 :key="i"
+                v-tip="opt.disabled ? opt.hint : undefined"
                 class="shortcut-btn"
+                :class="{ 'is-disabled': opt.disabled }"
                 @click.stop="executeOption(opt)"
             >
                 <Icons
@@ -207,7 +213,10 @@ defineExpose({ close, isHovering, isPressed })
             <span
                 v-for="(option, i) in options"
                 :key="i"
+                v-tip="option.disabled ? option.hint : undefined"
                 class="menu-item"
+                :class="{ 'is-disabled': option.disabled }"
+                :aria-disabled="option.disabled || undefined"
                 @click="executeOption(option)"
             >
                 <Icons :kind="option.icon" :size="option.iconSize ?? 'small'" :color="option.iconColor ?? ''"/>
@@ -302,6 +311,20 @@ defineExpose({ close, isHovering, isPressed })
 
 .menu-item:hover {
     background-color: var(--black-3);
+}
+
+.menu-item.is-disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+.menu-item.is-disabled:hover {
+    background-color: transparent;
+}
+
+.shortcut-btn.is-disabled {
+    cursor: default;
+    opacity: 0.2;
 }
 
 .menu-item-label {

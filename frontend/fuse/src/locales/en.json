@@ -984,6 +984,16 @@
       },
       "menu": {
         "settings": "Settings",
+        "settingsBlocked": {
+          "fuseOff": "Turn FUSE on to change the settings.",
+          "disabled": "Turn the plugin on to change its settings.",
+          "starting": "The plugin is starting. Its settings open when it runs.",
+          "error": "The plugin stopped with an error. Its settings open when it runs again.",
+          "skipped": "FUSE did not start this plugin, so its settings are not available.",
+          "idle": "Open the plugin's app to change its settings.",
+          "noSettings": "This plugin has no settings."
+        },
+        "keybinds": "Keybinds",
         "gameChanges": "Game Changes",
         "showInExplorer": "Show in Explorer",
         "delete": "Delete"

@@ -983,6 +983,16 @@
       },
       "menu": {
         "settings": "Réglages",
+        "settingsBlocked": {
+          "fuseOff": "Activez FUSE pour modifier les réglages.",
+          "disabled": "Activez le plugin pour modifier ses réglages.",
+          "starting": "Le plugin démarre. Ses réglages s'ouvrent quand il tourne.",
+          "error": "Le plugin s'est arrêté sur une erreur. Ses réglages s'ouvrent quand il tourne de nouveau.",
+          "skipped": "FUSE n'a pas démarré ce plugin, ses réglages ne sont donc pas disponibles.",
+          "idle": "Ouvrez l'application du plugin pour modifier ses réglages.",
+          "noSettings": "Ce plugin n'a pas de réglages."
+        },
+        "keybinds": "Raccourcis",
         "gameChanges": "Modifications du jeu",
         "showInExplorer": "Afficher dans l'Explorateur",
         "delete": "Supprimer"

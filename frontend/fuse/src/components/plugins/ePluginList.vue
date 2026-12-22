@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import ePlugin from './ePlugin.vue'
 import eCheckbox from '../inputs/eCheckbox.vue'
-import { usePluginsStore } from '../../stores/plugins'
+import { configBlock, usePluginsStore } from '../../stores/plugins'
 import { useRegistryStore } from '../../stores/registry'
 import { useNavigationStore } from '../../stores/navigation'
 import type { MenuOption } from '../ui/eContextMenu.vue'
@@ -86,12 +86,23 @@ function menuOptionsFor(pluginId: string): MenuOption[] {
   const plugin = store.plugins.find(p => p.plugin_id === pluginId)
   if (!plugin) return []
   const options: MenuOption[] = []
-  if (plugin.configSchema.length > 0 || plugin.hotkeys.length > 0) {
+  if (plugin.hasRuntime !== false) {
+    const block = configBlock(plugin, connected.value)
     options.push({
       label: t('components.plugin.menu.settings'),
       icon: 'settings',
       iconSize: 'normal',
-      action: () => eventBus.emit('plugin-config:open', { plugin_id: pluginId }),
+      disabled: block !== null,
+      hint: block ? t(`components.plugin.menu.settingsBlocked.${block}`) : undefined,
+      action: () => eventBus.emit('plugin-config:open', { plugin_id: pluginId, tab: 'config' }),
+    })
+  }
+  if (plugin.hotkeys.length > 0) {
+    options.push({
+      label: t('components.plugin.menu.keybinds'),
+      icon: 'keybind',
+      iconSize: 'normal',
+      action: () => eventBus.emit('plugin-config:open', { plugin_id: pluginId, tab: 'keybinds' }),
     })
   }
   if (plugin.overrides) {
@@ -147,7 +158,7 @@ onMounted(() => void registry.refreshInstalled())
         </div>
         <div class="col-thumb" />
         <span class="col-label">{{ t('components.pluginList.columnPlugin') }}</span>
-        <span class="col-label">{{ t('components.pluginList.columnVersion') }}</span>
+        <span class="col-label col-label--version">{{ t('components.pluginList.columnVersion') }}</span>
         <span class="col-label">{{ t('components.pluginList.columnStatus') }}</span>
         <span class="col-label">{{ t('components.pluginList.columnActions') }}</span>
       </div>
@@ -187,6 +198,8 @@ onMounted(() => void registry.refreshInstalled())
 }
 
 .e-plugin-list {
+  /* The header and every ePlugin row read these columns, so they line up. */
+  --plugin-grid-cols: 26px 56px 1fr 200px 72px 100px;
   background-color: var(--black-1-a);
   position: relative;
   width: 100%;
@@ -204,7 +217,7 @@ onMounted(() => void registry.refreshInstalled())
 
 .list-header {
   display: grid;
-  grid-template-columns: var(--plugin-grid-cols, 26px 56px 1fr 180px 130px 100px);
+  grid-template-columns: var(--plugin-grid-cols);
   align-items: center;
   padding: var(--space-3) var(--space-4);
   flex-shrink: 0;
@@ -226,6 +239,10 @@ onMounted(() => void registry.refreshInstalled())
   font-weight: var(--font-weight-2);
   color: var(--text-main);
   white-space: nowrap;
+}
+
+.col-label--version {
+  padding-left: var(--space-5);
 }
 
 .list-body {

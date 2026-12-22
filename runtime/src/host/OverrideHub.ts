@@ -177,6 +177,12 @@ function inside(root: string, rel: string): string | null {
 
 const baseName = (entry: string): string => entry.slice(entry.lastIndexOf("/") + 1);
 
+// Reasons go to the App, which renders this markup (frontend/fuse/src/utils/richText.ts): `code` for file names and
+// keys, **strong** for names. A backslash keeps a mark character in a value plain.
+const escapeMarks = (text: string): string => text.replace(/[\\`*]/g, "\\$&");
+const code = (text: string): string => `\`${escapeMarks(text)}\``;
+const strong = (text: string): string => `**${escapeMarks(text)}**`;
+
 /** The game's own entries: base packs only. Names that start with `aa_` are FUSE's pack and packs a user adds. */
 class GameIndex {
   private entries = new Map<string, { file: string; offset: number; size: number }>();
@@ -218,10 +224,10 @@ class GameIndex {
   mismatch(preset: Preset): string | null {
     for (const [entry, want] of Object.entries(preset.originals)) {
       const got = this.entries.get(entry);
-      if (!got) return `${baseName(entry)} is not in the game files`;
-      if (got.size !== want.size || this.sha256(entry, got) !== want.sha256) return `${baseName(entry)} differs`;
+      if (!got) return `${code(baseName(entry))} is not in the game files`;
+      if (got.size !== want.size || this.sha256(entry, got) !== want.sha256) return `${code(baseName(entry))} differs`;
     }
-    for (const entry of preset.added) if (this.entries.has(entry)) return `the game now has ${baseName(entry)}`;
+    for (const entry of preset.added) if (this.entries.has(entry)) return `the game now has ${code(baseName(entry))}`;
     return null;
   }
 
@@ -241,7 +247,7 @@ function projectKey(op: ProjectOp): string {
 
 /** What a key names, for a message: the entry file name, the project key, or the asset path. */
 function keyLabel(key: string): string {
-  return key.startsWith("entry:") ? baseName(key) : key.slice(key.indexOf(":") + 1);
+  return code(key.startsWith("entry:") ? baseName(key) : key.slice(key.indexOf(":") + 1));
 }
 
 const STATE_RANK: Record<OverrideState, number> = { off: 0, applied: 1, pending: 2, outdated: 3, failed: 4 };
@@ -509,7 +515,7 @@ export class OverrideHub {
   private pickLabel(h: Holder): string {
     const plugin = this.plugins.get(h.pluginId);
     const preset = plugin?.presets.find((p) => p.id === h.preset);
-    return `${plugin?.name ?? h.pluginId} · ${preset?.name ?? h.preset}`;
+    return strong(`${plugin?.name ?? h.pluginId} · ${preset?.name ?? h.preset}`);
   }
 
   private groupLabel(plugin: OverridePlugin, group: string): string {
@@ -583,7 +589,7 @@ export class OverrideHub {
       // A saved group key can name a preset that a plugin update moved to another group, next to that group's own pick.
       const slot = `${id}\n${preset.group}`;
       if (groupsTaken.has(slot)) {
-        set("failed", `${this.groupLabel(plugin, preset.group)} has another picked preset`);
+        set("failed", `${strong(this.groupLabel(plugin, preset.group))} has another picked preset`);
         continue;
       }
       groupsTaken.add(slot);
@@ -602,7 +608,7 @@ export class OverrideHub {
       const inPatch = preset.entries.find((e) => patched.has(e));
       if (inPatch) {
         const what = preset.added.includes(inPatch) ? "add" : "replace";
-        set("failed", `the game's content patch holds ${baseName(inPatch)}, so a pack cannot ${what} it`);
+        set("failed", `the game's content patch holds ${code(baseName(inPatch))}, so a pack cannot ${what} it`);
         continue;
       }
       const changed = index.mismatch(preset);
@@ -784,11 +790,11 @@ export class OverrideHub {
     for (const e of preset.entries) {
       const o = originals[e];
       if (preset.added.includes(e)) {
-        if (o !== undefined) return fail(`apply.json lists ${baseName(e)} as added and as replaced`);
+        if (o !== undefined) return fail(`${code("apply.json")} lists ${code(baseName(e))} as added and as replaced`);
         continue;
       }
       if (!o || typeof o.size !== "number" || typeof o.sha256 !== "string" || !SHA256_RE.test(o.sha256)) {
-        return fail(`apply.json has no original size and SHA-256 for ${baseName(e)}`);
+        return fail(`${code("apply.json")} has no original size and SHA-256 for ${code(baseName(e))}`);
       }
       preset.originals[e] = { size: o.size, sha256: o.sha256 };
     }

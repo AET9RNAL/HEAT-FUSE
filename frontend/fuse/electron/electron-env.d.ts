@@ -126,6 +126,8 @@ interface Window {
       configSchema: unknown[]
       configValues: Record<string, unknown>
       hotkeys: unknown[]
+      /** False for an override-only plugin, which has no manifest `entry`. */
+      hasRuntime: boolean
       /** The manifest presets and groups. `active` is null and there are no picks: only the runtime knows the state. */
       overrides: {
         presets: Array<{
@@ -179,7 +181,6 @@ interface Window {
   }
   pluginConfigAPI: {
     readPlugin: (pluginId: string) => Promise<Record<string, unknown>>
-    writeKey: (pluginId: string, key: string, value: unknown) => Promise<{ success: boolean; error?: string }>
     writeHotkeyOverride: (pluginId: string, action: string, combo: string) => Promise<{ success: boolean; error?: string }>
   }
   dialogAPI: {

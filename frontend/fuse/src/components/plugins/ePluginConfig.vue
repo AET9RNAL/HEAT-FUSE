@@ -11,13 +11,14 @@ import { TIP_DIRECTIVE } from '../../overlay/inspector/tooltip'
 import { evalWhen, type InspectorControl } from '../../overlay/inspector/types'
 import { vTip } from '../../directives/vTip'
 import type { PluginRecord, ConfigControl, ConfigSection } from '../../stores/plugins'
-import { usePluginsStore } from '../../stores/plugins'
+import { configBlock, usePluginsStore } from '../../stores/plugins'
 import { useAppStore } from '../../stores/app'
 import { useFuseConnection } from '../../composables/useFuseConnection'
 import { useI18n } from '../../composables/useI18n'
 import { eventBus } from '../../events/eventBus'
 import { useKeybindCapture } from '../../composables/useKeybindCapture'
 import { overrideView, presetLabel, presetView, TONE_COLOR } from '../../utils/overrideState'
+import eRichText from '../ui/eRichText.vue'
 import { useGameChanges } from '../../composables/useGameChanges'
 import { ALL_GROUPS, usePresetBrowser, type BrowserGroup } from '../../composables/usePresetBrowser'
 import { useLazyPreviews } from '../../composables/useLazyPreviews'
@@ -35,7 +36,7 @@ type Tab = 'config' | 'keybinds' | 'overrides'
 const props = defineProps<{ plugin: PluginRecord; initialTab?: Tab | null }>()
 const emit = defineEmits<{ close: [] }>()
 
-const hasConfig    = computed(() => props.plugin.configSchema.length > 0)
+const hasConfig    = computed(() => configBlock(props.plugin, connected.value) === null)
 const hasKeybinds  = computed(() => props.plugin.hotkeys.length > 0)
 const hasOverrides = computed(() => !!props.plugin.overrides)
 
@@ -62,6 +63,13 @@ function resetPending() {
     pendingConfig.value  = {}
     pendingHotkeys.value = {}
 }
+
+// FUSE or the plugin process stopped: no config change can reach the plugin now.
+watch(hasConfig, (open) => {
+    if (open) return
+    pendingConfig.value = {}
+    if (activeTab.value === 'config') emit('close')
+})
 
 watch(isDirty, (dirty) => {
     if (dirty) {
@@ -493,7 +501,7 @@ const showReason = computed(() => {
                             <div class="state-body">
                                 <span class="entry-label">{{ t(`components.plugin.overrides.title.${overrides.kind}`) }}</span>
                                 <span class="entry-desc">{{ overrideText }}</span>
-                                <span v-if="showReason" class="entry-desc state-reason">{{ overrides.reason }}</span>
+                                <span v-if="showReason" class="entry-desc state-reason"><eRichText :text="overrides.reason" /></span>
                             </div>
                         </motion.div>
 
@@ -579,7 +587,7 @@ const showReason = computed(() => {
                                         v-if="rowDesc(p.id)"
                                         class="entry-desc"
                                         :class="`tone-${rowDesc(p.id)?.tone}`"
-                                    >{{ rowDesc(p.id)?.text }}</span>
+                                    ><eRichText :text="rowDesc(p.id)?.text ?? ''" /></span>
                                 </span>
                                 <eThrobber v-if="picking === p.id" active />
                                 <Icons v-else-if="rowView(p.id).state === 'picked'" kind="checkmark" size="small" class="preset-check" />

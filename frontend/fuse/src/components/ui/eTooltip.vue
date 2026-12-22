@@ -1,20 +1,42 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import Icons from "./Icons.vue";
+import eRichText from "./eRichText.vue";
 import { tip } from "../../directives/vTip";
 
+/** The least space between the box and the window edge. */
+const EDGE = 8;
+
+const box = ref<HTMLElement | null>(null);
+/** The clamped left edge, or null while the box waits for its measurement. */
+const left = ref<number | null>(null);
+
+watch(
+  () => [tip.visible, tip.text, tip.x, tip.y],
+  async () => {
+    left.value = null;
+    if (!tip.visible || !tip.text) return;
+    await nextTick();
+    const width = box.value?.offsetWidth ?? 0;
+    left.value = Math.max(EDGE, Math.min(tip.x - width / 2, window.innerWidth - EDGE - width));
+  },
+);
+
+// Until it is measured, the box sits hidden at the left edge: near the right edge a fixed box shrinks to the space
+// that is left, and the measured width would be too narrow.
 const style = computed(() => ({
-  left: `${tip.x}px`,
+  left: `${left.value ?? 0}px`,
   top: `${tip.y}px`,
-  transform: tip.below ? "translate(-50%, 0)" : "translate(-50%, -100%)",
+  transform: tip.below ? "none" : "translateY(-100%)",
+  visibility: left.value === null ? ("hidden" as const) : ("visible" as const),
 }));
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="tip.visible && tip.text" class="stage-tip" :style="style">
+    <div v-if="tip.visible && tip.text" ref="box" class="stage-tip" :style="style">
       <Icons kind="about" size="small" color="var(--text-muted)" />
-      <span class="tip-text">{{ tip.text }}</span>
+      <eRichText class="tip-text" :text="tip.text" />
     </div>
   </Teleport>
 </template>
@@ -38,9 +60,11 @@ const style = computed(() => ({
 }
 
 .tip-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-microcopy);
   font-size: var(--main-font-size-4);
   line-height: 1.4;
-  color: var(--text-main);
+  color: var(--text-muted);
 }
 </style>

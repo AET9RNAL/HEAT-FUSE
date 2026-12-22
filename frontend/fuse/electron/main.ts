@@ -71,6 +71,7 @@ interface PluginManifest {
   description?: string
   author?: string
   config_schema?: unknown[]
+  entry?: unknown
   /** Action name -> default combo. */
   hotkeys?: Record<string, string>
   core?: boolean
@@ -285,6 +286,7 @@ async function scanPluginsDir(dir: string) {
         configSchema: m.config_schema ?? [],
         hotkeys:      manifestHotkeys(m.hotkeys, saved?.[pluginId]),
         core:         m.core         ?? false,
+        hasRuntime:   typeof m.entry === 'string' && m.entry.length > 0,
         overrides:    manifestOverrides(m),
         gameVersions: Array.isArray(m.game_versions) ? m.game_versions.filter((v): v is string => typeof v === 'string') : [],
         minHostVersion: typeof m.min_host_version === 'string' ? m.min_host_version : null,
@@ -1738,21 +1740,6 @@ app.whenReady().then(() => {
       if (!fs.existsSync(p)) return {}
       return JSON.parse(fs.readFileSync(p, 'utf-8')) as Record<string, unknown>
     } catch { return {} }
-  })
-
-  handleIpc('config:plugin:write-key', (_event, pluginId: string, key: string, value: unknown) => {
-    try {
-      if (!fs.existsSync(PATHS.configs)) fs.mkdirSync(PATHS.configs, { recursive: true })
-      const p = path.join(PATHS.configs, `fuse_${pluginId}.json`)
-      const current: Record<string, unknown> = fs.existsSync(p)
-        ? JSON.parse(fs.readFileSync(p, 'utf-8')) as Record<string, unknown>
-        : {}
-      current[key] = value
-      fs.writeFileSync(p, JSON.stringify(current, null, 2), 'utf-8')
-      return { success: true }
-    } catch (e: unknown) {
-      return { success: false, error: (e as Error).message }
-    }
   })
 
   handleIpc('hotkey:write-override', (_event, pluginId: string, action: string, combo: string) => {

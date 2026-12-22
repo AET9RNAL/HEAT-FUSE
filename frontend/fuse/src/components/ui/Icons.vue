@@ -111,6 +111,16 @@ export type IconKind =
   | 'hangar'
   | 'world'
   | 'prefab'
+  | 'keybind'
+  | 'bolt'
+  | 'boltOutline'
+  | 'boltOff'
+  | 'skip'
+  | 'spinner'
+  | 'crossBold'
+  | 'overrideNone'
+  | 'overrideOff'
+  | 'restart'
 
 /** One number for each icon instance, shared by all of them. */
 let inlineCount = 0
