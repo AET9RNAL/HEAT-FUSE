@@ -249,6 +249,19 @@ async function stopFuse(): Promise<void> {
     }
 }
 
+/** Resolves when no runtime process runs. */
+export function whenFuseStopped(): Promise<void> {
+    const stopped = () => fuseState.value === 'idle' || fuseState.value === 'error'
+    if (stopped()) return Promise.resolve()
+    return new Promise((resolve) => {
+        const off = watch(fuseState, () => {
+            if (!stopped()) return
+            off()
+            resolve()
+        })
+    })
+}
+
 // ── Composable ─────────────────────────────────────────────────────────────
 
 export function useFuseControl() {
@@ -295,6 +308,8 @@ export function useFuseControl() {
             if (enabled) {
                 const ok = await startFuse()
                 if (!ok) appStore.enableFuse = false
+                // A stop during the launch found the launch in progress and did nothing.
+                else if (!appStore.enableFuse) await stopFuse()
             } else {
                 await stopFuse()
             }

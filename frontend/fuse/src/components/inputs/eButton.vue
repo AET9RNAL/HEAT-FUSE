@@ -26,6 +26,8 @@ interface Props {
     icon?: IconKind
     iconSize?: IconSize
     systemState?: SystemState
+    /** Replaces the label of a system state, e.g. a download share while processing. */
+    stateLabel?: string
     disabled?: boolean
     /** confirm: content shown while armed */
     confirmLabel?: string
@@ -53,6 +55,7 @@ const props = withDefaults(defineProps<Props>(), {
     label: '',
     iconSize: 'normal',
     systemState: 'idle',
+    stateLabel: '',
     disabled: false,
     confirmLabel: '',
     confirmIcon: undefined,
@@ -191,9 +194,9 @@ const containerStyle = computed(() => {
 
 const stateContent = computed(() => {
     switch (props.systemState) {
-        case 'processing': return { icon: 'reload' as IconKind, label: t('components.button.processing') }
-        case 'success':    return { icon: 'checkmark' as IconKind, label: t('components.button.success') }
-        case 'error':      return { icon: 'cross' as IconKind, label: t('components.button.error') }
+        case 'processing': return { icon: 'reload' as IconKind, label: props.stateLabel || t('components.button.processing') }
+        case 'success':    return { icon: 'checkmark' as IconKind, label: props.stateLabel || t('components.button.success') }
+        case 'error':      return { icon: 'cross' as IconKind, label: props.stateLabel || t('components.button.error') }
     }
     if (props.mode === 'confirm' && armed.value) {
         return { icon: props.confirmIcon, label: props.confirmLabel || t('components.button.confirm') }

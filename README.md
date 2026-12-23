@@ -48,7 +48,7 @@ Violations of these terms automatically terminate your rights under GPLv3 with r
 
 
 ![Static Badge](https://img.shields.io/badge/RUNTIME_VERSION-5.3.2-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
-![Static Badge](https://img.shields.io/badge/LAUNCHER_VERSION-3.3.1-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
+![Static Badge](https://img.shields.io/badge/LAUNCHER_VERSION-3.4.0-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
 
 Get In Touch
 [![Discord](https://img.shields.io/badge/-DISCORD-f3f2f4?style=for-the-badge&logo=discord&logoColor=f3f2f4&labelColor=1D1D1D&color=1D1D1D)](https://discord.com/users/678198830767931431)

@@ -371,9 +371,38 @@
       "retry": "Retry"
     },
     "notify": {
-      "installed": "Installed. Restart the runtime to load it.",
-      "installedWithDeps": "Installed with {count} dependencies. Restart the runtime to load them.",
+      "installed": "Installed. FUSE loads it at the next launch.",
+      "installedWithDeps": "Installed with {count} dependencies. FUSE loads them at the next launch.",
       "alreadyInstalled": "This version and its dependencies are installed."
+    },
+    "gate": {
+      "title": {
+        "install": "Stop FUSE to install",
+        "update": "Stop FUSE to update"
+      },
+      "busyTitle": {
+        "install": "Installing",
+        "update": "Updating"
+      },
+      "step": {
+        "stop": "Stop",
+        "install": "Install",
+        "update": "Update",
+        "launch": "Launch"
+      },
+      "body": "FUSE reads plugins only when it starts.\nInstall and update plugins while FUSE is off.",
+      "stoppingBody": "FUSE stops now. The download starts when FUSE is off.",
+      "installingBody": "FUSE is off. The download runs now.\nFUSE loads the plugin at the next launch.",
+      "cancel": "CANCEL",
+      "action": {
+        "install": "STOP AND INSTALL",
+        "update": "STOP AND UPDATE"
+      },
+      "stopping": "STOPPING FUSE",
+      "progress": {
+        "install": "INSTALLING {share}%",
+        "update": "UPDATING {share}%"
+      }
     },
     "confirm": {
       "kicker": "Install",

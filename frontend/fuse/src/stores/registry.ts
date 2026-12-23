@@ -4,6 +4,7 @@ import { eventBus } from '../events/eventBus'
 import { logger } from '../utils/logger'
 import { useAppStore } from './app'
 import { useI18n } from '../composables/useI18n'
+import { whenFuseStopped } from '../composables/useFuseControl'
 import {
     db, rpc, cdnUrl, compareVersions, errorText, RegistryError,
     type RegistryProject, type RegistryFile, type RegistryTag, type InstallRow, type CreatorProfile,
@@ -417,6 +418,27 @@ export const useRegistryStore = defineStore('registry', () => {
     // A plan waits for a confirm only when it downloads dependencies or something blocks it.
     const pending = ref<InstallPlan | null>(null)
     const planning = ref<string | null>(null)
+    // The runtime reads the plugins folder only when it starts. A file that arrives while FUSE runs
+    // does not load, so an install waits here until the user stops FUSE. The gate stays open until the install ends.
+    const gate = ref<{ plan: InstallPlan; phase: 'ask' | 'stopping' | 'installing' } | null>(null)
+
+    async function startInstall(plan: InstallPlan): Promise<void> {
+        // The runtime process can still be in its stop when the user turned FUSE off a moment before.
+        await whenFuseStopped()
+        const res = await runInstall(plan)
+        if (!res.success) eventBus.emit('notification', { title: t('registry.installFailed'), message: errorText(t, res.error), type: 'error' })
+    }
+
+    async function installOrGate(plan: InstallPlan): Promise<void> {
+        if (app.enableFuse) { gate.value = { plan, phase: 'ask' }; return }
+        await startInstall(plan)
+    }
+
+    async function continueInstall(plan: InstallPlan): Promise<void> {
+        // The dependency confirm comes first, so the gate opens only for a plan that can install.
+        if (plan.blockers.length || plan.downloads.some(r => r.role === 'dependency')) { pending.value = plan; return }
+        await installOrGate(plan)
+    }
 
     async function requestInstall(fileId: string): Promise<void> {
         planning.value = fileId
@@ -426,9 +448,7 @@ export const useRegistryStore = defineStore('registry', () => {
                 eventBus.emit('notification', { title: plan.requested.project_name ?? '', message: t('registry.notify.alreadyInstalled') })
                 return
             }
-            if (plan.blockers.length || plan.downloads.some(r => r.role === 'dependency')) { pending.value = plan; return }
-            const res = await runInstall(plan)
-            if (!res.success) eventBus.emit('notification', { title: t('registry.installFailed'), message: errorText(t, res.error), type: 'error' })
+            await continueInstall(plan)
         } catch (err) {
             eventBus.emit('notification', { title: t('registry.installFailed'), message: errorText(t, err), type: 'error' })
         } finally {
@@ -440,11 +460,27 @@ export const useRegistryStore = defineStore('registry', () => {
         const plan = pending.value
         pending.value = null
         if (!plan) return
-        const res = await runInstall(plan)
-        if (!res.success) eventBus.emit('notification', { title: t('registry.installFailed'), message: errorText(t, res.error), type: 'error' })
+        await installOrGate(plan)
     }
 
     function cancelInstall(): void { pending.value = null }
+
+    async function stopFuseAndInstall(): Promise<void> {
+        const open = gate.value
+        if (open?.phase !== 'ask') return
+        open.phase = 'stopping'
+        app.enableFuse = false
+        await whenFuseStopped()
+        open.phase = 'installing'
+        const res = await runInstall(open.plan)
+        if (gate.value === open) gate.value = null
+        if (!res.success) eventBus.emit('notification', { title: t('registry.installFailed'), message: errorText(t, res.error), type: 'error' })
+    }
+
+    /** Only before the stop: a stop or a download in progress runs to its end. */
+    function cancelGate(): void {
+        if (gate.value?.phase === 'ask') gate.value = null
+    }
 
     /** Removes one installed file. Other plugins that require it stop at the next runtime start. */
     async function uninstall(file: InstalledFile): Promise<boolean> {
@@ -463,6 +499,7 @@ export const useRegistryStore = defineStore('registry', () => {
         refreshInstalled, installedFor, fileState, projectState,
         planInstall, runInstall, uninstall,
         pending, planning, requestInstall, confirmInstall, cancelInstall,
+        gate, stopFuseAndInstall, cancelGate,
     }
 }, {
     persist: {

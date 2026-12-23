@@ -370,9 +370,38 @@
       "retry": "Réessayer"
     },
     "notify": {
-      "installed": "Installé. Redémarrez le runtime pour le charger.",
-      "installedWithDeps": "Installé avec {count} dépendances. Redémarrez le runtime pour les charger.",
+      "installed": "Installé. FUSE le charge au prochain lancement.",
+      "installedWithDeps": "Installé avec {count} dépendances. FUSE les charge au prochain lancement.",
       "alreadyInstalled": "Cette version et ses dépendances sont installées."
+    },
+    "gate": {
+      "title": {
+        "install": "Arrêtez FUSE pour installer",
+        "update": "Arrêtez FUSE pour mettre à jour"
+      },
+      "busyTitle": {
+        "install": "Installation",
+        "update": "Mise à jour"
+      },
+      "step": {
+        "stop": "Arrêt",
+        "install": "Installation",
+        "update": "Mise à jour",
+        "launch": "Lancement"
+      },
+      "body": "FUSE lit les plugins uniquement au démarrage.\nInstallez et mettez à jour les plugins quand FUSE est arrêté.",
+      "stoppingBody": "FUSE s'arrête. Le téléchargement commence quand FUSE est arrêté.",
+      "installingBody": "FUSE est arrêté. Le téléchargement est en cours.\nFUSE charge le plugin au prochain lancement.",
+      "cancel": "ANNULER",
+      "action": {
+        "install": "ARRÊTER ET INSTALLER",
+        "update": "ARRÊTER ET METTRE À JOUR"
+      },
+      "stopping": "ARRÊT DE FUSE",
+      "progress": {
+        "install": "INSTALLATION {share} %",
+        "update": "MISE À JOUR {share} %"
+      }
     },
     "confirm": {
       "kicker": "Installation",

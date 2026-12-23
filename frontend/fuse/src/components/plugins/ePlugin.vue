@@ -73,7 +73,7 @@ const overrideTip = computed(() => {
     </div>
 
     <div class="col-thumb">
-      <div class="icon-thumb">
+      <div class="icon-thumb" :class="{ 'icon-thumb--empty': !mpIconUrl && !thumbnail }">
         <img v-if="mpIconUrl" :src="mpIconUrl" class="thumb-img" alt="" />
         <img v-else-if="thumbnail" :src="thumbnail" class="thumb-img" alt="" />
         <Icons v-else kind="missingImage" size="large" />
@@ -152,11 +152,14 @@ const overrideTip = computed(() => {
 .icon-thumb {
   width: 48px;
   height: 48px;
-  background: #1c1c1c;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+.icon-thumb--empty {
+  background: #1c1c1c;
 }
 
 .thumb-img {

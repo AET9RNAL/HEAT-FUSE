@@ -11,6 +11,7 @@ import eReleaseNotes from './components/dialogs/eReleaseNotes.vue'
 import eTooltip from './components/ui/eTooltip.vue'
 import eFtue from './components/ftue/eFtue.vue'
 import InstallConfirm from './components/marketplace/InstallConfirm.vue'
+import InstallGate from './components/marketplace/InstallGate.vue'
 import { useRegistryStore } from './stores/registry'
 import { useAppStore } from './stores/app'
 import { useAuthStore } from './stores/auth'
@@ -302,6 +303,9 @@ onUnmounted(() => {
 
   <!-- Registry install confirm: dependencies and blockers before any download -->
   <InstallConfirm />
+
+  <!-- Registry install gate: an install waits for a FUSE stop -->
+  <InstallGate />
 
   <!-- FTUE tours: card and highlight for every v-ftue target -->
   <eFtue :labels="ftueLabels" />
