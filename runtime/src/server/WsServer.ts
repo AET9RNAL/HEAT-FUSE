@@ -51,6 +51,8 @@ export interface RuntimeBridge {
   rpcStageSetTour(params: Record<string, unknown>): Record<string, unknown>;
   /** The stage finished or skipped its tour. */
   onStageTourDone(): void;
+  /** The stage started or ended a tour. Plugin setup waits while a tour runs. */
+  onStageTourRunning(running: boolean): void;
   /** The App's language, served to plugins as the `language` service. */
   rpcAppSetLanguage(params: Record<string, unknown>): Record<string, unknown>;
   /** The App's view of coldwar.project, served to plugins as the `game_config` service. */
@@ -257,15 +259,9 @@ export class WsServer {
 
     ws.on("close", () => {
       clearTimeout(authTimer);
-      this.control.delete(ws);
-      this.overlay.delete(ws);
-      this.stageClients.delete(ws);
+      this.dropClient(ws);
     });
-    ws.on("error", () => {
-      this.control.delete(ws);
-      this.overlay.delete(ws);
-      this.stageClients.delete(ws);
-    });
+    ws.on("error", () => this.dropClient(ws));
   }
 
   private roleForAuth(msg: Record<string, unknown>): Role | null {
@@ -350,6 +346,10 @@ export class WsServer {
     }
     if (role === "stage" && msg.type === "stage:tour_done") {
       this.bridge.onStageTourDone();
+      return;
+    }
+    if (role === "stage" && msg.type === "stage:tour_running") {
+      this.bridge.onStageTourRunning(msg.running === true);
       return;
     }
     if (role === "stage" && isAppsMessage(msg.type)) {
@@ -454,6 +454,13 @@ export class WsServer {
   /** A stage window is connected; OBS views don't count. */
   hasOverlayClient(): boolean {
     return this.stageClients.size > 0;
+  }
+
+  private dropClient(ws: WebSocket): void {
+    this.control.delete(ws);
+    this.overlay.delete(ws);
+    // A stage that closes during a tour sends no end message. A first-run tour still holds plugin setup on its own.
+    if (this.stageClients.delete(ws) && this.stageClients.size === 0) this.bridge.onStageTourRunning(false);
   }
 
   /** Deduped host-state broadcast (to both channels). Mirrors notify_host_state_changed. */

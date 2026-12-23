@@ -27,6 +27,7 @@ async function run(): Promise<void> {
     if (msg && typeof msg === "object") host.onElectronMessage(msg as Record<string, unknown>);
   });
   host.setAutoLockOnStart(process.env.FUSE_AUTO_LOCK === "1");
+  host.setStageTourOnStart(process.env.FUSE_STAGE_TOUR === "1");
   host.setAppLanguage(process.env.FUSE_APP_LANGUAGE);
   // The App re-sends this over `app.setGameConfig` as soon as it connects.
   // The folders come now, so a plugin's first spawn already has its `game_files` flags.

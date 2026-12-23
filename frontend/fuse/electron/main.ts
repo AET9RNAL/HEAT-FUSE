@@ -1160,7 +1160,7 @@ app.whenReady().then(() => {
     }
   })
 
-  handleIpc('fuse:spawn', async (_event, opts?: { autoLock?: boolean; language?: string; cdpPort?: number; gameDirs?: Record<string, string> }) => {
+  handleIpc('fuse:spawn', async (_event, opts?: { autoLock?: boolean; stageTour?: boolean; language?: string; cdpPort?: number; gameDirs?: Record<string, string> }) => {
     if (fuseProcess) return { success: false, error: 'already running' }
 
     // The runtime is a Node sidecar (runtime/dist/index.js). We run it with
@@ -1192,6 +1192,7 @@ app.whenReady().then(() => {
       FUSE_DATA_DIR: USER_DATA_DIR,
       FUSE_USER_PLUGINS_DIR: PATHS.pluginsUser,
       FUSE_AUTO_LOCK: opts?.autoLock ? '1' : '0',
+      FUSE_STAGE_TOUR: opts?.stageTour ? '1' : '0',
       FUSE_APP_LANGUAGE: typeof opts?.language === 'string' ? opts.language : '',
       FUSE_CDP_PORT: String(_validPort(Number(opts?.cdpPort)) ? opts!.cdpPort : DEFAULT_CDP_PORT),
       FUSE_GAME_DIRS: JSON.stringify(Object.fromEntries(

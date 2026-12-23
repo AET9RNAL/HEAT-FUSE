@@ -10,7 +10,8 @@ export interface FtueStep {
   side?: FtueSide
   align?: FtueAlign
   title: string
-  body: string
+  /** A function reads live state when the step shows, not when the tour starts. */
+  body: string | (() => string)
   /** Runs before the step shows, e.g. to open the tab that holds the target. */
   before?: () => void | Promise<void>
   /** True when the step shows sample data. The card then marks it. */
@@ -51,6 +52,11 @@ export const ftue = reactive({
 export const ftueStep = computed<FtueStep | null>(() =>
   ftue.tour && ftue.index >= 0 ? ftue.tour.steps[ftue.index] ?? null : null,
 )
+
+export const ftueBody = computed(() => {
+  const body = ftueStep.value?.body
+  return typeof body === 'function' ? body() : body ?? ''
+})
 
 export const ftueSample = computed(() => {
   const sample = ftueStep.value?.sample

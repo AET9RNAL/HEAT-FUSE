@@ -260,7 +260,7 @@ interface Window {
     getIP: () => Promise<string | null>
   }
   fuseAPI: {
-    spawn: (opts?: { autoLock?: boolean; language?: string; cdpPort?: number; gameDirs?: Record<string, string> }) => Promise<{ success: boolean; pid?: number; port?: number; connectionToken?: string; obsUrl?: string | null; error?: string }>
+    spawn: (opts?: { autoLock?: boolean; stageTour?: boolean; language?: string; cdpPort?: number; gameDirs?: Record<string, string> }) => Promise<{ success: boolean; pid?: number; port?: number; connectionToken?: string; obsUrl?: string | null; error?: string }>
     kill: () => Promise<{ success: boolean }>
     status: () => Promise<{ running: boolean; pid: number | null; port: number | null; obsUrl: string | null }>
     onExited: (cb: (data: { code: number | null; signal: string | null }) => void) => void

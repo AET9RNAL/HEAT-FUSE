@@ -463,6 +463,13 @@ export function sendStageTourDone(): void {
   }
 }
 
+/** The runtime holds plugin setup while a tour runs. */
+export function sendStageTourRunning(running: boolean): void {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: "stage:tour_running", running }));
+  }
+}
+
 function sendStage(msg: Record<string, unknown>): void {
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
 }

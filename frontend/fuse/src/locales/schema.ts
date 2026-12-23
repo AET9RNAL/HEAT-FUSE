@@ -209,6 +209,8 @@ export interface TranslationSchema {
         title: string
         body: string
     }> & {
+        /** setupBody: the last card when plugin setup starts after the tour. */
+        help: { setupBody: string }
         demo: {
             name: string
             count: string

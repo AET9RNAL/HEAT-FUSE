@@ -2,6 +2,7 @@
 import { useId } from 'vue'
 import { AnimatePresence, motion } from 'motion-v'
 import eButton from '../inputs/eButton.vue'
+import eRichText from '../ui/eRichText.vue'
 import { Dynamics } from '../../composables/useMotion'
 
 withDefaults(defineProps<{
@@ -93,7 +94,7 @@ const REVEAL = { duration: 0, delay: WIPE.duration * WIPE.times[1] }
                                 :transition="WIPE"
                             />
                         </div>
-                        <p :id="bodyId" class="ftue-body">{{ body }}</p>
+                        <p :id="bodyId" class="ftue-body"><eRichText :text="body" /></p>
                     </motion.div>
                 </AnimatePresence>
 
@@ -237,14 +238,16 @@ const REVEAL = { duration: 0, delay: WIPE.duration * WIPE.times[1] }
     -webkit-user-select: none;
 }
 
+/* pre-line: a line break in a tour string starts a new line, so a step can put its details below the main line. */
 .ftue-body {
     user-select: none;
     -webkit-user-select: none;
     margin: 0;
     font-family: var(--font-microcopy);
     font-size: var(--secondary-font-size-4);
-    line-height: normal;
+    line-height: 1.5;
     color: var(--text-muted);
+    white-space: pre-line;
 }
 
 .ftue-controls {

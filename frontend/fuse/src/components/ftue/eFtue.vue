@@ -20,6 +20,7 @@ import { Dynamics } from '../../composables/useMotion'
 import {
     ftue,
     ftueStep,
+    ftueBody,
     ftueSample,
     ftueWaiting,
     ftueAnchor,
@@ -320,7 +321,7 @@ onUnmounted(() => {
                 <div ref="cardBox">
                     <eFtueCard
                         :title="ftueStep.title"
-                        :body="ftueStep.body"
+                        :body="ftueBody"
                         :index="ftue.index"
                         :total="total"
                         :back-label="backLabel"

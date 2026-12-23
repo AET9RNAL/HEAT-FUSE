@@ -1127,125 +1127,126 @@
   "apptour": {
     "welcome": {
       "title": "Bienvenue sur FUSE",
-      "body": "FUSE est un runtime de mods pour WoT:HEAT. Ici, les mods s'appellent des « plugins ». Ils modifient le HUD, ajoutent des overlays et vous donnent de nouveaux outils. Cette visite présente les parties principales du lanceur en deux minutes environ."
+      "body": "FUSE est un runtime de mods pour WoT:HEAT. Ici, les mods s'appellent des **plugins** : ils modifient le HUD, ajoutent des overlays et vous donnent de nouveaux outils.\n*Cette visite présente les parties principales du lanceur en deux minutes environ.*"
     },
     "nav": {
       "title": "Navigation",
-      "body": "Utilisez la barre latérale pour aller à Accueil, Découvrir, Réglages et À propos. Votre compte se trouve en bas."
+      "body": "Utilisez la barre latérale pour aller à **Accueil**, **Découvrir**, **Réglages** et **À propos**.\nVotre compte se trouve en bas."
     },
     "plugins": {
       "title": "Vos plugins",
-      "body": "Chaque plugin est un module de code autonome, avec ses propres fichiers et réglages. Activez ou désactivez un plugin ici. Ouvrez le menu d'un plugin (icône à trois points) pour modifier sa configuration pendant que FUSE tourne."
+      "body": "Chaque plugin est un module de code autonome, avec ses propres fichiers et réglages.\nActivez ou désactivez un plugin ici. Pour modifier ses réglages pendant que FUSE tourne, ouvrez son menu *(icône à trois points)* et choisissez **Réglages**."
     },
     "pluginTypes": {
       "title": "Types de plugins",
-      "body": "Les plugins ajoutent des overlays, modifient l'interface en jeu, ou vous donnent des outils et des données. Les bibliothèques fournissent du code partagé à d'autres plugins, qui dépendent donc d'elles. Par exemple, HEATStats a besoin d'Accessors, FUSE UI et Canvas UI. Si une dépendance n'est pas installée, FUSE ignore le plugin et vous le signale."
+      "body": "Les plugins ajoutent des overlays, modifient l'interface en jeu, ou vous donnent des outils et des données.\nLes **bibliothèques** fournissent du code partagé à d'autres plugins, qui dépendent donc d'elles. *Par exemple, HEATStats a besoin d'Accessors, FUSE UI et Canvas UI.*\nSi une dépendance n'est pas installée, FUSE ignore le plugin et vous le signale."
     },
     "search": {
       "title": "Trouver des plugins",
-      "body": "Recherchez vos plugins installés par nom. Découvrir ouvre le marché, où vous obtenez de nouveaux plugins."
+      "body": "Recherchez vos plugins installés par nom.\n**Découvrir** ouvre le marché, où vous obtenez de nouveaux plugins."
     },
     "views": {
       "title": "Vues",
-      "body": "Passez de vos plugins aux fichiers de FUSE et au journal de la console en direct."
+      "body": "Passez de vos **plugins** aux **fichiers de FUSE** et au journal de la **console** en direct."
     },
     "discover": {
       "title": "Marché",
-      "body": "FUSE est un projet communautaire. Des membres de la communauté créent les plugins du marché, et chaque auteur entretient ses propres plugins. Parcourir affiche tous les plugins publiés."
+      "body": "FUSE est un projet communautaire : des membres de la communauté créent les plugins du marché, et chaque auteur entretient ses propres plugins.\n**Parcourir** affiche tous les projets publiés."
     },
     "discoverTools": {
       "title": "Rechercher dans le marché",
-      "body": "Recherchez par nom, appliquez des tags et un tri. Ouvrez la page d'un plugin pour voir ses détails, ses versions et la description de l'auteur. Si un plugin a des dépendances, elles figurent en général dans la description."
+      "body": "Recherchez par nom, appliquez des tags de recherche et des filtres de tri.\nOuvrez la page d'un projet pour voir ses détails, ses versions et la description de l'auteur. *Si un plugin a des dépendances, la description les indique en général.*"
     },
     "account": {
       "title": "Compte",
-      "body": "Connectez-vous ou créez un compte ici. Avec un compte, l'onglet Mes plugins de Découvrir vous permet de publier vos propres plugins et de modifier votre profil de créateur. Aucun compte n'est nécessaire pour installer des plugins."
+      "body": "Connectez-vous ou créez un compte ici.\nAvec un compte, l'onglet **Mes plugins** de Découvrir vous permet de publier vos propres plugins et de modifier votre profil de créateur. *Aucun compte n'est nécessaire pour installer des plugins.*"
     },
     "settings": {
       "title": "Réglages principaux",
-      "body": "C'est la partie la plus importante de la configuration. FUSE a besoin de ces trois réglages avant de pouvoir tourner dans le jeu."
+      "body": "C'est la partie la plus importante de la configuration.\nFUSE a besoin de ces **trois réglages** avant de pouvoir tourner dans le jeu."
     },
     "platform": {
       "title": "Plateforme",
-      "body": "Sélectionnez le client avec lequel vous jouez : Steam ou Wargaming Game Center."
+      "body": "Sélectionnez le client avec lequel vous jouez : **Steam** ou **Wargaming Game Center**."
     },
     "gameDir": {
       "title": "Dossier du jeu",
-      "body": "Sélectionnez le dossier où le jeu est installé. FUSE lit les fichiers du jeu et applique sa configuration dans ce dossier."
+      "body": "Sélectionnez le dossier où le jeu est installé.\nFUSE lit les fichiers du jeu et applique sa configuration dans ce dossier."
     },
     "gameConfig": {
       "title": "Configuration du jeu",
-      "body": "Appliquez la configuration FUSE au jeu. Les mises à jour du jeu la réinitialisent en général : appliquez-la de nouveau après chaque mise à jour. L'état indique quand la configuration manque."
+      "body": "Appliquez la configuration FUSE au jeu.\nLes mises à jour du jeu réinitialisent en général cette configuration : **appliquez-la de nouveau après chaque mise à jour du jeu**. L'état indique quand la configuration manque."
     },
     "keybinds": {
       "title": "Raccourcis {brandName}",
-      "body": "Ces touches fonctionnent pendant que FUSE tourne. Par défaut, Ctrl+L bascule entre calibrage et verrouillage. En mode calibrage, vous déplacez et redimensionnez les overlays. Le verrouillage les garde en place. Ctrl+I active le mode interactif, où les overlays reçoivent vos clics et vos touches. Ctrl+R recharge les plugins actifs, et Ctrl+P arrête FUSE. Modifiez n'importe quelle touche ici."
+      "body": "Ces touches fonctionnent pendant que FUSE tourne. Les touches par défaut sont ci-dessous, et vous pouvez modifier n'importe quelle touche ici.\n`Ctrl+L` : basculer entre **calibrage** (déplacer et redimensionner les overlays) et **verrouillage** (les garder en place).\n`Ctrl+I` : mode **interactif**, où les overlays reçoivent vos clics et vos touches.\n`Ctrl+R` : recharger les plugins actifs. `Ctrl+P` : arrêter FUSE."
     },
     "launch": {
       "title": "Lancer",
-      "body": "Une fois la configuration terminée, Lancer démarre FUSE et charge vos plugins activés. Le panneau affiche aussi les versions de FUSE, du lanceur et du jeu."
+      "body": "Une fois la configuration terminée, **Lancer** démarre FUSE et charge vos plugins activés.\nLe panneau affiche aussi les versions de FUSE, du lanceur et du jeu."
     },
     "about": {
       "title": "À propos",
-      "body": "Consultez la version du lanceur et les nouveautés. Relancez cette visite d'ici à tout moment."
+      "body": "Consultez la version du lanceur et les nouveautés.\nRelancez cette visite d'ici à tout moment."
     }
   },
   "stagetour": {
     "unlock": {
       "title": "Visite de la scène",
-      "body": "FUSE a verrouillé vos overlays : vos clics vont au jeu. Appuyez sur {lock} pour ouvrir le mode calibrage et commencer la visite. Pour passer la visite ensuite, maintenez Échap."
+      "body": "FUSE a verrouillé vos overlays : vos clics vont au jeu.\nAppuyez sur `{lock}` pour ouvrir le **mode calibrage** et commencer la visite. Pour passer la visite ensuite, maintenez `Échap`."
     },
     "welcome": {
       "title": "Bienvenue sur la scène FUSE",
-      "body": "FUSE dessine les overlays ici, par-dessus le jeu. Vous êtes en mode calibrage : placez chaque overlay où vous le voulez à l'écran. Cette visite utilise un overlay DEMO, que FUSE retire à la fin."
+      "body": "FUSE dessine les overlays ici, par-dessus le jeu.\nVous êtes en **mode calibrage** : placez chaque overlay où vous le voulez à l'écran. *Cette visite utilise un overlay DEMO, que FUSE retire à la fin.*"
     },
     "overlay": {
       "title": "Overlays",
-      "body": "Chaque cadre est un overlay. Faites glisser le cadre DEMO pour le déplacer. Tirez un coin pour changer sa taille. Les cadres s'alignent les uns sur les autres, et Alt désactive l'alignement pendant le glissement."
+      "body": "Chaque cadre est un overlay.\nFaites glisser le cadre **DEMO** pour le déplacer. Tirez un coin pour changer sa taille.\nLes cadres s'alignent les uns sur les autres. Maintenez `Alt` pendant le glissement pour désactiver l'alignement."
     },
     "info": {
       "title": "Onglet d'infos",
-      "body": "L'onglet au-dessus de chaque cadre affiche le nom du plugin et son étape de calibrage. Chaque plugin tourne dans son propre processus, donc FUSE peut mesurer et afficher sa mémoire, son GPU et son CPU. Le badge INTERACTIVE indique qu'un overlay prend en charge le mode interactif."
+      "body": "L'onglet au-dessus de chaque cadre affiche le nom du plugin et son étape de calibrage.\nChaque plugin tourne dans son propre processus, donc FUSE peut mesurer et afficher sa RAM, son GPU et son CPU. Le badge **INTERACTIVE** indique qu'un overlay prend en charge le mode interactif."
     },
     "perms": {
       "title": "Modèle de permissions de FUSE",
-      "body": "Chaque plugin liste les permissions dont il a besoin et pourquoi. Les permissions normales sont actives par défaut. Les dangereuses, comme le réseau, attendent votre réponse sur une carte dédiée. Cliquez sur le cadenas pour les voir. Dans un vrai plugin, cliquez sur l'une d'elles pour changer votre réponse. Sans une permission, un plugin peut ne pas fonctionner comme prévu."
+      "body": "**Les permissions vous protègent et vous laissent le contrôle.** Un plugin n'obtient que les accès qu'il déclare, et vous décidez de tout ce qui est risqué.\nChaque plugin liste ses permissions et pourquoi il en a besoin. Les permissions normales sont actives par défaut. Les dangereuses, comme l'accès réseau, attendent d'abord votre réponse, sur une carte. Cliquez sur le cadenas pour les voir.\n*Dans un vrai plugin, cliquez sur une permission pour changer votre réponse. Sans une permission, un plugin peut perdre certaines de ses fonctions.*"
     },
     "inspector": {
       "title": "Inspecteur",
-      "body": "Réglez ici la position exacte, la taille, la rotation et l'opacité du cadre sélectionné. En dessous, un plugin peut ajouter ses propres réglages. Ce sont les mêmes réglages que dans l'application."
+      "body": "Réglez ici la position exacte, la taille, la rotation et l'opacité du cadre sélectionné.\nEn dessous, un plugin peut ajouter ses propres réglages : *les mêmes réglages que dans l'application.*"
     },
     "toolbar": {
       "title": "Barre d'outils",
-      "body": "Affichez la grille et réglez son pas. Choisissez comment les cadres s'alignent : sur les autres cadres, sur la grille, ou pas du tout. Annulez et rétablissez avec Ctrl+Z et Ctrl+Y. Assombrissez le jeu pour mieux voir les cadres."
+      "body": "Affichez la **grille** et réglez son pas. Choisissez l'**alignement** des cadres : sur les autres cadres, sur la grille, ou pas du tout.\nAnnulez et rétablissez avec `Ctrl+Z` et `Ctrl+Y`. Assombrissez le jeu pour mieux voir les cadres."
     },
     "plugins": {
       "title": "Plugins sur la scène",
-      "body": "Cette liste affiche chaque plugin, son état et ses overlays. Cliquez sur un overlay dans la liste pour sélectionner son cadre : il est mis en évidence et l'inspecteur s'ouvre."
+      "body": "Cette liste affiche chaque plugin, son état et ses overlays.\nCliquez sur un overlay dans la liste pour sélectionner son cadre : le cadre s'allume, et l'**inspecteur** s'ouvre pour lui."
     },
     "done": {
       "title": "Verrouiller les overlays",
-      "body": "« Done », ou {lock}, verrouille les overlays et ferme le mode calibrage. Les overlays verrouillés ne réagissent pas aux clics. Certains plugins ont besoin de plusieurs étapes de calibrage. Ce bouton affiche alors « Next » jusqu'à la dernière étape."
+      "body": "**Done**, ou `{lock}`, verrouille les overlays et ferme le mode calibrage. Les overlays verrouillés ne reçoivent pas les clics.\nCertains plugins ont besoin de plusieurs étapes de calibrage : ce bouton affiche alors **Next** jusqu'à la dernière étape."
     },
     "interactive": {
       "title": "Mode interactif",
-      "body": "Certains overlays ont des boutons ou des champs. En mode interactif, les cadres reçoivent vos clics. Appuyez sur {interactive} maintenant pour essayer."
+      "body": "Certains overlays ont des boutons ou des champs. En **mode interactif**, les cadres reçoivent vos clics.\nAppuyez sur `{interactive}` maintenant pour essayer."
     },
     "click": {
       "title": "Essayez",
-      "body": "Cliquez sur le bouton du cadre DEMO. L'overlay reçoit le clic."
+      "body": "Cliquez sur le bouton du cadre **DEMO**. L'overlay reçoit le clic."
     },
     "apps": {
       "title": "Applications",
-      "body": "Certains plugins sont des applications : des outils qui s'ouvrent dans des fenêtres et reçoivent vos clics sans le mode interactif. La barre des tâches montre vos applications épinglées et ouvertes, et son premier bouton ouvre la console. Elle s'atténue quand le curseur la quitte, et laisse passer vos clics vers le jeu. Appuyez sur {console} pour ouvrir la console de partout."
+      "body": "Certains plugins sont des **applications** : des outils qui s'ouvrent dans des fenêtres et reçoivent vos clics sans le mode interactif.\nLa **barre des tâches** montre vos applications épinglées et ouvertes, et son premier bouton ouvre la console. Elle s'atténue quand le curseur la quitte, et laisse passer vos clics vers le jeu.\nAppuyez sur `{console}` pour ouvrir la console de partout."
     },
     "leave": {
       "title": "Retour au jeu",
-      "body": "Appuyez sur {interactive} pour quitter le mode interactif. Les overlays se verrouillent alors et laissent passer les clics. Appuyez sur {lock} pour revenir au mode calibrage et terminer la visite."
+      "body": "Appuyez sur `{interactive}` pour quitter le mode interactif. Les overlays se verrouillent alors et laissent passer les clics.\nAppuyez sur `{lock}` pour revenir au mode calibrage et terminer la visite."
     },
     "help": {
       "title": "Visite",
-      "body": "Cliquez ici pour revoir cette visite à tout moment."
+      "body": "Cliquez ici pour revoir cette visite à tout moment.",
+      "setupBody": "Cliquez ici pour revoir cette visite à tout moment.\n**Ensuite : la mise en place des plugins.** À la fin de la visite, FUSE démarre vos plugins un par un. Un plugin peut d'abord demander une permission, sur une carte.\nSi un plugin a besoin d'une position pour ses overlays, il s'ouvre en mode calibrage. Déplacez les overlays, puis appuyez sur `{lock}`."
     },
     "demo": {
       "name": "DEMO",

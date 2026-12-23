@@ -16,6 +16,7 @@ import {
   localPlugins,
   overlays,
   sendStageTourDone,
+  sendStageTourRunning,
   stagePlugins,
   stageSettings,
 } from "./overlayClient";
@@ -37,10 +38,10 @@ interface StageStep extends Omit<FtueStep, "title" | "body" | "sample"> {
   states?: HostState[];
   /** The step shows the DEMO overlay, so the card marks it. */
   demo?: boolean;
-  /** The step needs Ctrl+I, which does nothing while a plugin is in setup calibration. */
-  modeSwitch?: boolean;
   /** The card side, read when the tour starts. */
   sideFor?: () => FtueSide;
+  /** The locale key under `stagetour.<key>` for the body, read when the step shows. Default: body. */
+  bodyFor?: () => string;
 }
 
 const selectDemo = (): void => selectOverlay(DEMO_OVERLAY_ID);
@@ -52,8 +53,8 @@ const releaseTaskbar = (): void => { taskbarHeld.value = false; };
 /** The card goes on the side of the taskbar that faces the middle of the display. */
 const TASKBAR_CARD_SIDE: Record<string, FtueSide> = { bottom: "top", top: "bottom", left: "right", right: "left" };
 
-// A stage with no overlay plugins locks at launch. A locked stage takes no input, so this prompt waits for the hotkey.
-// It keeps the game clear, because the user may be playing.
+// With auto-lock on, the stage launches locked. A replay can also come on a locked stage. A locked stage takes no input,
+// so this prompt waits for the hotkey. It keeps the game clear, because the user may be playing.
 const UNLOCK: StageStep = {
   key: "unlock",
   dim: false,
@@ -75,7 +76,6 @@ const STEPS: StageStep[] = [
     target: "stage-overlay",
     side: "right",
     demo: true,
-    modeSwitch: true,
     states: ["calibrate", "interactive"],
     advanceWhen: () => hostState.value === "interactive",
   },
@@ -84,7 +84,6 @@ const STEPS: StageStep[] = [
     target: "stage-demo-count",
     side: "right",
     demo: true,
-    modeSwitch: true,
     interactive: true,
     noBack: true,
     // Ctrl+L from interactive goes to calibrate, and the next step then moves on by itself.
@@ -95,20 +94,23 @@ const STEPS: StageStep[] = [
     key: "apps",
     target: "stage-taskbar",
     sideFor: () => TASKBAR_CARD_SIDE[launcher.edge] ?? "top",
-    modeSwitch: true,
     states: ["interactive", "locked", "calibrate"],
     before: holdTaskbar,
   },
   {
     key: "leave",
-    modeSwitch: true,
     noBack: true,
     states: ["interactive", "locked", "calibrate"],
     advanceWhen: () => hostState.value === "calibrate",
     before: releaseTaskbar,
   },
-  { key: "help", target: "stage-help", side: "top", align: "end", noBack: true },
+  { key: "help", target: "stage-help", side: "top", align: "end", noBack: true, bodyFor: () => (setupWaits() ? "setupBody" : "body") },
 ];
+
+// The runtime holds plugin setup during a tour, so the user meets the setup walk right after the last card.
+function setupWaits(): boolean {
+  return stagePlugins.value.some((p) => p.status === "pending" || p.in_setup);
+}
 
 function demoOverlay(): OverlayDescriptor {
   return {
@@ -194,11 +196,11 @@ function build(steps: StageStep[], t: (key: string, params?: Record<string, stri
   };
   return {
     id: "stage-intro",
-    steps: steps.map(({ key, states: _states, demo, modeSwitch: _modeSwitch, sideFor, ...step }) => ({
+    steps: steps.map(({ key, states: _states, demo, sideFor, bodyFor, ...step }) => ({
       ...step,
       side: sideFor?.() ?? step.side,
       title: t(`stagetour.${key}.title`, keys),
-      body: t(`stagetour.${key}.body`, keys),
+      body: bodyFor ? () => t(`stagetour.${key}.${bodyFor()}`, keys) : t(`stagetour.${key}.body`, keys),
       sample: demo,
     })),
   };
@@ -216,10 +218,7 @@ async function runStageTour(): Promise<void> {
   try {
     const { t } = useI18n();
     demoCount.value = 0;
-    // Ctrl+I does nothing during setup calibration, so those steps cannot finish.
-    const canSwitch = !stagePlugins.value.some((p) => p.in_setup);
-    const steps = STEPS.filter((s) => canSwitch || !s.modeSwitch);
-    activeSteps = hostState.value === "locked" ? [UNLOCK, ...steps] : steps;
+    activeSteps = hostState.value === "locked" ? [UNLOCK, ...STEPS] : STEPS;
     const result = await startFtue(build(activeSteps, t));
     activeSteps = [];
     removeDemo();
@@ -255,6 +254,10 @@ export function initStageTour(): void {
       !running.value,
   );
   watch(shouldStart, (go) => { if (go) void runStageTour(); }, { immediate: true });
+
+  // The runtime holds plugin setup while a tour runs. It forgets the tour when the stage disconnects, so a reconnect
+  // sends it again.
+  watch([running, connected], ([on, open]) => { if (open) sendStageTourRunning(on); });
 
   watch(() => stageSettings.tour, (show) => { if (!show) awaitingSeen.value = false; });
 

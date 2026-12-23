@@ -284,7 +284,7 @@ exposeApp('deviceAPI', {
 })
 
 exposeApp('fuseAPI', {
-  spawn: (opts?: { autoLock?: boolean; language?: string; cdpPort?: number; gameDirs?: Record<string, string> }): Promise<{ success: boolean; pid?: number; port?: number; connectionToken?: string; obsUrl?: string | null; error?: string }> =>
+  spawn: (opts?: { autoLock?: boolean; stageTour?: boolean; language?: string; cdpPort?: number; gameDirs?: Record<string, string> }): Promise<{ success: boolean; pid?: number; port?: number; connectionToken?: string; obsUrl?: string | null; error?: string }> =>
     ipcRenderer.invoke('fuse:spawn', opts),
   kill: (): Promise<{ success: boolean }> =>
     ipcRenderer.invoke('fuse:kill'),

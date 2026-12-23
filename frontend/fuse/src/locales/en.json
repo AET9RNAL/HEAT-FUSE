@@ -1128,125 +1128,126 @@
   "apptour": {
     "welcome": {
       "title": "Welcome to FUSE",
-      "body": "FUSE is a mod runtime for WoT:HEAT. Mods here are called \"Plugins\". They change the HUD, add overlays and give you new tools. This tour shows the main parts of the launcher in about two minutes."
+      "body": "FUSE is a mod runtime for WoT:HEAT. Mods here are called **Plugins**: they change the HUD, add overlays and give you new tools.\n*This tour shows the main parts of the launcher in about two minutes.*"
     },
     "nav": {
       "title": "Navigation",
-      "body": "Use the sidebar to go to Home, Discover, Settings and About. Your account is at the bottom."
+      "body": "Use the sidebar to go to **Home**, **Discover**, **Settings** and **About**.\nYour account is at the bottom."
     },
     "plugins": {
       "title": "Your plugins",
-      "body": "Each plugin is a self-contained piece of code with its own files and settings. Turn a plugin on or off here. Open the menu of a plugin (three dots icon) to change its configuration when FUSE is running."
+      "body": "Each plugin is a self-contained piece of code with its own files and settings.\nTurn a plugin on or off here. To change its settings while FUSE runs, open its menu *(three dots icon)* and pick **Settings**."
     },
     "pluginTypes": {
       "title": "Plugin types",
-      "body": "Plugins add overlays, change the in-game UI, or give you tools and data. Libraries give shared code to other plugins, so those plugins depend on them. For example, HEATStats needs Accessors, FUSE UI and Canvas UI. If a dependency is not installed, FUSE skips the plugin and tells you."
+      "body": "Plugins add overlays, change the in-game UI, or give you tools and data.\n**Libraries** give shared code to other plugins, so those plugins depend on them. *For example, HEATStats needs Accessors, FUSE UI and Canvas UI.*\nIf a dependency is not installed, FUSE skips the plugin and tells you."
     },
     "search": {
       "title": "Find plugins",
-      "body": "Search your installed plugins by name. Discover opens the marketplace, where you get new plugins."
+      "body": "Search your installed plugins by name.\n**Discover** opens the marketplace, where you get new plugins."
     },
     "views": {
       "title": "Views",
-      "body": "Switch between your plugins, the FUSE files and the live console log."
+      "body": "Switch between your **plugins**, the **FUSE files** and the live **console** log."
     },
     "discover": {
       "title": "Marketplace",
-      "body": "FUSE is a community project. People from the community make the plugins in the marketplace, and each author maintains their own plugins. Browse shows all published plugins."
+      "body": "FUSE is a community project: people from the community make the plugins in the marketplace, and each author maintains their own plugins.\n**Browse** shows all published projects."
     },
     "discoverTools": {
       "title": "Search the marketplace",
-      "body": "Search by name, apply search tags and order filters. Open a plugin page to see its details, versions and authors description. If a plugin requires dependencies, these are usually listed in the description."
+      "body": "Search by name, apply search tags and order filters.\nOpen a project page to see its details, versions and the author's description. *If a plugin needs dependencies, the description usually lists them.*"
     },
     "account": {
       "title": "Account",
-      "body": "Sign in or create an account here. With an account, the My Plugins tab in Discover lets you publish your own plugins and edit your creator profile. You do not need an account to install plugins."
+      "body": "Sign in or create an account here.\nWith an account, the **My Plugins** tab in Discover lets you publish your own plugins and edit your creator profile. *You do not need an account to install plugins.*"
     },
     "settings": {
       "title": "Core settings",
-      "body": "This is the most important part of the setup. FUSE needs these three settings before it can run in the game."
+      "body": "This is the most important part of the setup.\nFUSE needs these **three settings** before it can run in the game."
     },
     "platform": {
       "title": "Platform",
-      "body": "Select the client that you play with: Steam or Wargaming Game Center."
+      "body": "Select the client that you play with: **Steam** or **Wargaming Game Center**."
     },
     "gameDir": {
       "title": "Game folder",
-      "body": "Select the folder where the game is installed. FUSE reads the game files and applies its configuration in this folder."
+      "body": "Select the folder where the game is installed.\nFUSE reads the game files and applies its configuration in this folder."
     },
     "gameConfig": {
       "title": "Game configuration",
-      "body": "Apply the FUSE configuration to the game. Game updates usually reset this configuration, so apply it again after each game update. The status shows when the configuration is missing."
+      "body": "Apply the FUSE configuration to the game.\nGame updates usually reset this configuration, so **apply it again after each game update**. The status shows when the configuration is missing."
     },
     "keybinds": {
       "title": "{brandName} keybinds",
-      "body": "These keys work while FUSE runs. By default, Ctrl+L switches between calibrate and lock. In calibrate mode, you move and resize the overlays. Lock keeps them in place. Ctrl+I turns on interactive mode, where overlays take your clicks and keys. Ctrl+R reloads the active plugins, and Ctrl+P shuts FUSE down. Change any key here."
+      "body": "These keys work while FUSE runs. The defaults are below, and you can change any key here.\n`Ctrl+L`: switch between **calibrate** (move and resize the overlays) and **lock** (keep them in place).\n`Ctrl+I`: **interactive** mode, where overlays take your clicks and keys.\n`Ctrl+R`: reload the active plugins. `Ctrl+P`: shut FUSE down."
     },
     "launch": {
       "title": "Launch",
-      "body": "When the setup is complete, Launch starts FUSE and loads your enabled plugins. The panel also shows the FUSE, launcher and game versions."
+      "body": "When the setup is complete, **Launch** starts FUSE and loads your enabled plugins.\nThe panel also shows the FUSE, launcher and game versions."
     },
     "about": {
       "title": "About",
-      "body": "See the launcher version and what is new. Start this tour again from here at any time."
+      "body": "See the launcher version and what is new.\nStart this tour again from here at any time."
     }
   },
   "stagetour": {
     "unlock": {
       "title": "Stage tour",
-      "body": "FUSE locked your overlays, so your clicks go to the game. Press {lock} to open calibrate mode and start the tour. To skip the tour after that, hold Esc."
+      "body": "FUSE locked your overlays, so your clicks go to the game.\nPress `{lock}` to open **calibrate mode** and start the tour. To skip the tour after that, hold `Esc`."
     },
     "welcome": {
       "title": "Welcome to FUSE Stage",
-      "body": "FUSE draws overlays here, on top of the game. You are in calibrate mode: put each overlay where you want it on your screen. This tour uses a DEMO overlay, and FUSE removes it at the end."
+      "body": "FUSE draws overlays here, on top of the game.\nYou are in **calibrate mode**: put each overlay where you want it on your screen. *This tour uses a DEMO overlay, and FUSE removes it at the end.*"
     },
     "overlay": {
       "title": "Overlays",
-      "body": "Each frame is one overlay. Drag the DEMO frame to move it. Pull a corner to change its size. Frames snap to each other, and Alt stops the snap while you drag."
+      "body": "Each frame is one overlay.\nDrag the **DEMO** frame to move it. Pull a corner to change its size.\nFrames snap to each other. Hold `Alt` while you drag to stop the snap."
     },
     "info": {
       "title": "Info tab",
-      "body": "The tab above each frame shows the plugin name and its calibration stage. Because each plugin is it's own process, FUSE can measure and display the RAM, memory, GPU and CPU usage. INTERACTIVE badge means an overlay supports interactive mode."
+      "body": "The tab above each frame shows the plugin name and its calibration stage.\nEach plugin runs in its own process, so FUSE can measure and show its RAM, GPU and CPU use. The **INTERACTIVE** badge means that an overlay supports interactive mode."
     },
     "perms": {
       "title": "FUSE Permissions model",
-      "body": "Each plugin lists the permissions it needs and why. Normal ones are on by default. Dangerous ones, such as networking, wait for your answer on a modal card. Click the lock to see them. In a real plugin, click one to change your answer. If a plugin lacks a permission, it may not work as expected."
+      "body": "**Permissions keep you safe and in control.** A plugin gets only the access that it declares, and you decide on anything risky.\nEach plugin lists its permissions and why it needs them. Normal permissions are on by default. Dangerous ones, such as network access, ask for your answer first, on a card. Click the lock to see them.\n*In a real plugin, click a permission to change your answer. Without a permission, a plugin can lose some of its features.*"
     },
     "inspector": {
       "title": "Inspector",
-      "body": "Set the exact position, size, rotation and opacity of the selected frame here. Below these, a plugin can add its own settings. They are the same settings as in the App."
+      "body": "Set the exact position, size, rotation and opacity of the selected frame here.\nBelow these, a plugin can add its own settings: *the same settings as in the App.*"
     },
     "toolbar": {
       "title": "Toolbar",
-      "body": "Show the grid and set its step. Choose how frames snap: to other frames, to the grid, or not at all. Undo and redo with Ctrl+Z and Ctrl+Y. Dim the game to see the frames better."
+      "body": "Show the **grid** and set its step. Choose how frames **snap**: to other frames, to the grid, or not at all.\nUndo and redo with `Ctrl+Z` and `Ctrl+Y`. Dim the game to see the frames better."
     },
     "plugins": {
       "title": "Plugins on the stage",
-      "body": "This list shows each plugin, its state and its overlays. Click an overlay in the list to select its frame, it will be highlighted and the inspector will open for it."
+      "body": "This list shows each plugin, its state and its overlays.\nClick an overlay in the list to select its frame: the frame lights up, and the **inspector** opens for it."
     },
     "done": {
       "title": "Locking overlays",
-      "body": "Done, or {lock}, locks the overlays and closes calibrate mode. You can't interect or click at locked overlays. Some plugins need more than one calibration stage. Then this button says Next until the last stage."
+      "body": "**Done**, or `{lock}`, locks the overlays and closes calibrate mode. Locked overlays do not take clicks.\nSome plugins need more than one calibration stage: then this button says **Next** until the last stage."
     },
     "interactive": {
       "title": "Interactive mode",
-      "body": "Some overlays have buttons or fields. In interactive mode, the frames take your clicks. Press {interactive} now to try it."
+      "body": "Some overlays have buttons or fields. In **interactive mode**, the frames take your clicks.\nPress `{interactive}` now to try it."
     },
     "click": {
       "title": "Try it",
-      "body": "Click the button on the DEMO frame. The overlay gets the click."
+      "body": "Click the button on the **DEMO** frame. The overlay gets the click."
     },
     "apps": {
       "title": "Apps",
-      "body": "Some plugins are apps: tools that open in windows and take your clicks with no interactive mode. The taskbar shows your pinned and open apps, and its first button opens the console. The taskbar dims when the cursor leaves it, and lets your clicks through to the game. Press {console} to open the console from anywhere."
+      "body": "Some plugins are **apps**: tools that open in windows and take your clicks with no interactive mode.\nThe **taskbar** shows your pinned and open apps, and its first button opens the console. The taskbar dims when the cursor leaves it, and lets your clicks through to the game.\nPress `{console}` to open the console from anywhere."
     },
     "leave": {
       "title": "Back to the game",
-      "body": "Press {interactive} to leave interactive mode. The overlays then lock, and become transparent to clicks. Press {lock} to come back to calibrate mode and finish the tour."
+      "body": "Press `{interactive}` to leave interactive mode. The overlays then lock, and become transparent to clicks.\nPress `{lock}` to come back to calibrate mode and finish the tour."
     },
     "help": {
       "title": "Tour",
-      "body": "Click here to see this tour again at any time."
+      "body": "Click here to see this tour again at any time.",
+      "setupBody": "Click here to see this tour again at any time.\n**Next: plugin setup.** When the tour ends, FUSE starts your plugins one at a time. A plugin can first ask for a permission, on a card.\nIf a plugin needs a position for its overlays, it opens in calibrate mode. Move the overlays, then press `{lock}`."
     },
     "demo": {
       "name": "DEMO",

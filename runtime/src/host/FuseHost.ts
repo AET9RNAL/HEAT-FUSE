@@ -185,6 +185,8 @@ export class FuseHost implements RuntimeBridge {
   private stagePerfWidget = false;
   /** The App asks the stage to show its tour. The App keeps "seen", this only relays it. */
   private stageTour = false;
+  /** The stage shows a tour: the first-run one or a replay. */
+  private stageTourRunning = false;
   private appLanguage = "en";
   /** What the App last said about coldwar.project, plus what the probe found. */
   private gameConfig: GameConfigState = {
@@ -233,6 +235,11 @@ export class FuseHost implements RuntimeBridge {
   private setupPending: DiscoveredPlugin[] = [];
   private setupActive: DiscoveredPlugin | null = null;
   private autoLockQueue = false;
+  // A stage tour comes before the setup walk. The tour teaches calibrate, lock and interactive on its DEMO overlay.
+  // A walk under the tour blocks Ctrl+I, and its consent cards and real overlays cover the tour cards.
+  private setupHeld = false;
+  /** The setup plugin that a tour interrupted. Its walk continues after the tour. */
+  private setupResume: DiscoveredPlugin | null = null;
   private setupCalibStage = 1;
   private calibStage = 1;
   private dequeueStarted = false;
@@ -719,6 +726,8 @@ export class FuseHost implements RuntimeBridge {
     logger.info("FUSE: hot-reloading plugins...");
     this.setupPending = [];
     this.setupActive = null;
+    // The reload replaces the process. The new queue runs in auto-lock mode and never walks this plugin.
+    this.setupResume = null;
 
     // No process runs from the teardown to the next start, and the App only edits the config of a plugin it sees as active.
     const before = new Set(this.discovered.keys());
@@ -771,8 +780,63 @@ export class FuseHost implements RuntimeBridge {
     if (on) this._state = "locked";
   }
 
+  /** The App's first `stage.setTour` comes after the queue starts, so the spawn gives the first-run request. */
+  setStageTourOnStart(on: boolean): void {
+    this.stageTour = on;
+  }
+
+  private tourHoldsSetup(): boolean {
+    return this.stageTour || this.stageTourRunning;
+  }
+
+  /** Call after each change to `stageTour` or `stageTourRunning`. */
+  private syncSetupHold(): void {
+    if (this.tourHoldsSetup()) {
+      this.pauseSetupWalk();
+      return;
+    }
+    if (!this.setupHeld) return;
+    this.setupHeld = false;
+
+    // The walk calibrates one plugin at a time, so every other plugin locks.
+    if (this._state !== "locked") {
+      this._state = "locked";
+      this.calibStage = 1;
+      this.syncStates();
+      for (const proc of this.procs.values()) proc.enterLocked();
+    }
+    const spec = this.setupResume;
+    this.setupResume = null;
+    const proc = spec ? this.procs.get(spec.pluginId) : undefined;
+    if (spec && proc && this.pluginStates.get(spec.pluginId) === PluginState.ACTIVE) this.beginSetup(spec, proc);
+    else setImmediate(() => void this.dequeueNextPlugin());
+  }
+
+  /**
+   * A queue between plugins stops at its next step by itself. A plugin in setup goes back to the normal mode, so that
+   * Ctrl+L and Ctrl+I act on all plugins during the tour.
+   */
+  private pauseSetupWalk(): void {
+    const spec = this.setupActive;
+    if (!spec) return;
+    this.setupActive = null;
+    this.setupResume = spec;
+    this.setupHeld = true;
+    this.calibStage = 1;
+    for (const proc of this.procs.values()) this.enterCurrentState(proc);
+    // No host_state_changed event, because its toast covers the tour card. The reset lets the toast show at the resume.
+    this.lastStateNotice = null;
+    this.server.notifyHostStateChanged(this._state, this.calibStage);
+    this.broadcastPluginList();
+  }
+
   private async dequeueNextPlugin(): Promise<void> {
     this.setupActive = null;
+    // The empty queue waits too. Its final lock cancels a tour step that accepts only calibrate.
+    if (this.tourHoldsSetup()) {
+      this.setupHeld = true;
+      return;
+    }
 
     if (!this.setupPending.length) {
       logger.info("All plugins initialized.");
@@ -815,6 +879,19 @@ export class FuseHost implements RuntimeBridge {
       return;
     }
 
+    this.beginSetup(spec, proc);
+  }
+
+  private beginSetup(spec: DiscoveredPlugin, proc: PluginProcess): void {
+    // A tour that started while the plugin loaded holds its walk.
+    if (this.tourHoldsSetup()) {
+      this.setupResume = spec;
+      this.setupHeld = true;
+      this.enterCurrentState(proc);
+      return;
+    }
+
+    this._state = "calibrate";
     this.setupActive = spec;
     this.setupCalibStage = 1;
     proc.setState("calibrate");
@@ -1318,6 +1395,7 @@ export class FuseHost implements RuntimeBridge {
   rpcStageSetTour(params: Record<string, unknown>): Record<string, unknown> {
     this.stageTour = params.show === true;
     this.server.broadcastStage({ type: "stage:settings", ...this.stageSettings() });
+    this.syncSetupHold();
     return { ok: true, show: this.stageTour };
   }
   /** The stage finished or skipped its tour. The App marks it seen. */
@@ -1325,6 +1403,12 @@ export class FuseHost implements RuntimeBridge {
     this.stageTour = false;
     this.server.broadcastStage({ type: "stage:settings", ...this.stageSettings() });
     this.server.broadcastControl({ type: "stage:tour_done" });
+    this.syncSetupHold();
+  }
+  onStageTourRunning(running: boolean): void {
+    if (running === this.stageTourRunning) return;
+    this.stageTourRunning = running;
+    this.syncSetupHold();
   }
   rpcAppSetLanguage(params: Record<string, unknown>): Record<string, unknown> {
     if (!this.setAppLanguage(params.language)) {
@@ -1471,7 +1555,8 @@ export class FuseHost implements RuntimeBridge {
         calibration_stages: spec.calibrationStages,
         current_stage: calibrating ? stage : 0,
         state: active ? this._state : status.valueOf(),
-        in_setup: this.setupActive?.pluginId === pluginId,
+        // A plugin that a tour paused stays "in setup", so the stage tour can say that its setup comes next.
+        in_setup: this.setupActive?.pluginId === pluginId || this.setupResume?.pluginId === pluginId,
         overlay_ids: this.overlayHub.overlayIdsFor(pluginId),
         permissions: this.permissions.summary(pluginId),
       };

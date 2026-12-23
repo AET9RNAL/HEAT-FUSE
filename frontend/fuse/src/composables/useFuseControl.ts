@@ -110,6 +110,7 @@ async function startFuse(): Promise<boolean> {
         await useAppStore().refreshGameConfig()
         const result = await window.fuseAPI.spawn({
             autoLock: useAppStore().autoLockOverlays,
+            stageTour: !useAppStore().ftueSeen.includes(STAGE_TOUR_ID),
             language: useAppStore().appLanguage,
             cdpPort: useAppStore().cdpPort,
             gameDirs: { ...useAppStore().gameDirPaths },
