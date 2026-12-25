@@ -14,6 +14,12 @@ const plan = computed(() => registry.pending)
 const deps = computed(() => plan.value?.downloads.filter(r => r.role === 'dependency') ?? [])
 const totalBytes = computed(() => plan.value?.downloads.reduce((s, r) => s + (r.size_bytes ?? 0), 0) ?? 0)
 const blocked = computed(() => (plan.value?.blockers.length ?? 0) > 0)
+const title = computed(() => {
+    const rows = plan.value?.requested ?? []
+    return rows.length > 1
+        ? t('registry.confirm.titleMany', { count: rows.length })
+        : t('registry.confirm.title', { name: rows[0]?.project_name ?? '' })
+})
 </script>
 
 <template>
@@ -38,7 +44,7 @@ const blocked = computed(() => (plan.value?.blockers.length ?? 0) > 0)
             >
                 <div class="ic-header">
                     <!-- <span class="mp-label mp-label--accent">{{ t('registry.confirm.kicker') }}</span> -->
-                    <span class="ic-title">{{ t('registry.confirm.title', { name: plan.requested.project_name ?? '' }) }}</span>
+                    <span class="ic-title">{{ title }}</span>
                     <button v-tip="t('common.close')" class="ic-close" @click="registry.cancelInstall()">
                         <Icons kind="cross" size="normal" />
                     </button>
@@ -56,10 +62,10 @@ const blocked = computed(() => (plan.value?.blockers.length ?? 0) > 0)
 
                     <div class="ic-group">
                         <span class="mp-label">{{ t('registry.confirm.installs') }}</span>
-                        <div class="ic-row">
-                            <span class="ic-name">{{ plan.requested.project_name }}</span>
-                            <span class="ic-version">{{ plan.requested.version }}</span>
-                            <span class="ic-meta">{{ formatBytes(plan.requested.size_bytes) }}</span>
+                        <div v-for="r in plan.requested" :key="r.file_id ?? ''" class="ic-row">
+                            <span class="ic-name">{{ r.project_name }}</span>
+                            <span class="ic-version">{{ r.version }}</span>
+                            <span class="ic-meta">{{ formatBytes(r.size_bytes) }}</span>
                         </div>
                     </div>
 

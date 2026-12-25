@@ -96,6 +96,7 @@
     "discover": "Découvrir",
     "filtering": "Filtre",
     "refresh": "Actualiser",
+    "updateAll": "Tout mettre à jour ({count})",
     "filters": {
       "all": "Tous",
       "active": "Actifs",
@@ -371,6 +372,8 @@
     },
     "notify": {
       "installed": "Installé. FUSE le charge au prochain lancement.",
+      "installedMany": "Installés. FUSE les charge au prochain lancement.",
+      "updatedTitle": "{count} plugins mis à jour",
       "installedWithDeps": "Installé avec {count} dépendances. FUSE les charge au prochain lancement.",
       "alreadyInstalled": "Cette version et ses dépendances sont installées."
     },
@@ -406,6 +409,7 @@
     "confirm": {
       "kicker": "Installation",
       "title": "Installer {name} ?",
+      "titleMany": "Mettre à jour {count} plugins ?",
       "installs": "Installe",
       "alsoInstalls": "Installe aussi (requis)",
       "kept": "Déjà installé",
