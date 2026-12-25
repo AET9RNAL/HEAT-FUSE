@@ -1024,17 +1024,64 @@
         },
         "keybinds": "Keybinds",
         "gameChanges": "Game Changes",
+        "permissions": "Permissions",
+        "permissionsBlocked": {
+          "fuseOff": "Turn FUSE on to change the permissions.",
+          "none": "This plugin asks for no permissions."
+        },
         "showInExplorer": "Show in Explorer",
         "delete": "Delete"
       },
       "reloadWarningTitle": "Reload Required",
       "reloadWarningMessage": "Plugin changes may not apply until you reload with Ctrl+R or restart FUSE.",
+      "tabBlocked": "Not available until the plugin runs again.",
+      "config": {
+        "tab": "Config",
+        "empty": "This plugin has no settings.",
+        "footer": "Save sends the changes to the running plugin",
+        "count": "{count} settings",
+        "countOne": "1 setting"
+      },
+      "keybinds": {
+        "tab": "Keybinds",
+        "empty": "This plugin has no keybinds.",
+        "press": "Press the new keys",
+        "notSet": "Not set",
+        "hold": "Hold the key. One modifier key alone works.",
+        "footer": "Click a row to set its keys · Save sends them to the plugin",
+        "capturing": "Press the new keys · Esc stops",
+        "count": "{count} keybinds",
+        "countOne": "1 keybind"
+      },
+      "permissions": {
+        "tab": "Permissions",
+        "change": "Click to change.",
+        "changeShort": "Change",
+        "coreOnly": "Only core plugins get this permission. You cannot change it.",
+        "startFuse": "Turn FUSE on to change the permissions.",
+        "waiting": "Answer the card on the stage · FUSE saves only what the card answers",
+        "waitingShort": "Waiting",
+        "footer": "Click a row to open its card on the stage · Only the card changes it",
+        "says": "{plugin} says",
+        "denied": "{count} denied",
+        "allowed": "{count}/{total} allowed",
+        "group": {
+          "dangerous": "Require consent",
+          "normal": "On by default",
+          "core": "FUSE only"
+        },
+        "state": {
+          "granted": "Allowed",
+          "denied": "Denied",
+          "prompt": "Not answered",
+          "undeclared": "Not available"
+        }
+      },
       "overrides": {
-        "tab": "Game Changes",
-        "intro": "FUSE puts the preset you pick into the game files. The game locks its files while it runs, so FUSE writes the change when the game is closed.",
+        "tab": "Game changes",
         "presets": "Presets",
-        "none": "None",
-        "noneDesc": "The game uses its own files",
+        "footer": "One preset per group · FUSE writes picks when the game is closed",
+        "footerSingle": "One preset at a time · FUSE writes the pick when the game is closed",
         "startFuse": "Turn FUSE on to pick a preset.",
         "waitingConsent": "Answer the permission card on the stage to continue.",
         "pickFailed": "FUSE did not pick the preset: {reason}",
@@ -1052,19 +1099,6 @@
           "removeWait": "Restart game",
           "removing": "Removing",
           "outdated": "Needs update",
-          "failed": "Not applied"
-        },
-        "title": {
-          "unknown": "FUSE is off",
-          "none": "No game changes",
-          "pluginOff": "The plugin is off",
-          "waitGame": "Restart the game to apply",
-          "applying": "Applying",
-          "applied": "Applied",
-          "inGame": "In the game",
-          "removeWait": "Restart the game to remove",
-          "removing": "Removing",
-          "outdated": "Needs an update",
           "failed": "Not applied"
         },
         "text": {

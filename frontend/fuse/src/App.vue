@@ -16,7 +16,7 @@ import { useRegistryStore } from './stores/registry'
 import { useAppStore } from './stores/app'
 import { useAuthStore } from './stores/auth'
 import { useExtendedAuthStore } from './stores/extendedauth'
-import { usePluginsStore } from './stores/plugins'
+import { usePluginsStore, type PluginConfigTab } from './stores/plugins'
 import { useNavigationStore } from './stores/navigation'
 import { useSuspension } from './composables/useSuspension'
 import { useFuseControl } from './composables/useFuseControl'
@@ -67,7 +67,7 @@ const { register: registerLogs } = useFuseLogs()
 type NotificationType = 'success' | 'warning' | 'error'
 const notification = ref<{ title?: string; message: string; type?: NotificationType } | null>(null)
 const activePluginConfigId = ref<string | null>(null)
-const activePluginConfigTab = ref<'config' | 'keybinds' | 'overrides' | null>(null)
+const activePluginConfigTab = ref<PluginConfigTab | null>(null)
 const activePlugin = computed(() =>
     activePluginConfigId.value
         ? pluginsStore.plugins.find(p => p.plugin_id === activePluginConfigId.value) ?? null
@@ -130,7 +130,7 @@ watch(overrideKinds, (next, prev) => {
     })
 })
 
-function openPluginConfig({ plugin_id, tab }: { plugin_id: string; tab?: 'config' | 'keybinds' | 'overrides' }) {
+function openPluginConfig({ plugin_id, tab }: { plugin_id: string; tab?: PluginConfigTab }) {
     activePluginConfigTab.value = tab ?? null
     activePluginConfigId.value = plugin_id
 }

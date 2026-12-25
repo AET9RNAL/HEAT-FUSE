@@ -88,6 +88,8 @@ export interface RuntimeBridge {
   onHostRequest(state: string): void;
   /** A permission picked in the stage's info bar: Electron shows the consent card for it. */
   onPermissionReview(pluginId: string, scope: string): void;
+  /** A permission picked in the App: Electron shows the consent card for it. */
+  rpcPermissionReview(params: Record<string, unknown>): Record<string, unknown>;
 
   /** Resolve an overlay asset request to an absolute file path, or null. */
   resolveAsset(pluginId: string, relPath: string): string | null;
@@ -392,6 +394,9 @@ export class WsServer {
           break;
         case "override.removeAll":
           result = await this.bridge.rpcOverridesRemoveAll();
+          break;
+        case "permissions.review":
+          result = this.bridge.rpcPermissionReview(params);
           break;
         case "hotkey.rebind":
           result = this.bridge.rpcHotkeyRebind(params);

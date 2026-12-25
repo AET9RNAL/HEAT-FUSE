@@ -28,8 +28,14 @@ const PRESET_KINDS: readonly OverridePresetKind[] = ["hangar", "world", "prefab"
 const ENTRY_RE = /^\.assets\/output\/[^/\\]+$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 
+/**
+ * `set` writes a whole value at a key path under "settings". `put`, `add` and `drop` name list items too, in the path
+ * syntax of frontend/fuse/electron/projectOps.ts. An older FUSE refuses those three as unknown edits.
+ */
 export type ProjectOp =
   | { op: "set"; key: string; value: unknown }
+  | { op: "put"; path: string; value: unknown }
+  | { op: "add" | "drop"; path: string; value: unknown; match?: string[] }
   | { op: "dependencies"; asset: string; dependencies: string[] };
 
 interface Preset {
@@ -241,8 +247,32 @@ class GameIndex {
   }
 }
 
+const isDict = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** JSON text with sorted keys: two presets can write one value with its members in another order. */
+function canonJson(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonJson).join(",")}]`;
+  if (isDict(v)) return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonJson(v[k])}`).join(",")}}`;
+  return JSON.stringify(v) ?? "undefined";
+}
+
+/**
+ * The collision key of an op. An `add` and a `drop` take the key of their list item (its `match` fields, else the
+ * whole value): two plugins can add different items to one list, and an add and a drop of one item collide.
+ */
 function projectKey(op: ProjectOp): string {
-  return op.op === "set" ? `set:${op.key}` : `dependencies:${op.asset}`;
+  if (op.op === "set") return `set:${op.key}`;
+  if (op.op === "put") return `put:${op.path}`;
+  if (op.op === "dependencies") return `dependencies:${op.asset}`;
+  const v = op.value;
+  const item = op.match?.length && isDict(v) ? Object.fromEntries(op.match.map((f) => [f, v[f]])) : v;
+  return `item:${op.path}|${canonJson(item)}`;
+}
+
+/** What a key holds. Two holders of one key with another signature collide. */
+function projectSig(op: ProjectOp): string {
+  if (op.op === "dependencies") return JSON.stringify(op.dependencies);
+  return op.op === "add" || op.op === "drop" ? `${op.op}:${canonJson(op.value)}` : canonJson(op.value);
 }
 
 /** What a key names, for a message: the entry file name, the project key, or the asset path. */
@@ -265,8 +295,13 @@ function parseProject(raw: unknown): ProjectOp[] | string {
   const out: ProjectOp[] = [];
   for (const item of raw) {
     const o = (item ?? {}) as Record<string, unknown>;
+    const match = o.match;
+    const matchOk = match === undefined || (Array.isArray(match) && match.every((f) => typeof f === "string" && f !== "") && isDict(o.value));
     if (o.op === "set" && typeof o.key === "string" && o.key && o.value !== undefined) {
       out.push({ op: "set", key: o.key, value: o.value });
+    } else if ((o.op === "put" || o.op === "add" || o.op === "drop") && typeof o.path === "string" && o.path && !o.path.startsWith("/") && o.value !== undefined && matchOk) {
+      if (o.op === "put") out.push({ op: "put", path: o.path, value: o.value });
+      else out.push({ op: o.op, path: o.path, value: o.value, ...(Array.isArray(match) && match.length ? { match: [...(match as string[])] } : {}) });
     } else if (
       o.op === "dependencies" &&
       typeof o.asset === "string" &&
@@ -776,8 +811,11 @@ export class OverrideHub {
     if (!zip || !fs.existsSync(zip)) return fail("the pack named in apply.json is not in the preset folder");
     preset.zip = zip;
 
+    const project = parseProject(apply.project);
+    if (typeof project === "string") return fail(project);
     const entries = apply.entries;
-    if (!Array.isArray(entries) || !entries.length || !entries.every((e) => typeof e === "string" && ENTRY_RE.test(e))) {
+    // A preset can change the project file alone, for example a key binding, and then its pack holds no entries.
+    if (!Array.isArray(entries) || (!entries.length && !project.some((op) => op.op !== "dependencies")) || !entries.every((e) => typeof e === "string" && ENTRY_RE.test(e))) {
       return fail("apply.json 'entries' must list the packed entry names (.assets/output/...)");
     }
     preset.entries = [...new Set(entries as string[])];
@@ -807,11 +845,9 @@ export class OverrideHub {
     if (inZip.size !== preset.entries.length || !preset.entries.every((e) => inZip.has(e))) {
       return fail("the pack entries differ from apply.json 'entries' (only stored entries count)");
     }
-    const project = parseProject(apply.project);
-    if (typeof project === "string") return fail(project);
     preset.project = project;
     for (const e of preset.entries) preset.keys.set(`entry:${e}`, inZip.get(e) ?? "");
-    for (const op of project) preset.keys.set(projectKey(op), JSON.stringify(op.op === "set" ? op.value : op.dependencies));
+    for (const op of project) preset.keys.set(projectKey(op), projectSig(op));
     return preset;
   }
 }

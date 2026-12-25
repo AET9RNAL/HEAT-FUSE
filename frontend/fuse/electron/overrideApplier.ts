@@ -10,9 +10,10 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-  decodeDb, encodeDb, findStoredEntry, getDeps, getJsonValue, isJson, readStoredEntry, setDeps, setJsonValue,
-  storedEntries, storedZip, writeStoredEntry,
+  decodeDb, encodeDb, findStoredEntry, getDeps, isJson, readStoredEntry, setDeps, storedEntries, storedZip,
+  writeStoredEntry,
 } from './gameZip'
+import { applyEdit, canonJson, holds, parsePath, revertEdit, type EditDone, type ItemEdit } from './projectOps'
 
 const PACK_NAME = 'aa_fuse.zip'
 const PROJECT_ENTRY = 'patched_project.json'
@@ -24,8 +25,14 @@ const OWN_WRITE_QUIET_MS = 2500
 // patch.zip is about 50 MB: one backup for each file.
 const BACKUPS_KEPT = 1
 
-type ProjectOp =
+/** `set` writes a whole value at a key path. `put`, `add` and `drop` name list items too (projectOps.ts). */
+type FileOp =
   | { op: 'set'; key: string; value: unknown; pluginId: string }
+  | { op: 'put'; path: string; value: unknown; pluginId: string }
+  | { op: 'add' | 'drop'; path: string; value: unknown; match?: string[]; pluginId: string }
+
+type ProjectOp =
+  | FileOp
   | { op: 'dependencies'; asset: string; dependencies: string[]; pluginId: string }
 
 export interface WantedState {
@@ -44,8 +51,21 @@ interface Target {
   kind: 'project' | 'db'
 }
 
+/**
+ * A project file edit as the ledger keeps it. `fileSha`: the file after FUSE's last pass, so a pass sees a file that
+ * a game update or a new content patch wrote. `found`: the file held the edit before FUSE wrote it, so a revert
+ * leaves it there.
+ */
+type FileEditBase = { file: string; entry: string | null; value: unknown; pluginId: string; fileSha?: string; found?: boolean }
+
+type FileEdit =
+  | (FileEditBase & { op: 'set'; key: string; old: unknown; had?: boolean })
+  | (FileEditBase & { op: 'put'; path: string; had: boolean; old?: unknown })
+  | (FileEditBase & { op: 'add'; path: string; match?: string[]; replaced?: unknown })
+  | (FileEditBase & { op: 'drop'; path: string; match?: string[]; removed: Array<{ index: number; item: unknown }> })
+
 type LedgerEdit =
-  | { op: 'set'; file: string; entry: string | null; key: string; value: unknown; old: unknown; pluginId: string }
+  | FileEdit
   | {
       op: 'dependencies'; file: string; entry: string; asset: string
       wanted: string[]; applied: string[]; old: string[] | null; pluginId: string
@@ -74,6 +94,8 @@ interface EditResult {
   keep: LedgerEdit[]
   added: LedgerEdit[]
   undone: number
+  /** Plugin -> the reason that one of its edits failed. The other plugins' edits still go in. */
+  failures?: Map<string, string>
 }
 
 export interface ApplierDeps {
@@ -96,6 +118,51 @@ const fileId = (file: string): string => path.resolve(file).toLowerCase()
 const targetId = (file: string, entry: string | null): string => `${fileId(file)}|${entry ?? ''}`
 /** A `set` key is a path under "settings", for example cw::session::ClientSessionSettings/lobby/path. */
 const keyPath = (key: string): string[] => ['settings', ...key.split('/')]
+
+const isFileOp = (o: ProjectOp): o is FileOp => o.op !== 'dependencies'
+const isFileEdit = (e: LedgerEdit): e is FileEdit => e.op !== 'dependencies'
+
+/** One signature for a wanted op and for its ledger edit: the ledger edit of a wanted op has the same one. */
+function opSig(o: FileOp | FileEdit): string {
+  if (o.op === 'set') return `set|${o.key}|${canonJson(o.value)}`
+  if (o.op === 'put') return `put|${o.path}|${canonJson(o.value)}`
+  return `${o.op}|${o.path}|${JSON.stringify(o.match ?? null)}|${canonJson(o.value)}`
+}
+
+function ledgerSig(e: LedgerEdit): string {
+  return e.op === 'dependencies' ? `dependencies|${e.pluginId}|${e.asset}|${JSON.stringify(e.wanted)}` : `${e.pluginId}|${opSig(e)}`
+}
+
+function wantedSig(o: ProjectOp): string {
+  return o.op === 'dependencies' ? `dependencies|${o.pluginId}|${o.asset}|${JSON.stringify(o.dependencies)}` : `${o.pluginId}|${opSig(o)}`
+}
+
+const opLabel = (o: FileOp | FileEdit): string => (o.op === 'set' ? o.key : `${o.op} ${o.path}`)
+
+function itemOf(o: FileOp | FileEdit): ItemEdit {
+  if (o.op === 'set') return { kind: 'put', steps: keyPath(o.key).map((key) => ({ key })), value: o.value }
+  const steps = [{ key: 'settings' }, ...parsePath(o.path)]
+  if (o.op === 'put') return { kind: 'put', steps, value: o.value }
+  return { kind: o.op, steps, value: o.value, ...(o.match?.length ? { match: o.match } : {}) }
+}
+
+function doneOf(e: FileEdit): EditDone {
+  if (e.op === 'set') return { kind: 'put', had: e.had ?? true, old: e.old }
+  if (e.op === 'put') return { kind: 'put', had: e.had, old: e.old }
+  if (e.op === 'add') return { kind: 'add', replaced: e.replaced }
+  return { kind: 'drop', removed: e.removed }
+}
+
+/** The ledger edit of an op. `done` null: the file already held the op, so FUSE wrote nothing. */
+function fileEdit(target: Target, o: FileOp, done: EditDone | null): FileEdit {
+  const base = { file: target.file, entry: target.entry, value: o.value, pluginId: o.pluginId, ...(done ? {} : { found: true }) }
+  const put = done?.kind === 'put' ? done : null
+  if (o.op === 'set') return { ...base, op: 'set', key: o.key, old: put ? put.old : o.value, had: put ? put.had : true }
+  if (o.op === 'put') return { ...base, op: 'put', path: o.path, had: put ? put.had : true, ...(put?.had ? { old: put.old } : {}) }
+  const match = o.match?.length ? { match: o.match } : {}
+  if (o.op === 'add') return { ...base, op: 'add', path: o.path, ...match, ...(done?.kind === 'add' && done.replaced !== undefined ? { replaced: done.replaced } : {}) }
+  return { ...base, op: 'drop', path: o.path, ...match, removed: done?.kind === 'drop' ? done.removed : [] }
+}
 
 function hasStored(file: string, entry: string): boolean {
   try {
@@ -237,17 +304,13 @@ export class OverrideApplier {
     }
     const file = state.gameDir ? path.join(state.gameDir, '.assets', 'output', PACK_NAME) : null
     const inPack = ledger.pack && file && fileId(ledger.pack.file) === fileId(file) ? ledger.pack.presets ?? [] : []
-    const edits = new Set(ledger.edits.map((e) => (e.op === 'set'
-      ? `set|${e.pluginId}|${e.key}|${JSON.stringify(e.value)}`
-      : `dependencies|${e.pluginId}|${e.asset}|${JSON.stringify(e.wanted)}`)))
+    const edits = new Set(ledger.edits.map(ledgerSig))
     const results: ApplyResults = {}
     for (const id of new Set(state.packs.map((p) => p.pluginId))) {
       const wanted = state.packs.filter((p) => p.pluginId === id).map(packLabel)
       // Exact, so a preset that waits for removal keeps the plugin pending.
       const inFiles = inPack.filter((label) => label.slice(0, label.lastIndexOf('/')) === id)
-      const ops = state.project.filter((o) => o.pluginId === id).map((o) => (o.op === 'set'
-        ? `set|${o.pluginId}|${o.key}|${JSON.stringify(o.value)}`
-        : `dependencies|${o.pluginId}|${o.asset}|${JSON.stringify(o.dependencies)}`))
+      const ops = state.project.filter((o) => o.pluginId === id).map(wantedSig)
       if (same([...wanted].sort(), [...inFiles].sort()) && ops.every((k) => edits.has(k))) results[id] = { state: 'applied' }
     }
     const held = new Set([
@@ -329,9 +392,9 @@ export class OverrideApplier {
     const targets = gameDir ? this.targets(gameDir) : { project: [], db: [] }
     const groups = new Map<string, { target: Target; ops: ProjectOp[] }>()
     for (const op of ops) {
-      const reach = op.op === 'set' ? targets.project : targets.db
+      const reach = isFileOp(op) ? targets.project : targets.db
       if (!reach.length) {
-        fail([op.pluginId], new Error(op.op === 'set' ? 'no project file found in the game' : 'no dependency DB found in the game'))
+        fail([op.pluginId], new Error(isFileOp(op) ? 'no project file found in the game' : 'no dependency DB found in the game'))
         continue
       }
       for (const t of reach) {
@@ -344,11 +407,12 @@ export class OverrideApplier {
     // Targets that only the ledger knows still get their edits reverted.
     for (const e of ledger.edits) {
       const id = targetId(e.file, e.entry)
-      if (!groups.has(id)) groups.set(id, { target: { file: e.file, entry: e.entry, kind: e.op === 'set' ? 'project' : 'db' }, ops: [] })
+      if (!groups.has(id)) groups.set(id, { target: { file: e.file, entry: e.entry, kind: isFileEdit(e) ? 'project' : 'db' }, ops: [] })
     }
     for (const g of groups.values()) {
       try {
-        await this.editTarget(g.target, g.ops, ledger)
+        const failures = await this.editTarget(g.target, g.ops, ledger)
+        for (const [id, reason] of failures) fail([id], new Error(reason))
       } catch (e) {
         fail([...new Set(g.ops.map((o) => o.pluginId))], e)
       }
@@ -405,7 +469,8 @@ export class OverrideApplier {
     return null
   }
 
-  private async editTarget(target: Target, ops: ProjectOp[], ledger: Ledger): Promise<void> {
+  /** Edits one target file. Returns the plugins whose own edits failed: the edits of the other plugins went in. */
+  private async editTarget(target: Target, ops: ProjectOp[], ledger: Ledger): Promise<Map<string, string>> {
     const id = targetId(target.file, target.entry)
     const own = ledger.edits.filter((e) => targetId(e.file, e.entry) === id)
     const others = ledger.edits.filter((e) => targetId(e.file, e.entry) !== id)
@@ -416,12 +481,12 @@ export class OverrideApplier {
         this.saveLedger(ledger)
       }
       if (ops.length) throw new Error(`${path.basename(target.file)} is missing`)
-      return
+      return new Map()
     }
     const raw = target.entry ? readStoredEntry(target.file, target.entry) : fs.readFileSync(target.file)
     if (!raw) throw new Error(`${path.basename(target.file)} has no stored ${target.entry}`)
     const rawSha = target.kind === 'db' ? sha256(raw) : ''
-    if (target.kind === 'db' && this.dbInPlace(own, ops, rawSha)) return
+    if (target.kind === 'db' && this.dbInPlace(own, ops, rawSha)) return new Map()
     const r = target.kind === 'project' ? this.editProject(target, raw, ops, own) : await this.editDb(target, raw, ops, own)
     if (r.body) {
       this.backup(target.file, ledger)
@@ -431,20 +496,27 @@ export class OverrideApplier {
       this.quiet()
       if (target.entry) writeStoredEntry(target.file, target.entry, raw, r.body)
       else fs.writeFileSync(target.file, r.body)
+      const back = target.entry ? readStoredEntry(target.file, target.entry) : fs.readFileSync(target.file)
+      if (!back?.equals(r.body)) throw new Error(`${path.basename(target.file)} does not read back as FUSE wrote it`)
       this.deps.log(`[overrides] ${path.basename(target.file)}${target.entry ? ` ${target.entry}` : ''}: ${r.added.length} set, ${r.undone} taken back`)
     }
     const entrySha = target.kind === 'db' ? (r.body ? sha256(r.body) : rawSha) : ''
+    const fileSha = target.kind === 'project' ? sha256(r.body ?? raw) : ''
     // Kept edits stay in place, so a pass with no change saves nothing.
     const kept = new Set(r.keep)
     const added = new Set(r.added)
     const next = [
       ...ledger.edits.filter((e) => !added.has(e) && (targetId(e.file, e.entry) !== id || kept.has(e))),
       ...r.added,
-    ].map((e) => (targetId(e.file, e.entry) === id && e.op === 'dependencies' ? { ...e, entrySha } : e))
+    ].map((e) => {
+      if (targetId(e.file, e.entry) !== id) return e
+      return e.op === 'dependencies' ? { ...e, entrySha } : { ...e, fileSha }
+    })
     if (!same(ledger.edits, next)) {
       ledger.edits = next
       this.saveLedger(ledger)
     }
+    return r.failures ?? new Map()
   }
 
   /** True when the DB entry is still the one FUSE left, and the state wants the same edits. */
@@ -455,37 +527,67 @@ export class OverrideApplier {
       && deps.some((o) => o.asset === e.asset && o.pluginId === e.pluginId && same(o.dependencies, e.wanted)))
   }
 
+  /**
+   * Each wanted op is a state that the file either holds or not. A ledger edit that the file still holds and the state
+   * still wants stays. One that the state no longer wants goes back. One that the file no longer holds left with a
+   * game update or another tool: nothing of FUSE is there to take back, and the op applies again on the new data.
+   */
   private editProject(target: Target, raw: Buffer, ops: ProjectOp[], own: LedgerEdit[]): EditResult {
     const keepSize = target.entry !== null
     const text = raw.toString('latin1')
+    const wanted = ops.filter(isFileOp)
+    const mine = own.filter(isFileEdit)
     let next = text
     const keep: LedgerEdit[] = []
     const kept = new Set<string>()
+    const failures = new Map<string, string>()
     let undone = 0
-    for (const e of [...own].reverse()) {
-      if (e.op !== 'set') continue
-      // Another value means a new patch or another tool: nothing of FUSE is there to take back.
-      if (!same(getJsonValue(next, keyPath(e.key)), e.value)) continue
-      const still = ops.some((o) => o.op === 'set' && o.key === e.key && o.pluginId === e.pluginId && same(o.value, e.value))
-      if (still && !kept.has(e.key)) {
+    // A file that changed after FUSE's last pass lost FUSE's edits, even where a value now equals one of them.
+    const sha = sha256(raw)
+    const rewritten = mine.some((e) => e.fileSha !== undefined && e.fileSha !== sha)
+    if (rewritten) this.deps.log(`[overrides] ${path.basename(target.file)}${target.entry ? ` ${target.entry}` : ''} changed outside FUSE: its edits apply again`)
+    for (const e of rewritten ? [] : [...mine].reverse()) {
+      const item = itemOf(e)
+      if (!holds(next, item)) continue
+      const sig = opSig(e)
+      const still = wanted.some((o) => o.pluginId === e.pluginId && opSig(o) === sig)
+      if (still && !kept.has(sig)) {
         keep.unshift(e)
-        kept.add(e.key)
+        kept.add(sig)
         continue
       }
-      next = setJsonValue(next, keyPath(e.key), e.old, keepSize).text
+      if (e.found) continue
+      const back = revertEdit(next, item, doneOf(e), keepSize)
+      if (back === null) continue
+      next = back
       undone++
     }
     const added: LedgerEdit[] = []
-    for (const o of ops) {
-      if (o.op !== 'set' || kept.has(o.key)) continue
-      const r = setJsonValue(next, keyPath(o.key), o.value, keepSize)
-      next = r.text
-      added.push({ op: 'set', file: target.file, entry: target.entry, key: o.key, value: o.value, old: r.old, pluginId: o.pluginId })
+    for (const o of wanted) {
+      const sig = opSig(o)
+      if (kept.has(sig)) continue
+      try {
+        const item = itemOf(o)
+        if (holds(next, item)) {
+          added.push(fileEdit(target, o, null))
+        } else {
+          const r = applyEdit(next, item, keepSize)
+          next = r.text
+          added.push(fileEdit(target, o, r.done))
+        }
+        kept.add(sig)
+      } catch (e) {
+        if (!failures.has(o.pluginId)) failures.set(o.pluginId, `${opLabel(o)}: ${describe(e)}`)
+      }
     }
-    if (next === text) return { body: null, keep, added, undone }
+    // A later op can undo an earlier one (a drop of an item that another plugin adds): every op must hold at the end.
+    for (const o of wanted) {
+      if (!failures.has(o.pluginId) && kept.has(opSig(o)) && !holds(next, itemOf(o))) failures.set(o.pluginId, `${opLabel(o)} is not in the file after the edit`)
+    }
+    if (next === text) return { body: null, keep, added, undone, failures }
     if (keepSize && next.length !== text.length) throw new Error('the project edit changed the entry size')
     if (isJson(text) && !isJson(next)) throw new Error('the project edit broke the JSON')
-    return { body: Buffer.from(next, 'latin1'), keep, added, undone }
+    return { body: Buffer.from(next, 'latin1'), keep, added, undone, failures }
   }
 
   private async editDb(target: Target, raw: Buffer, ops: ProjectOp[], own: LedgerEdit[]): Promise<EditResult> {
@@ -650,6 +752,16 @@ export class OverrideApplier {
     }
     if (dir) add(path.join(dir, '.assets', 'output'), false)
     add(this.deps.contentPatchRoot(), true)
+    // A hotfix can change only the root project file. The other files of the game folder do not count.
+    if (dir) {
+      try {
+        const w = fs.watch(dir, { recursive: false }, (_event, name) => {
+          if (name && String(name).toLowerCase() === ROOT_PROJECT) this.onFilesChanged()
+        })
+        w.on('error', () => w.close())
+        this.watchers.push(w)
+      } catch { /* a missing folder gets no watcher */ }
+    }
   }
 
   private onFilesChanged(): void {

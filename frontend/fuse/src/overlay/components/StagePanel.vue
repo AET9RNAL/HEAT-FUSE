@@ -19,7 +19,7 @@ const radius = computed(() => `${props.cut}px 0 ${props.cut}px 0`);
 <style scoped>
 .stage-panel {
   position: relative;
-  background: var(--black-1-a);
+  background: hsla(142, 0%, 4%, 0.9);
   border: 1px solid var(--base-600);
   corner-shape: bevel;
 }

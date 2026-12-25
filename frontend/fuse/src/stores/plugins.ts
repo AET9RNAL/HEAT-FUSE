@@ -75,6 +75,22 @@ export function normalizeOverrides(o: Partial<PluginOverrides> & { presets?: Arr
     }
 }
 
+export type PluginConfigTab = 'config' | 'keybinds' | 'overrides' | 'permissions'
+
+/** One scope the manifest declares, from the runtime's `PermissionManager.summary`. */
+export interface PluginPermission {
+    id: string
+    label: string
+    description: string
+    level: 'normal' | 'dangerous' | 'core'
+    icon: string
+    state: 'granted' | 'denied' | 'prompt' | 'undeclared'
+    /** The author's reason, from the manifest. */
+    reason: string
+    /** The consent card can change it. */
+    editable: boolean
+}
+
 export interface PluginRecord {
     plugin_id: string
     name: string
@@ -90,6 +106,8 @@ export interface PluginRecord {
     /** False for a plugin with only an override part. */
     hasRuntime?: boolean
     overrides?: PluginOverrides | null
+    /** Only the runtime knows the states, so this is empty until it reports. */
+    permissions?: PluginPermission[]
     /** The manifest game_versions. */
     gameVersions?: string[]
     /** The manifest min_host_version. */
@@ -154,6 +172,7 @@ export const usePluginsStore = defineStore('plugins', () => {
                 checksum: data.checksum,
                 hasRuntime: rest.hasRuntime,
                 overrides: rest.overrides ?? null,
+                permissions: rest.permissions ?? [],
                 gameVersions: rest.gameVersions ?? [],
                 minHostVersion: rest.minHostVersion ?? null,
             })
@@ -163,6 +182,22 @@ export const usePluginsStore = defineStore('plugins', () => {
     function setOverrides(id: string, overrides: Partial<PluginOverrides>) {
         const plugin = plugins.value.find(p => p.plugin_id === id)
         if (plugin) plugin.overrides = normalizeOverrides(overrides)
+    }
+
+    function setPermissions(id: string, permissions: PluginPermission[]) {
+        const plugin = plugins.value.find(p => p.plugin_id === id)
+        if (plugin) plugin.permissions = permissions
+    }
+
+    /**
+     * Opens the consent card for one scope. The App never sets a state itself: the answer comes from the card, which
+     * plugin code can't reach, and the new state arrives as `plugin:permissions`.
+     */
+    async function reviewPermission(id: string, scope: string): Promise<boolean> {
+        const { connected, send } = useFuseConnection()
+        if (!connected.value) return false
+        const result = rpcResult<{ ok?: boolean }>(await send('permissions.review', { plugin_id: id, scope }))
+        return !!result.ok
     }
 
     /** The `result` of a JSON-RPC reply, or its error as `{ ok: false, error }`. */
@@ -326,8 +361,8 @@ export const usePluginsStore = defineStore('plugins', () => {
     return {
         plugins,
         upsert, remove, setStatus, resetRuntimeStatuses,
-        updateConfigValue, updateHotkey, setOverrides,
-        setEnabled, setPluginConfig, configAction, rebindHotkey,
+        updateConfigValue, updateHotkey, setOverrides, setPermissions,
+        setEnabled, setPluginConfig, configAction, rebindHotkey, reviewPermission,
         selectOverride, pickOverride, removeAllOverrides,
         scan, watchHostConfig, unwatchHostConfig,
     }

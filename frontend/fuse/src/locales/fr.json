@@ -1023,17 +1023,64 @@
         },
         "keybinds": "Raccourcis",
         "gameChanges": "Modifications du jeu",
+        "permissions": "Permissions",
+        "permissionsBlocked": {
+          "fuseOff": "Activez FUSE pour modifier les permissions.",
+          "none": "Ce plugin ne demande aucune permission."
+        },
         "showInExplorer": "Afficher dans l'Explorateur",
         "delete": "Supprimer"
       },
       "reloadWarningTitle": "Rechargement requis",
       "reloadWarningMessage": "Les changements de plugin peuvent ne pas s'appliquer avant un rechargement avec Ctrl+R ou un redémarrage de FUSE.",
+      "tabBlocked": "Indisponible jusqu'à ce que le plugin tourne de nouveau.",
+      "config": {
+        "tab": "Config",
+        "empty": "Ce plugin n'a aucun réglage.",
+        "footer": "Enregistrer envoie les changements au plugin en cours",
+        "count": "{count} réglages",
+        "countOne": "1 réglage"
+      },
+      "keybinds": {
+        "tab": "Raccourcis",
+        "empty": "Ce plugin n'a aucun raccourci.",
+        "press": "Appuyez sur les nouvelles touches",
+        "notSet": "Non défini",
+        "hold": "Maintenez la touche. Une touche de modification seule fonctionne.",
+        "footer": "Cliquez sur une ligne pour définir ses touches · Enregistrer les envoie au plugin",
+        "capturing": "Appuyez sur les nouvelles touches · Échap arrête",
+        "count": "{count} raccourcis",
+        "countOne": "1 raccourci"
+      },
+      "permissions": {
+        "tab": "Permissions",
+        "change": "Cliquez pour modifier.",
+        "changeShort": "Modifier",
+        "coreOnly": "Seuls les plugins de base obtiennent cette permission. Vous ne pouvez pas la modifier.",
+        "startFuse": "Activez FUSE pour modifier les permissions.",
+        "waiting": "Répondez à la carte sur la scène · FUSE enregistre seulement la réponse de la carte",
+        "waitingShort": "En attente",
+        "footer": "Cliquez sur une ligne pour ouvrir sa carte sur la scène · Seule la carte la modifie",
+        "says": "{plugin} dit",
+        "denied": "Refusées : {count}",
+        "allowed": "Autorisées : {count}/{total}",
+        "group": {
+          "dangerous": "Accord requis",
+          "normal": "Actives par défaut",
+          "core": "FUSE seulement"
+        },
+        "state": {
+          "granted": "Autorisée",
+          "denied": "Refusée",
+          "prompt": "Sans réponse",
+          "undeclared": "Non disponible"
+        }
+      },
       "overrides": {
         "tab": "Modifications du jeu",
-        "intro": "FUSE place le préréglage choisi dans les fichiers du jeu. Le jeu verrouille ses fichiers pendant qu'il tourne, donc FUSE écrit la modification quand le jeu est fermé.",
         "presets": "Préréglages",
-        "none": "Aucun",
-        "noneDesc": "Le jeu utilise ses propres fichiers",
+        "footer": "Un préréglage par groupe · FUSE écrit les choix quand le jeu est fermé",
+        "footerSingle": "Un préréglage à la fois · FUSE écrit le choix quand le jeu est fermé",
         "startFuse": "Activez FUSE pour choisir un préréglage.",
         "waitingConsent": "Répondez à la carte d'autorisation sur la scène pour continuer.",
         "pickFailed": "FUSE n'a pas choisi le préréglage : {reason}",
@@ -1050,19 +1097,6 @@
           "inGame": "Dans le jeu",
           "removeWait": "Relancez le jeu",
           "removing": "Retrait",
-          "outdated": "Mise à jour requise",
-          "failed": "Non appliqué"
-        },
-        "title": {
-          "unknown": "FUSE est désactivé",
-          "none": "Aucune modification du jeu",
-          "pluginOff": "Le plugin est désactivé",
-          "waitGame": "Relancez le jeu pour appliquer",
-          "applying": "Application en cours",
-          "applied": "Appliqué",
-          "inGame": "Dans le jeu",
-          "removeWait": "Relancez le jeu pour retirer",
-          "removing": "Retrait en cours",
           "outdated": "Mise à jour requise",
           "failed": "Non appliqué"
         },

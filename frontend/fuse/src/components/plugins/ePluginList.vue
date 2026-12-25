@@ -113,6 +113,16 @@ function menuOptionsFor(pluginId: string): MenuOption[] {
       action: () => eventBus.emit('plugin-config:open', { plugin_id: pluginId, tab: 'overrides' }),
     })
   }
+  // Only the runtime knows the states, and only its consent card changes them.
+  const permissionsBlock = !connected.value ? 'fuseOff' : plugin.permissions?.length ? null : 'none'
+  options.push({
+    label: t('components.plugin.menu.permissions'),
+    icon: 'permission',
+    iconSize: 'normal',
+    disabled: permissionsBlock !== null,
+    hint: permissionsBlock ? t(`components.plugin.menu.permissionsBlocked.${permissionsBlock}`) : undefined,
+    action: () => eventBus.emit('plugin-config:open', { plugin_id: pluginId, tab: 'permissions' }),
+  })
   options.push(
     {
       label: t('components.plugin.menu.showInExplorer'),

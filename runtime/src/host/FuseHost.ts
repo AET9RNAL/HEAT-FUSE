@@ -39,8 +39,8 @@ import type { HostState, TeardownReason } from "../sdk/plugin.js";
 import { HotkeyInput, type MouseCallback } from "../input/hotkeys.js";
 import type { PluginHydration, RuntimeBridge, WsServer } from "../server/WsServer.js";
 
-/** 5.1.0: manifest `apps` and `lifecycle`, `ctx.apps`. */
-export const HOST_VERSION = "5.3.0";
+/** 5.1.0: manifest `apps` and `lifecycle`, `ctx.apps`. 5.4.0: apply.json project ops `put`, `add` and `drop`. */
+export const HOST_VERSION = "5.4.0";
 const HOST_CONFIG_FILENAME = "fuse_host.json";
 // Also the action names the app's keybind settings and hotkey_overrides use.
 const LOCK_HOTKEY_LABEL = "Toggle Calibrate/Lock";
@@ -1073,6 +1073,7 @@ export class FuseHost implements RuntimeBridge {
 
   private onPermissionsChanged(pluginId: string): void {
     this.broadcastPluginList();
+    this.server.broadcastControl({ type: "plugin:permissions", plugin_id: pluginId, permissions: this.permissions.summary(pluginId) });
     if (this.overrides.has(pluginId)) void this.overrides.recompute();
     const proc = this.procs.get(pluginId);
     if (!proc) return;
@@ -1316,6 +1317,7 @@ export class FuseHost implements RuntimeBridge {
         status: (this.pluginStates.get(pluginId) ?? PluginState.PENDING).valueOf(),
         has_runtime: spec.hasRuntime,
         overrides: this.overrides.has(pluginId) ? this.overrides.snapshot(pluginId) : null,
+        permissions: this.permissions.summary(pluginId),
         game_versions: spec.manifest.game_versions ?? [],
         min_host_version: spec.manifest.min_host_version ?? null,
       });
@@ -1376,7 +1378,16 @@ export class FuseHost implements RuntimeBridge {
     this.requestState(state);
   }
   onPermissionReview(pluginId: string, scope: string): void {
-    this.permissions.review(pluginId, scope);
+    void this.permissions.review(pluginId, scope);
+  }
+
+  /** The App asks for the consent card. The answer comes from the card only, and arrives as `plugin:permissions`. */
+  rpcPermissionReview(params: Record<string, unknown>): Record<string, unknown> {
+    const pluginId = typeof params.plugin_id === "string" ? params.plugin_id : "";
+    const scope = typeof params.scope === "string" ? params.scope : "";
+    if (!this.permissions.summary(pluginId).some((s) => s.id === scope && s.editable)) return { ok: false };
+    void this.permissions.review(pluginId, scope);
+    return { ok: true };
   }
   rpcStageSetPerfWidget(params: Record<string, unknown>): Record<string, unknown> {
     const enabled = params.enabled !== false;
@@ -1627,13 +1638,24 @@ export class FuseHost implements RuntimeBridge {
     return { ok: proc.config.dispatchAction(controlId, params.payload) };
   }
 
-  /** A preset picked in the App, also for a plugin that has no process. Asks for the scope if it is still open. */
+  /**
+   * A pick in the App is a user action, so a denied `game_overrides` gets the consent card again on each pick.
+   */
+  private async overridesAllowed(pluginId: string, picking: boolean): Promise<boolean> {
+    this.permissions.noteUserAction(pluginId);
+    // Read before ensureConsent: a Deny on its card is this pick's answer, so no second card follows it.
+    const deniedBefore = this.permissions.state(pluginId, "game_overrides") === "denied";
+    await this.permissions.ensureConsent(pluginId);
+    if (!picking) return true;
+    if (deniedBefore) await this.permissions.review(pluginId, "game_overrides", "ask");
+    return this.permissions.check(pluginId, "game_overrides");
+  }
+
+  /** A preset picked in the App, also for a plugin that has no process. */
   async rpcOverrideSelect(params: Record<string, unknown>): Promise<Record<string, unknown>> {
     const pluginId = String(params.plugin_id ?? "");
     const preset = params.preset === null || params.preset === undefined ? null : String(params.preset);
-    this.permissions.noteUserAction(pluginId);
-    await this.permissions.ensureConsent(pluginId);
-    if (preset !== null && !this.permissions.check(pluginId, "game_overrides")) {
+    if (!(await this.overridesAllowed(pluginId, preset !== null))) {
       return { ok: false, error: "the 'Game file changes' permission is off" };
     }
     try {
@@ -1643,14 +1665,12 @@ export class FuseHost implements RuntimeBridge {
     }
   }
 
-  /** A preset added to or taken out of a plugin's picks in the App. Asks for the scope if it is still open. */
+  /** A preset added to or taken out of a plugin's picks in the App. */
   async rpcOverridePick(params: Record<string, unknown>): Promise<Record<string, unknown>> {
     const pluginId = String(params.plugin_id ?? "");
     const preset = String(params.preset ?? "");
     const on = params.on === true;
-    this.permissions.noteUserAction(pluginId);
-    await this.permissions.ensureConsent(pluginId);
-    if (on && !this.permissions.check(pluginId, "game_overrides")) {
+    if (!(await this.overridesAllowed(pluginId, on))) {
       return { ok: false, error: "the 'Game file changes' permission is off" };
     }
     try {
@@ -1818,6 +1838,7 @@ export class FuseHost implements RuntimeBridge {
       hotkeys: this.hotkeysFor(spec.pluginId),
       has_runtime: spec.hasRuntime,
       overrides: this.overrides.has(spec.pluginId) ? this.overrides.snapshot(spec.pluginId) : null,
+      permissions: this.permissions.summary(spec.pluginId),
       game_versions: spec.manifest.game_versions ?? [],
       min_host_version: spec.manifest.min_host_version ?? null,
     });

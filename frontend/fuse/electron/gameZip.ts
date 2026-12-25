@@ -166,8 +166,8 @@ export function storedEntries(file: string): Map<string, Buffer> {
 
 // JSON text, kept as latin1 so one char is one byte
 
-const latin1 = (s: string): string => Buffer.from(s, 'utf-8').toString('latin1')
-const fromLatin1 = (s: string): string => Buffer.from(s, 'latin1').toString('utf-8')
+export const latin1 = (s: string): string => Buffer.from(s, 'utf-8').toString('latin1')
+export const fromLatin1 = (s: string): string => Buffer.from(s, 'latin1').toString('utf-8')
 
 /** Takes `count` spaces out of line indents, after `from` first. Each indent keeps one space. */
 export function shrinkIndents(text: string, from: number, count: number): string {
@@ -191,7 +191,7 @@ export function shrinkIndents(text: string, from: number, count: number): string
   return out
 }
 
-function skipWs(t: string, i: number): number {
+export function skipWs(t: string, i: number): number {
   while (i < t.length) {
     const c = t.charCodeAt(i)
     if (c === 32 || c === 10 || c === 13 || c === 9) i++
@@ -200,7 +200,7 @@ function skipWs(t: string, i: number): number {
   return i
 }
 
-function stringEnd(t: string, i: number): number {
+export function stringEnd(t: string, i: number): number {
   for (i++; i < t.length; i++) {
     const c = t.charCodeAt(i)
     if (c === 92) i++
@@ -209,7 +209,7 @@ function stringEnd(t: string, i: number): number {
   throw new Error('a JSON string has no end')
 }
 
-function valueEnd(t: string, i: number): number {
+export function valueEnd(t: string, i: number): number {
   const c = t.charCodeAt(i)
   if (c === 34) return stringEnd(t, i)
   if (c === 123 || c === 91) {

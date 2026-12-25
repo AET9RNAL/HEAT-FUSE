@@ -140,7 +140,8 @@ export class PermissionManager {
   private consenting = new Map<string, Promise<void>>();
   private reported = new Set<string>();
   private reasked = new Set<string>();
-  private reviewing = new Set<string>();
+  /** `pluginId:scope` -> its open review card. */
+  private reviewing = new Map<string, Promise<void>>();
   private lastUserAction = new Map<string, number>();
   private changeListeners: Array<(pluginId: string) => void> = [];
   private ready: Promise<void> = Promise.resolve();
@@ -230,17 +231,19 @@ export class PermissionManager {
   }
 
   /**
-   * The user picked a scope on the stage: show the consent card for it, whatever
-   * its state. Stage clicks can come from plugin overlays, but the card can't.
+   * The user picked a scope on the stage or in the App: show the consent card for it, whatever its state.
+   * Resolves once the user has answered. Stage clicks can come from plugin overlays, but the card can't.
    */
-  review(pluginId: string, scope: string): void {
+  review(pluginId: string, scope: string, mode: "ask" | "review" = "review"): Promise<void> {
     const def = this.scopeDef(scope);
     const state = this.state(pluginId, scope);
-    if (!this.send || !def || def.level === "core" || state === "undeclared") return;
+    if (!this.send || !def || def.level === "core" || state === "undeclared") return Promise.resolve();
     const key = `${pluginId}:${scope}`;
-    if (this.reviewing.has(key)) return;
-    this.reviewing.add(key);
-    void this.ask(pluginId, [scope], "review").finally(() => this.reviewing.delete(key));
+    const open = this.reviewing.get(key);
+    if (open) return open;
+    const asked = this.ask(pluginId, [scope], mode).finally(() => this.reviewing.delete(key));
+    this.reviewing.set(key, asked);
+    return asked;
   }
 
   /** A scope `owner`'s manifest declares for one of its own services. */

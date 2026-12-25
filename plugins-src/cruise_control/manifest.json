@@ -1,21 +1,18 @@
 {
   "plugin_id": "cruise_control",
   "name": "Cruise Control",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "author": "AETERNAL",
-  "description": "Simple cruise control functionality",
-  "entry": "plugin:CruiseControlPlugin",
-  "runtime": "node",
-  "dependencies": { "accessors": ">=5.0.0" },
-  "min_host_version": "5.0.0",
-  "hotkeys": {
-    "toggle": "c"
+  "description": "Adds native cruise control functionality",
+  "min_host_version": "5.4.0",
+  "game_versions": ["1.3.0.2"],
+  "permissions": {
+    "game_overrides": { "reason": "Applies the preset" }
   },
-  "default_config": {
-    "overlay_pos": null,
-    "anim_width": 300,
-    "anim_height": 300,
-    "show_in": ["alive", "map"],
-    "show_in_hangar": []
+  "override": {
+    "format": 1,
+    "presets": [
+      { "id": "cruise_control", "name": "Default", "kind": "prefab", "default": true, "dir": "overrides/cruise_control", "preview": "preview.webp" }
+    ]
   }
 }

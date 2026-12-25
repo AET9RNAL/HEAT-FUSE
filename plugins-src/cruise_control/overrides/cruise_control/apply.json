@@ -1,0 +1,119 @@
+{
+  "format": "fuse-override/1",
+  "name": "Default",
+  "created": "2026-12-24T23:30:57.327Z",
+  "pack": "aa_override.zip",
+  "entries": [
+    ".assets/output/cruise_off1d06471d6f98b20e60decd97440f13d4.svg",
+    ".assets/output/cruise_on81c1e67c4c2a3da38938be0152dc74b5.svg",
+    ".assets/output/wdg_cruise_controlb103dfbbd4f3d249f4da905c4067174a.client.scene",
+    ".assets/output/wdg_cruise_control_active99654a6c04b4e297e948f29b19bf50ba.client.scene",
+    ".assets/output/player_controller_state_machinef379235c43217880f90a0675e8610042.client.scene"
+  ],
+  "originals": {
+    ".assets/output/player_controller_state_machinef379235c43217880f90a0675e8610042.client.scene": {
+      "size": 12124,
+      "sha256": "f40bc34b097483b230784e63367103d47740b3aa6289dc5d30f1373fab926c60"
+    }
+  },
+  "added": [
+    ".assets/output/cruise_off1d06471d6f98b20e60decd97440f13d4.svg",
+    ".assets/output/cruise_on81c1e67c4c2a3da38938be0152dc74b5.svg",
+    ".assets/output/wdg_cruise_controlb103dfbbd4f3d249f4da905c4067174a.client.scene",
+    ".assets/output/wdg_cruise_control_active99654a6c04b4e297e948f29b19bf50ba.client.scene"
+  ],
+  "project": [
+    {
+      "op": "add",
+      "path": "cw::ControlsProjectSettings/controlGroups[0]/controls[0]",
+      "value": {
+        "key": {
+          "handle": "Ability Targeting Finished"
+        },
+        "value": {
+          "description": {
+            "key": "cw.ControlsProjectSettings.controlGroups.0.controls.0.Cruise_Control.description",
+            "message": "Press to drive forward without holding the key. Press again or move backward to stop."
+          },
+          "displayOrder": 6,
+          "illustration": {
+            "__type__": "cw::NoneIllustration"
+          },
+          "relatedBindings": [],
+          "title": {
+            "key": "cw.ControlsProjectSettings.controlGroups.0.controls.0.Cruise_Control.title",
+            "message": "Cruise Control"
+          }
+        }
+      },
+      "match": [
+        "key"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "cw::InputSettings/inputProfiles[key=movement_control]/value/actions",
+      "value": {
+        "handle": "Ability Targeting Finished"
+      },
+      "match": [
+        "handle"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "cw::InputSettings/presets[key=Default]/value/inputSchemes[0]/links",
+      "value": {
+        "actionNameId": {
+          "handle": "Ability Targeting Finished"
+        },
+        "axisDirectionFilter": "Any",
+        "handledState": "Pressed",
+        "inputKeyId": "Keyboard.C",
+        "isSecondary": false,
+        "scale": 1
+      }
+    },
+    {
+      "op": "dependencies",
+      "asset": "/ui/fuse/cruise_control/cruise_off.svg",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/ui/fuse/cruise_control/cruise_on.svg",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/cruise_control/prefabs/wdg_cruise_control.prefab",
+      "dependencies": [
+        "/ui/fuse/cruise_control/cruise_off.svg"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/cruise_control/prefabs/wdg_cruise_control_active.prefab",
+      "dependencies": [
+        "/ui/fuse/cruise_control/cruise_on.svg"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/game_prefabs/player/player_controller_state_machine.prefab",
+      "dependencies": [
+        "/fuse/cruise_control/prefabs/wdg_cruise_control.prefab",
+        "/fuse/cruise_control/prefabs/wdg_cruise_control_active.prefab"
+      ]
+    }
+  ],
+  "origin": {
+    "plugin": "cruise_control",
+    "preset": "cruise_control",
+    "sources": [
+      "Cruise Control",
+      "player_controller_state_machine",
+      "FUSE Editor: spec edits"
+    ]
+  }
+}

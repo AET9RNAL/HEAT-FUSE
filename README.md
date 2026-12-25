@@ -47,8 +47,8 @@ Violations of these terms automatically terminate your rights under GPLv3 with r
 ![Logo](https://img.shields.io/badge/-VUE-f3f2f4?style=for-the-badge&logo=vue.js&logoColor=f3f2f4&labelColor=1D1D1D&color=1D1D1D)
 
 
-![Static Badge](https://img.shields.io/badge/RUNTIME_VERSION-5.3.2-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
-![Static Badge](https://img.shields.io/badge/LAUNCHER_VERSION-3.4.0-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
+![Static Badge](https://img.shields.io/badge/RUNTIME_VERSION-5.4.0-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
+![Static Badge](https://img.shields.io/badge/LAUNCHER_VERSION-3.5.0-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
 
 Get In Touch
 [![Discord](https://img.shields.io/badge/-DISCORD-f3f2f4?style=for-the-badge&logo=discord&logoColor=f3f2f4&labelColor=1D1D1D&color=1D1D1D)](https://discord.com/users/678198830767931431)
@@ -422,7 +422,9 @@ A plugin lists each scope it needs in its manifest, with a reason for the user. 
 
 A **process** scope is a Node flag at spawn. A change to it restarts the plugin's process with `teardown("restart")`. The runtime checks a **brokered** scope on each call, so a change to it needs no restart.
 
-Electron main keeps the decisions encrypted in `permissions.bin`. It draws the consent card outside the stage page, so plugin code cannot answer it. The user can review any declared scope from the stage's plugin info bar.
+Electron main keeps the decisions encrypted in `permissions.bin`. It draws the consent card outside the stage page, so plugin code cannot answer it. The user can review any declared scope from the stage's plugin info bar, or from the Permissions tab and menu entry of the plugin in the App. These surfaces only open the card. The answer always comes from the card.
+
+A preset pick in the App is a user action. When `game_overrides` is denied, each pick shows the consent card again.
 
 ```ts
 ctx.permissions.has("network");              // boolean

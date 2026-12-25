@@ -146,6 +146,8 @@ async function startFuse(): Promise<boolean> {
                 pluginsStore.setStatus(msg['plugin_id'] as string, msg['status'] as Parameters<typeof pluginsStore.setStatus>[1])
             } else if (type === 'plugin:overrides') {
                 pluginsStore.setOverrides(msg['plugin_id'] as string, msg['overrides'] as Parameters<typeof pluginsStore.setOverrides>[1])
+            } else if (type === 'plugin:permissions') {
+                pluginsStore.setPermissions(msg['plugin_id'] as string, msg['permissions'] as Parameters<typeof pluginsStore.setPermissions>[1])
             } else if (type === 'config:value_changed') {
                 pluginsStore.updateConfigValue(msg['plugin_id'] as string, msg['key'] as string, msg['value'])
             } else if (type === 'hotkey:rebound') {
