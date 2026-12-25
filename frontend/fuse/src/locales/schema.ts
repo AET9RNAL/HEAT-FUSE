@@ -160,6 +160,9 @@ export interface TranslationSchema {
             }
             reloadWarningTitle: string
             reloadWarningMessage: string
+            deleteConfirm: string
+            deleteConfirmDependents: string
+            deleteFailedTitle: string
         }
         releaseNotes: {
             title: string

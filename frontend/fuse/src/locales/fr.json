@@ -1033,6 +1033,9 @@
       },
       "reloadWarningTitle": "Rechargement requis",
       "reloadWarningMessage": "Les changements de plugin peuvent ne pas s'appliquer avant un rechargement avec Ctrl+R ou un redémarrage de FUSE.",
+      "deleteConfirm": "Mettre {name} à la corbeille ?",
+      "deleteConfirmDependents": "Mettre {name} à la corbeille ? {plugins} en ont besoin et s'arrêtent au prochain démarrage de FUSE.",
+      "deleteFailedTitle": "Échec de la suppression",
       "tabBlocked": "Indisponible jusqu'à ce que le plugin tourne de nouveau.",
       "config": {
         "tab": "Config",

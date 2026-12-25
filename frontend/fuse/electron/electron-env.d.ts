@@ -142,6 +142,8 @@ interface Window {
       /** The manifest game_versions and min_host_version. */
       gameVersions: string[]
       minHostVersion: string | null
+      /** The ids of the required dependencies. */
+      dependencies: string[]
       filePath: string
       checksum: string
     }>>

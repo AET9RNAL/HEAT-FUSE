@@ -77,10 +77,19 @@ interface PluginManifest {
   core?: boolean
   min_host_version?: unknown
   game_versions?: unknown
+  /** A list of ids, or id -> version range, as the runtime resolver reads it. */
+  dependencies?: unknown
   override?: {
     groups?: Array<{ id?: unknown; name?: unknown }>
     presets?: Array<{ id?: unknown; name?: unknown; dir?: unknown; preview?: unknown; kind?: unknown; default?: unknown; group?: unknown }>
   }
+}
+
+function requiredDependencies(m: PluginManifest): string[] {
+  const raw = m.dependencies
+  if (Array.isArray(raw)) return raw.filter((d): d is string => typeof d === 'string')
+  if (raw && typeof raw === 'object') return Object.keys(raw)
+  return []
 }
 
 const PRESET_KINDS = ['hangar', 'world', 'prefab'] as const
@@ -290,6 +299,7 @@ async function scanPluginsDir(dir: string) {
         overrides:    manifestOverrides(m),
         gameVersions: Array.isArray(m.game_versions) ? m.game_versions.filter((v): v is string => typeof v === 'string') : [],
         minHostVersion: typeof m.min_host_version === 'string' ? m.min_host_version : null,
+        dependencies: requiredDependencies(m),
         filePath,
         checksum,
       }
@@ -1373,10 +1383,13 @@ app.whenReady().then(() => {
     } catch { /* ignore - don't reveal why the path was rejected */ }
   })
 
-  handleIpc('plugins:delete', (_event, filePath: string) => {
+  handleIpc('plugins:delete', async (_event, filePath: string) => {
     try {
       assertInPluginsDir(filePath)
-      fs.unlinkSync(path.resolve(filePath))
+      const target = path.resolve(filePath)
+      // The Recycle Bin lets the user undo a delete. A volume with no Recycle Bin refuses the move.
+      try { await shell.trashItem(target) }
+      catch { await fs.promises.unlink(target) }
       return { success: true }
     } catch (e: unknown) {
       return { success: false, error: (e as Error).message }

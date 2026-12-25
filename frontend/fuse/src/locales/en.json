@@ -1034,6 +1034,9 @@
       },
       "reloadWarningTitle": "Reload Required",
       "reloadWarningMessage": "Plugin changes may not apply until you reload with Ctrl+R or restart FUSE.",
+      "deleteConfirm": "Move {name} to the Recycle Bin?",
+      "deleteConfirmDependents": "Move {name} to the Recycle Bin? {plugins} need it and stop at the next FUSE start.",
+      "deleteFailedTitle": "Delete Failed",
       "tabBlocked": "Not available until the plugin runs again.",
       "config": {
         "tab": "Config",
