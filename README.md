@@ -118,7 +118,11 @@ Some overlays calibrate in two stages: first the 3rd-person position, then the 1
 
 ### Manual way:
 
-Drop any `.fuse` file into the `plugins/` folder inside the FUSE install directory. The launcher scans it automatically on every launch. Use the **HOME** tab in the launcher to enable or disable individual plugins, or configure via context menu next to toggle.
+1. Stop FUSE.
+2. Copy the `.fuse` file into the plugins folder: `%APPDATA%\fuse\plugins`. To open the folder from the App, open the menu next to an installed plugin on the **HOME** tab and select **Show in Explorer**.
+3. Start FUSE. FUSE reads the plugins folder each time it starts.
+
+Use the **HOME** tab to turn a plugin on or off. To configure a plugin, use the menu next to its switch.
 
 ---
 
