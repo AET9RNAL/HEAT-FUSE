@@ -122,3 +122,39 @@ test("plugins in a dependency cycle are skipped, the others load", () => {
   assert.deepEqual(ids, ["free"]);
   assert.deepEqual(Object.keys(skipped).sort(), ["a", "b"]);
 });
+
+test("a consumer of a plugin that is skipped for its own missing dependency is skipped too", () => {
+  const { ids, skipped } = order([plugin("hud", { dependencies: ["accessors"] }), plugin("accessors", { dependencies: ["absent"] })]);
+  assert.deepEqual(ids, []);
+  assert.match(skipped.accessors!, /absent/);
+  assert.match(skipped.hud!, /accessors/);
+});
+
+test("a skip goes down a whole chain of consumers", () => {
+  const { ids, skipped } = order([
+    plugin("c", { dependencies: ["b"] }),
+    plugin("b", { dependencies: ["a"] }),
+    plugin("a", { dependencies: { base: ">=2.0" } }),
+    plugin("base", {}, "1.0.0"),
+  ]);
+  assert.deepEqual(ids, ["base"]);
+  assert.deepEqual(Object.keys(skipped).sort(), ["a", "b", "c"]);
+});
+
+test("a user plugin that requires a skipped core plugin is skipped", () => {
+  const { ids, skipped } = order([
+    plugin("user", { dependencies: ["core"] }),
+    plugin("core", { dependencies: ["absent"] }, "1.0.0", true),
+  ]);
+  assert.deepEqual(ids, []);
+  assert.match(skipped.user!, /core/);
+});
+
+test("each skipped plugin is reported once", () => {
+  const reports: string[] = [];
+  resolveLoadOrder(
+    [plugin("c", { dependencies: ["b"] }), plugin("b", { dependencies: ["a"] }), plugin("a", { dependencies: ["absent"] })],
+    (spec) => reports.push(spec.pluginId),
+  );
+  assert.deepEqual(reports.sort(), ["a", "b", "c"]);
+});
