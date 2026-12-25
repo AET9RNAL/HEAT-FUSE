@@ -15,6 +15,7 @@ import {
   stageRoster,
 } from "../overlayClient";
 import { DEMO_OVERLAY_ID } from "../stageTour";
+import { formatBytes } from "../formatBytes";
 import type { OverlayDescriptor, StageScope } from "../types";
 
 const props = withDefaults(defineProps<{ descriptor: OverlayDescriptor; selected?: boolean }>(), {
@@ -50,12 +51,6 @@ const interactiveTip = computed(
 
 // Per plugin, not per overlay: a plugin's overlays share one process.
 const metrics = computed(() => pluginMetrics.value[props.descriptor.pluginId]);
-
-function formatBytes(bytes: number): string {
-  const mb = bytes / (1024 * 1024);
-  if (mb >= 1024) return `${(mb / 1024).toFixed(1)} GB`;
-  return mb >= 1 ? `${Math.round(mb)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
 
 const ramText = computed(() => (metrics.value ? formatBytes(metrics.value.ram) : ""));
 

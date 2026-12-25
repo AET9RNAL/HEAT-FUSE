@@ -3,14 +3,7 @@ import { computed, ref, watch, type Ref } from 'vue'
 import { logger, setDiagnosticsConsent } from '../utils/logger'
 import { supabase } from '../composables/supabase-client'
 import { eventBus } from '../events/eventBus'
-
-function debounce<T extends (...args: any[]) => any>(fn: T, ms: number) {
-    let timeout: ReturnType<typeof setTimeout>
-    return (...args: Parameters<T>) => {
-        clearTimeout(timeout)
-        timeout = setTimeout(() => fn(...args), ms)
-    }
-}
+import { debounce } from '../utils/debounce'
 
 // "ua", not ISO "uk": the plugins' catalogs use the same code (they alias "uk" to it).
 export type AppLanguage = 'en' | 'fr' | 'ru' | 'ua'
