@@ -51,6 +51,10 @@ export interface TranslationSchema {
             fuseDisabledMessage: string
             noGamePathTitle: string
             noGamePathMessage: string
+            crashedTitle: string
+            crashedMessage: string
+            stalledTitle: string
+            stalledMessage: string
         }
     }
     appsettings: {
