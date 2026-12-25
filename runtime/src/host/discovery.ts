@@ -16,6 +16,7 @@ import { logger } from "../log.js";
 import { PLUGINS_CACHE_DIR, REPO_ROOT } from "../utils/paths.js";
 import type { DiscoveredPlugin, Manifest } from "./types.js";
 import { parseApps, type ParsedApps } from "./appManifest.js";
+import { manifestWarnings } from "./manifestCheck.js";
 
 export const USER_PLUGINS_DIR: string = process.env.FUSE_USER_PLUGINS_DIR
   ? path.resolve(process.env.FUSE_USER_PLUGINS_DIR)
@@ -26,6 +27,13 @@ export type DiscoveryErrorHandler = (file: string, reason: string) => void;
 
 function sha256(buf: Buffer | Uint8Array): string {
   return createHash("sha256").update(buf).digest("hex");
+}
+
+/** A number keeps its text, so `"version": 2` still reads as "2". Other wrong types get the fallback. */
+function text(v: unknown, fallback: string): string {
+  if (typeof v === "string") return v;
+  if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  return fallback;
 }
 
 /** Extract `files` (from fflate) into `destRoot` if not already present. */
@@ -180,8 +188,14 @@ async function scanFuseArchive(fusePath: string, keep: Set<string>, onError?: Di
     logger.error(`Bad manifest inside ${path.basename(fusePath)}: ${String(e)}`);
     return fail("manifest.json isn't valid JSON.");
   }
+  // `null` or a list would throw at the first field read and stop the scan of every other archive.
+  if (manifest === null || typeof manifest !== "object" || Array.isArray(manifest)) {
+    logger.error(`Bad manifest inside ${path.basename(fusePath)}: not a JSON object`);
+    return fail("manifest.json must hold a JSON object.");
+  }
+  for (const warning of manifestWarnings(manifest)) logger.warning(`${pluginId}: ${warning}`);
 
-  const declaredId = (manifest.plugin_id as string) ?? pluginId;
+  const declaredId = typeof manifest.plugin_id === "string" ? manifest.plugin_id : pluginId;
   if (declaredId !== pluginId) {
     logger.warning(
       `${path.basename(fusePath)}: manifest plugin_id='${declaredId}' differs from archive root dir='${pluginId}' — using archive root`,
@@ -211,18 +225,18 @@ async function scanFuseArchive(fusePath: string, keep: Set<string>, onError?: Di
   }
   for (const warning of parsed.warnings) logger.warning(`${pluginId}: ${warning}`);
 
-  const version = (manifest.version as string) ?? "0.0";
-  const name = (manifest.name as string) ?? pluginId;
+  const version = text(manifest.version, "0.0");
+  const name = text(manifest.name, pluginId);
 
   logger.info(`Discovered plugin (.fuse): ${name} [${pluginId}] v${version}`);
   return {
     pluginId,
     name,
     version,
-    description: (manifest.description as string) ?? "",
-    author: (manifest.author as string) ?? "",
-    homepage: (manifest.homepage as string) ?? "",
-    tags: (manifest.tags as string[]) ?? [],
+    description: text(manifest.description, ""),
+    author: text(manifest.author, ""),
+    homepage: text(manifest.homepage, ""),
+    tags: Array.isArray(manifest.tags) ? manifest.tags.filter((t): t is string => typeof t === "string") : [],
     isCore: Boolean(manifest.core),
     archivePath: fusePath,
     packageRoot,

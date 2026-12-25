@@ -355,6 +355,7 @@ Each plugin ships a `manifest.json` at the package root:
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/AET9RNAL/HEAT-FUSE/main/runtime/schema/manifest.schema.json",
   "plugin_id": "my_plugin",
   "name": "My Plugin",
   "version": "1.0.0",
@@ -372,6 +373,8 @@ Each plugin ships a `manifest.json` at the package root:
   "default_config": { "opacity": 200 }
 }
 ```
+
+The `$schema` line gives autocomplete and checks in editors that read JSON Schema, such as VS Code. The schema is in `runtime/schema/manifest.schema.json`. When the runtime loads a plugin, it writes a warning to the log for a field with the wrong type or a misspelt field name. The plugin still loads.
 
 | Field | Required | Description |
 |-------|----------|-------------|
