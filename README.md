@@ -1247,8 +1247,8 @@ Legacy aliases remain readable for old plugins: `multiplayer_vehicle_health`, `m
 
 ## Developing Plugins
 
-1. Run `npm install` in `frontend/fuse`, and `npm install --prefix plugins-src` for the libraries that plugins import.
-2. Run `npm run dev` in `frontend/fuse`. It builds the runtime (and installs its packages the first time), downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App.
+1. Run `npm install` in `frontend/fuse`.
+2. Run `npm run dev` in `frontend/fuse`. It builds the runtime, downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App. The first run also installs the packages of `runtime` and `plugins-src`.
 3. After a change to plugin code (`plugin.ts` and the modules it imports), run `npm run pack:plugins`. Then press `Ctrl+R` to reload all plugins.
 4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`, and the stage reloads the overlay.
 
