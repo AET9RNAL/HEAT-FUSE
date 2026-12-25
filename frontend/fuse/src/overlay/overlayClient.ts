@@ -33,6 +33,11 @@ export const overlayBus = mitt<DataEvents>();
 
 export const overlays = reactive(new Map<string, OverlayDescriptor>());
 export const hostState = ref<HostState>("locked");
+
+/** Calibration shows every overlay, whatever its plugin says about the game state. */
+export function overlayShown(d: Pick<OverlayDescriptor, "visible">): boolean {
+  return d.visible || hostState.value === "calibrate";
+}
 /** Calibration stage the host is on, 1-based. */
 export const calibStage = ref(1);
 export const connected = ref(false);

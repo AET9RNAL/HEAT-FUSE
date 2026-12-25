@@ -43,6 +43,7 @@ export class RiveOverlayController {
   private pending: Record<string, OverlayInput> = {};
   /** Set by destroy() or by a failed load: every wasm call after this would fault. */
   private dead = false;
+  private rendering = true;
 
   constructor(canvas: HTMLCanvasElement, opts: RiveOverlayOptions) {
     this.canvas = canvas;
@@ -75,6 +76,11 @@ export class RiveOverlayController {
           const p = this.pending;
           this.pending = {};
           this.apply(p);
+          // Rive starts its loop after this callback returns, also for an overlay that is hidden at the time.
+          // A microtask runs after that start, so the stop holds.
+          queueMicrotask(() => {
+            if (!this.dead && !this.rendering) this.rive.stopRendering();
+          });
           opts.onReady?.();
         } catch (e) {
           this.fail(errText(e), opts.onError);
@@ -149,6 +155,19 @@ export class RiveOverlayController {
         break;
       }
     }
+  }
+
+  /**
+   * Rive pauses its loop by itself only when the page goes hidden, and the stage page never does. So a hidden
+   * overlay (display:none) still advances and draws each frame. When the loop starts again, Rive advances by
+   * the time that passed, and animations continue from where they would be if they had never stopped.
+   */
+  setRendering(on: boolean): void {
+    if (this.rendering === on) return;
+    this.rendering = on;
+    if (!this.ready || this.dead) return;
+    if (on) this.rive.startRendering();
+    else this.rive.stopRendering();
   }
 
   /** True once the canvas has a CSS box. A hidden overlay (display:none) has none. */
