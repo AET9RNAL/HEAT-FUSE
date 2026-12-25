@@ -15,14 +15,15 @@ import { asRecord, errorText } from "../utils/values.js";
 import type { ConfigSchemaItem } from "../sdk/configSchema.js";
 import { HotkeyRegistry } from "../sdk/hotkeys.js";
 import type { InputPhase, InspectorSection } from "../sdk/inspector.js";
-import type { OverlayDeclaration, OverlayHandle, OverlayManager, Rect, Size } from "../sdk/overlay.js";
-import type { StageNotificationInit, StageNotifier } from "../sdk/notifications.js";
+import type { OverlayHandle, OverlayManager } from "../sdk/overlay.js";
+import type { StageNotifier } from "../sdk/notifications.js";
 import type { PlayOptions } from "../sdk/audio.js";
 import type { PermissionState } from "../sdk/permissions.js";
 import type { OverridesSnapshot } from "../sdk/overrides.js";
 import type { HostState, TeardownReason } from "../sdk/plugin.js";
 import type { PluginConfig } from "./config.js";
 import type { EventBus, EventHandler } from "./EventBus.js";
+import { readNotificationInit, readOverlayDeclaration, readPlayOptions, readRectUpdate, readSize } from "./decode.js";
 import { SCOPES, type PermissionManager } from "./permissions.js";
 import type { ServiceConsumer, ServiceHub } from "./ServiceHub.js";
 import type { PluginNode } from "./pluginNode.js";
@@ -523,8 +524,11 @@ export class PluginProcess implements ServiceConsumer {
         return;
 
       case "overlay.declare": {
-        const decl = asRecord(msg.decl) as unknown as OverlayDeclaration;
-        if (typeof decl.id !== "string" || !decl.id) return;
+        const { decl, error } = readOverlayDeclaration(msg.decl);
+        if (!decl) {
+          this.log.warning(`overlay refused: ${error}`);
+          return;
+        }
         if (this.spec.lifecycle === "app") {
           this.log.warning(`overlay '${decl.id}' refused: an app-only plugin (lifecycle "app") has no overlays`);
           return;
@@ -625,7 +629,7 @@ export class PluginProcess implements ServiceConsumer {
       }
 
       case "notify":
-        d.notifications.notify(asRecord(msg.init) as unknown as StageNotificationInit);
+        d.notifications.notify(readNotificationInit(msg.init));
         return;
       case "notify.dismiss":
         d.notifications.dismiss(String(msg.id ?? ""));
@@ -635,7 +639,7 @@ export class PluginProcess implements ServiceConsumer {
         d.audio.preload(Array.isArray(msg.assets) ? msg.assets.map(String) : []);
         return;
       case "audio.play":
-        d.audio.play(String(msg.asset ?? ""), asRecord(msg.opts) as PlayOptions, String(msg.id ?? ""));
+        d.audio.play(String(msg.asset ?? ""), readPlayOptions(msg.opts), String(msg.id ?? ""));
         return;
       case "audio.stop":
         d.audio.stop(String(msg.id ?? ""));
@@ -738,10 +742,10 @@ export class PluginProcess implements ServiceConsumer {
         h.setJson(path_, args[1]);
         return;
       case "setRect":
-        h.setRect(asRecord(args[0]) as unknown as Rect);
+        h.setRect(readRectUpdate(args[0]));
         return;
       case "setSize":
-        h.setSize(asRecord(args[0]) as unknown as Size);
+        h.setSize(readSize(args[0]));
         return;
       case "setPositionConfigKey":
         h.setPositionConfigKey(path_);
