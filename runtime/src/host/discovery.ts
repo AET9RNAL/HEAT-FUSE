@@ -16,6 +16,7 @@ import { logger } from "../log.js";
 import { PLUGINS_CACHE_DIR, REPO_ROOT } from "../utils/paths.js";
 import type { DiscoveredPlugin, Manifest } from "./types.js";
 import { parseApps, type ParsedApps } from "./appManifest.js";
+import { unsafeEntryName } from "./archivePaths.js";
 
 export const USER_PLUGINS_DIR: string = process.env.FUSE_USER_PLUGINS_DIR
   ? path.resolve(process.env.FUSE_USER_PLUGINS_DIR)
@@ -38,11 +39,14 @@ function extractOnce(destRoot: string, files: Record<string, Uint8Array>): void 
   // Clear any partial (marker-less) leftover so rename has a clean target.
   fs.rmSync(destRoot, RM_RETRY);
 
-  const tmp = `${destRoot}.tmp-${process.pid}-${Date.now()}`;
+  const tmp = path.resolve(`${destRoot}.tmp-${process.pid}-${Date.now()}`);
   fs.rmSync(tmp, RM_RETRY);
   for (const [name, data] of Object.entries(files)) {
     if (name.endsWith("/")) continue; // directory entry
-    const out = path.join(tmp, name);
+    const out = path.resolve(tmp, name);
+    // scanFuseArchive refuses unsafe names first. This check stops a write outside the
+    // folder if a name passes that check by mistake.
+    if (!out.startsWith(tmp + path.sep)) throw new Error(`entry '${name}' resolves outside the package folder`);
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, data);
   }
@@ -153,6 +157,12 @@ async function scanFuseArchive(fusePath: string, keep: Set<string>, onError?: Di
   } catch {
     logger.warning(`Skipping ${path.basename(fusePath)}: not a valid ZIP archive`);
     return fail("Not a valid .fuse archive.");
+  }
+
+  const unsafe = Object.keys(files).find(unsafeEntryName);
+  if (unsafe !== undefined) {
+    logger.warning(`Skipping ${path.basename(fusePath)}: unsafe entry path '${unsafe}'`);
+    return fail("The archive has a file path that points outside its folder.");
   }
 
   const topDirs = new Set<string>();
