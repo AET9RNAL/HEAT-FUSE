@@ -696,7 +696,8 @@ function connectDiscord() {
   client.on('ready', () => {
     discordReady = true
     if (pendingActivity) {
-      void client.setActivity(pendingActivity as DiscordRPC.Presence)
+      const activity = pendingActivity
+      callDiscord('setActivity', () => client.setActivity(activity as DiscordRPC.Presence))
     }
   })
 
@@ -731,22 +732,32 @@ function disconnectDiscord() {
     discordReconnectTimer = null
   }
   if (discordClient) {
-    try {
-      const p = discordClient.destroy() as unknown as Promise<void> | void
-      if (p && typeof (p as Promise<void>).then === 'function') {
-        (p as Promise<void>).catch(() => { /* ignore */ })
-      }
-    } catch { /* ignore */ }
+    // A pipe that Discord already closed rejects here, and closed is the state we want.
+    discordClient.destroy().catch(() => {})
     discordClient = null
   }
   discordReady = false
+}
+
+// setActivity throws a RangeError at once for a bad timestamp, and each call returns a promise
+// that rejects when Discord closes the pipe. A try/catch alone does not see the rejection, which
+// then goes to the main process as an unhandledRejection. Handle both. After a Discord restart the
+// `disconnected` handler reconnects.
+function callDiscord(call: string, run: () => Promise<unknown>): void {
+  const fail = (e: unknown) => console.warn(`[discord] ${call} failed:`, e instanceof Error ? e.message : String(e))
+  try {
+    run().catch(fail)
+  } catch (e) {
+    fail(e)
+  }
 }
 
 function applyDiscordActivity(activity: DiscordActivity | null) {
   if (!activity) {
     pendingActivity = null
     if (discordClient && discordReady) {
-      try { void discordClient.clearActivity() } catch { /* ignore */ }
+      const client = discordClient
+      callDiscord('clearActivity', () => client.clearActivity())
     }
     return
   }
@@ -759,7 +770,8 @@ function applyDiscordActivity(activity: DiscordActivity | null) {
   }
   pendingActivity = normalized
   if (discordClient && discordReady) {
-    try { void discordClient.setActivity(normalized as DiscordRPC.Presence) } catch { /* ignore */ }
+    const client = discordClient
+    callDiscord('setActivity', () => client.setActivity(normalized as DiscordRPC.Presence))
   }
 }
 
