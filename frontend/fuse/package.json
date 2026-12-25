@@ -73,6 +73,10 @@
         "to": "icon.png"
       },
       {
+        "from": "src/assets/fuse_filetype.ico",
+        "to": "fuse_filetype.ico"
+      },
+      {
         "from": "../../runtime/dist",
         "to": "runtime"
       },
@@ -86,10 +90,6 @@
         "filter": [
           "node.exe"
         ]
-      },
-      {
-        "from": "../../backend/fuse/manifest.json",
-        "to": "fuse/manifest.json"
       }
     ],
     "files": [
