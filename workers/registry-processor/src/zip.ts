@@ -63,7 +63,9 @@ export async function readCentralDirectory(src: RangeSource): Promise<ZipEntry[]
     if (count === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
         const loc = e - 20
         if (loc < 0 || u32(tail, loc) !== Z64_LOCATOR) throw new ZipError('package_invalid')
-        const z = await src.read(u64(tail, loc + 8), 56)
+        const z64Offset = u64(tail, loc + 8)
+        if (z64Offset + 56 > src.size) throw new ZipError('package_invalid')
+        const z = await src.read(z64Offset, 56)
         if (u32(z, 0) !== Z64_EOCD) throw new ZipError('package_invalid')
         count = u64(z, 32)
         cdSize = u64(z, 40)
@@ -85,6 +87,7 @@ export async function readCentralDirectory(src: RangeSource): Promise<ZipEntry[]
         const extraLen = u16(cd, p + 30)
         const commentLen = u16(cd, p + 32)
         let local = u32(cd, p + 42)
+        if (p + 46 + nameLen + extraLen + commentLen > cd.length) throw new ZipError('package_invalid')
         const name = dec.decode(cd.subarray(p + 46, p + 46 + nameLen))
         if (comp === 0xffffffff || uncomp === 0xffffffff || local === 0xffffffff) {
             let x = p + 46 + nameLen
@@ -94,26 +97,50 @@ export async function readCentralDirectory(src: RangeSource): Promise<ZipEntry[]
                 const len = u16(cd, x + 2)
                 if (id === 1) {
                     let q = x + 4
-                    if (uncomp === 0xffffffff) { uncomp = u64(cd, q); q += 8 }
-                    if (comp === 0xffffffff) { comp = u64(cd, q); q += 8 }
-                    if (local === 0xffffffff) { local = u64(cd, q) }
+                    const fieldEnd = Math.min(end, q + len)
+                    // A Zip64 field that is shorter than the values it must hold makes u64 read past
+                    // the buffer and give NaN. NaN sizes pass every "greater than" limit below.
+                    const next = (): number => {
+                        if (q + 8 > fieldEnd) throw new ZipError('package_invalid')
+                        const v = u64(cd, q)
+                        q += 8
+                        return v
+                    }
+                    if (uncomp === 0xffffffff) uncomp = next()
+                    if (comp === 0xffffffff) comp = next()
+                    if (local === 0xffffffff) local = next()
                     break
                 }
                 x += 4 + len
             }
         }
+        if (local + 30 > src.size || comp > src.size) throw new ZipError('package_invalid')
         entries.push({ name, method, flags, compressedSize: comp, uncompressedSize: uncomp, localOffset: local })
         p += 46 + nameLen + extraLen + commentLen
     }
     return entries
 }
 
+/**
+ * Windows removes trailing dots and spaces from each path part, so `.. ` and `...` can act as `..`.
+ * A colon names a drive or an NTFS alternate data stream.
+ */
+export function unsafeEntryName(name: string): boolean {
+    const n = name.replace(/\\/g, '/')
+    if (n.startsWith('/') || /[\x00-\x1f:]/.test(n)) return true
+    return n.split('/').some((part, i, all) => {
+        const isLast = i === all.length - 1
+        // A trailing slash marks a directory entry and gives one empty last part.
+        if (part === '' && isLast) return false
+        return part.replace(/[. ]+$/, '') === ''
+    })
+}
+
 /** Path safety, encryption and the zip-bomb guard. Returns a problem code or null. */
 export function checkEntries(entries: ZipEntry[], fileSize: number): string | null {
     let total = 0
     for (const e of entries) {
-        const n = e.name.replace(/\\/g, '/')
-        if (n.startsWith('/') || /^[A-Za-z]:/.test(n) || n.split('/').some(s => s === '..')) return 'path_unsafe'
+        if (unsafeEntryName(e.name)) return 'path_unsafe'
         if (e.flags & 1) return 'entry_encrypted'
         total += e.uncompressedSize
     }
@@ -134,13 +161,37 @@ export async function readEntry(src: RangeSource, e: ZipEntry): Promise<Uint8Arr
     const head = await src.read(e.localOffset, 30)
     if (u32(head, 0) !== LOCAL) throw new ZipError('package_invalid')
     const start = e.localOffset + 30 + u16(head, 26) + u16(head, 28)
+    if (start + e.compressedSize > src.size) throw new ZipError('package_invalid')
     const data = await src.read(start, e.compressedSize)
     if (e.method === 0) return data
     if (e.method !== 8) throw new ZipError('compression_unsupported')
+    return inflateCapped(data, LIMITS.maxManifest)
+}
+
+// The declared size comes from the package, so it can be false. Deflate can expand about
+// 1000 times, so 1 MB of input can give 1 GB of output, far past the Worker memory limit.
+// Stop at the cap while the data streams.
+async function inflateCapped(data: Uint8Array, cap: number): Promise<Uint8Array> {
     // slice() gives a plain ArrayBuffer view, which the DOM Blob type needs.
-    const stream = new Blob([data.slice()]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-    const out = new Uint8Array(await new Response(stream).arrayBuffer())
-    if (out.byteLength > LIMITS.maxManifest) throw new ZipError('manifest_too_large')
+    const reader = new Blob([data.slice()]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
+    const chunks: Uint8Array[] = []
+    let total = 0
+    for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        total += value.byteLength
+        if (total > cap) {
+            await reader.cancel()
+            throw new ZipError('manifest_too_large')
+        }
+        chunks.push(value)
+    }
+    const out = new Uint8Array(total)
+    let offset = 0
+    for (const c of chunks) {
+        out.set(c, offset)
+        offset += c.byteLength
+    }
     return out
 }
 

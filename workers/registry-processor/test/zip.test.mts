@@ -74,6 +74,11 @@ const cases: [Record<string, Uint8Array>, string][] = [
     [{ 'p/manifest.json': manifest({ ...good, game_versions: '1.2.2' }) }, 'game_versions_invalid'],
     [{ 'p/manifest.json': manifest(good), '../evil.js': strToU8('x') }, 'path_unsafe'],
     [{ 'p/manifest.json': manifest(good), 'C:/evil.js': strToU8('x') }, 'path_unsafe'],
+    [{ 'p/manifest.json': manifest(good), 'p\\..\\..\\evil.js': strToU8('x') }, 'path_unsafe'],
+    [{ 'p/manifest.json': manifest(good), 'p/.. /evil.js': strToU8('x') }, 'path_unsafe'],
+    [{ 'p/manifest.json': manifest(good), 'p/.../evil.js': strToU8('x') }, 'path_unsafe'],
+    [{ 'p/manifest.json': manifest(good), 'p/plugin.js:hidden': strToU8('x') }, 'path_unsafe'],
+    [{ 'p/manifest.json': manifest(good), 'p/a\u0000.js': strToU8('x') }, 'path_unsafe'],
     [{ 'p/plugin.js': strToU8('x') }, 'manifest_missing'],
     [{ 'manifest.json': manifest(good) }, 'manifest_missing'],
     [{ 'a/manifest.json': manifest(good), 'b/manifest.json': manifest(good) }, 'manifest_ambiguous'],
@@ -89,5 +94,39 @@ for (const [files, want] of cases) {
 }
 // Not a zip at all.
 assert.equal((await inspectPackage(source(strToU8('hello world, not a zip file at all')))).problem, 'package_invalid')
+
+// Directory entries and dots inside a file name are allowed.
+{
+    const z = zipSync({ 'p/': new Uint8Array(0), 'p/manifest.json': manifest(good), 'p/ui/a.min.js': strToU8('x'), 'p/.hidden': strToU8('x') })
+    assert.equal((await inspectPackage(source(z))).problem, undefined)
+}
+
+const CENTRAL_SIG = 0x02014b50
+function centralOffset(z: Uint8Array, name: string): number {
+    const view = new DataView(z.buffer, z.byteOffset, z.byteLength)
+    for (let i = z.length - 46; i >= 0; i--) {
+        if (view.getUint32(i, true) !== CENTRAL_SIG) continue
+        const len = view.getUint16(i + 28, true)
+        if (new TextDecoder().decode(z.subarray(i + 46, i + 46 + len)) === name) return i
+    }
+    throw new Error(`no central entry ${name}`)
+}
+
+// A manifest that declares a small size but inflates past the cap.
+{
+    const big = strToU8('{"plugin_id":"p","version":"1.0.0","entry":"plugin:X"}' + ' '.repeat(3 * 1024 * 1024))
+    const z = zipSync({ 'p/manifest.json': [big, { level: 9 }] })
+    const view = new DataView(z.buffer, z.byteOffset, z.byteLength)
+    view.setUint32(centralOffset(z, 'p/manifest.json') + 24, 100, true)
+    assert.equal((await inspectPackage(source(z))).problem, 'manifest_too_large')
+}
+
+// A Zip64 marker with no Zip64 field leaves a size past the end of the file.
+{
+    const z = zipSync({ 'p/manifest.json': manifest(good) })
+    const view = new DataView(z.buffer, z.byteOffset, z.byteLength)
+    view.setUint32(centralOffset(z, 'p/manifest.json') + 20, 0xffffffff, true)
+    assert.equal((await inspectPackage(source(z))).problem, 'package_invalid')
+}
 
 console.log('zip tests passed')
