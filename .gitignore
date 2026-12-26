@@ -17,6 +17,11 @@ runtime/dist/
 runtime/node_modules/
 runtime/sdk-docs/
 
+# Plugin SDK package: build output and npm pack tarballs
+packages/*/node_modules/
+packages/*/dist/
+packages/*/*.tgz
+
 # Libraries plugins import, installed from plugins-src/package.json
 plugins-src/node_modules/
 plugins-dist/
