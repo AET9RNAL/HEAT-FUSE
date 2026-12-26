@@ -8,6 +8,8 @@ const props = defineProps<{ descriptor: OverlayDescriptor }>();
 const shown = computed(() => overlayShown(props.descriptor));
 
 const canvas = ref<HTMLCanvasElement | null>(null);
+/** Why the overlay stopped for good. Shown in its box, as a Vue overlay shows its load error. */
+const failure = ref<string | null>(null);
 let ctrl: RiveOverlayController | null = null;
 /** The component went away while the .riv was still loading. */
 let disposed = false;
@@ -44,6 +46,9 @@ onMounted(async () => {
       stateMachine: props.descriptor.stateMachine,
       viewModel: props.descriptor.viewModel,
       onError: (m) => console.error(`[overlay ${overlayId}] rive: ${m} (${assetUrl}, ${size.w}x${size.h})`),
+      onFail: (m) => {
+        failure.value = m;
+      },
     });
     ctrl.setRendering(shown.value);
     if (disposed) {
@@ -56,6 +61,7 @@ onMounted(async () => {
     queued = {};
   } catch (e) {
     console.error(`[overlay ${overlayId}] load failed:`, e);
+    failure.value = e instanceof Error ? e.message : String(e);
   }
 });
 
@@ -80,7 +86,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <canvas ref="canvas" :width="descriptor.size.w" :height="descriptor.size.h" class="rive-canvas" />
+  <canvas v-show="!failure" ref="canvas" :width="descriptor.size.w" :height="descriptor.size.h" class="rive-canvas" />
+  <div v-if="failure" class="load-error">rive overlay stopped: {{ failure }}</div>
 </template>
 
 <style scoped>
@@ -88,5 +95,9 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
+}
+.load-error {
+  color: var(--error-highlight);
+  font: 12px monospace;
 }
 </style>
