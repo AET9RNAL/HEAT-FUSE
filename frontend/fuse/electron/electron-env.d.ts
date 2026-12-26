@@ -78,6 +78,7 @@ interface Window {
     layout: () => Promise<StageLayout | null>
     onLayout: (cb: (layout: StageLayout) => void) => void
     selectDisplays: (ids: string[]) => Promise<boolean>
+    onCursorHeld: (cb: (held: boolean) => void) => void
   }
   /** App window only: the displays the stage covers, saved on this PC. */
   stageDisplaysAPI?: {

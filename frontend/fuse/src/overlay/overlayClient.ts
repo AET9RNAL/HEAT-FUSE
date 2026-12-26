@@ -13,20 +13,21 @@
 import { computed, reactive, ref, toRaw } from "vue";
 import mitt from "mitt";
 import { playAudio, preloadAudio, setAudioMaster, stopAllAudio, stopAudio } from "./audio";
+import type { OverlayInput } from "./rive";
+import type { InputPhase, InspectorSchema } from "./inspector/types";
+import { clearNotifications, pushNotification, removeNotification, type StageNotification } from "./notifications";
+import { displays, stageOffset, viewport } from "./screens";
+import type { HostState, OverlayDescriptor, OverlayRect, PluginMetrics, StageMetrics, StagePlugin } from "./types";
+import { applyAppsMessage, clearApps, onFocusRequest } from "./apps/appsState";
+import type { WindowCommand } from "./apps/types";
+import type { Rect } from "./apps/windowGeometry";
+export { primaryDisplay, viewport } from "./screens";
+export { formatCombo } from "../utils/formatCombo";
 
 /** This page is an OBS browser source rather than the Electron stage window. Known at load, before any component mounts. */
 let obsMode =
   typeof (window as unknown as { __FUSE_OVERLAY_PARAMS_URL__?: string }).__FUSE_OVERLAY_PARAMS_URL__ === "string" ||
   new URLSearchParams(location.search).has("paramsUrl");
-import type { OverlayInput } from "./rive";
-import type { InputPhase, InspectorSchema } from "./inspector/types";
-import { clearNotifications, pushNotification, removeNotification, type StageNotification } from "./notifications";
-import { displays, stageOffset, viewport, type DisplayArea } from "./screens";
-export { primaryDisplay, viewport } from "./screens";
-import type { HostState, OverlayDescriptor, OverlayRect, PluginMetrics, StageMetrics, StagePlugin } from "./types";
-import { applyAppsMessage, clearApps, onFocusRequest } from "./apps/appsState";
-import type { WindowCommand } from "./apps/types";
-import type { Rect } from "./apps/windowGeometry";
 
 type DataEvents = Record<string, Record<string, OverlayInput>>;
 export const overlayBus = mitt<DataEvents>();
@@ -59,13 +60,6 @@ export const stageMetrics = ref<StageMetrics | null>(null);
 /** Host shortcuts as currently bound (user-rebindable), for on-stage hints. */
 export const hostHotkeys = reactive({ lock: "ctrl+l", interactive: "ctrl+i", console: "ctrl+space" });
 
-/** "ctrl+shift+f5" -> "Ctrl+Shift+F5" */
-export function formatCombo(combo: string): string {
-  return combo
-    .split("+")
-    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
-    .join("+");
-}
 /** True while an overlay is being dragged (suppresses hover click-through toggling). */
 export const dragging = ref(false);
 export const gameCursorHeld = ref(false);
@@ -79,28 +73,10 @@ export const gameCursorHeld = ref(false);
  */
 export const sourceRev = ref(0);
 
-type StageApi = {
-  stageAPI?: {
-    setIgnore(ignore: boolean): void;
-    setFocusable(focusable: boolean): void;
-    /** Takes the keyboard from the game with no click. Electron main only can do it. */
-    takeFocus?(): void;
-    /** Gives the keyboard back to the window that had it before `takeFocus`. */
-    releaseFocus?(keepFocusable: boolean): void;
-    connection(): Promise<FuseOverlayParams | null>;
-    layout(): Promise<StageLayout | null>;
-    onLayout(cb: (layout: StageLayout) => void): void;
-    selectDisplays(ids: string[]): Promise<boolean>;
-    onCursorHeld?(cb: (held: boolean) => void): void;
-  };
-};
-
 /** Picks the displays the stage covers. Main saves the pick in the App and resizes the window. */
 export function selectStageDisplays(ids: string[]): void {
-  void (window as unknown as StageApi).stageAPI?.selectDisplays([...ids]).catch(() => false);
+  void window.stageAPI?.selectDisplays([...ids]).catch(() => false);
 }
-
-type StageLayout = { displays: DisplayArea[]; offset: { x: number; y: number } };
 
 let layoutWatched = false;
 
@@ -111,23 +87,23 @@ function applyLayout(layout: StageLayout | null): void {
 }
 
 function watchLayout(): void {
-  const api = (window as unknown as StageApi).stageAPI;
+  const api = window.stageAPI;
   if (!api || layoutWatched) return;
   layoutWatched = true;
   api.onLayout(applyLayout);
   void api.layout().then(applyLayout).catch(() => {});
-  api.onCursorHeld?.((held) => {
+  api.onCursorHeld((held) => {
     gameCursorHeld.value = held;
   });
 }
 
 /** Ask Electron main to make the stage window click-through (true) or interactive (false). */
 export function setWindowIgnore(ignore: boolean): void {
-  (window as unknown as StageApi).stageAPI?.setIgnore(ignore);
+  window.stageAPI?.setIgnore(ignore);
 }
 
 export function setWindowFocusable(focusable: boolean): void {
-  (window as unknown as StageApi).stageAPI?.setFocusable(focusable);
+  window.stageAPI?.setFocusable(focusable);
 }
 
 /** A click in an app window: the click is user input, so Windows lets the stage take the keyboard. */
@@ -137,17 +113,13 @@ export function focusStageForClick(): void {
 
 /** The keyboard for a window the user opened with a key (console, launch hotkey). */
 export function takeStageFocus(): void {
-  const api = (window as unknown as StageApi).stageAPI;
-  if (api?.takeFocus) api.takeFocus();
+  window.stageAPI?.takeFocus();
 }
 
 /** Esc in the console: the game gets the keyboard back. */
 export function releaseStageFocus(): void {
-  const api = (window as unknown as StageApi).stageAPI;
   // Interactive and calibrate states keep the stage focusable for overlay inputs.
-  const keep = hostState.value !== "locked";
-  if (api?.releaseFocus) api.releaseFocus(keep);
-  else if (!keep) setWindowFocusable(false);
+  window.stageAPI?.releaseFocus(hostState.value !== "locked");
 }
 
 onFocusRequest(() => takeStageFocus());
@@ -164,7 +136,7 @@ interface FuseOverlayParams {
 let stageParams: FuseOverlayParams | null = null;
 
 async function resolveParams(): Promise<FuseOverlayParams | null> {
-  const api = (window as unknown as StageApi).stageAPI;
+  const api = window.stageAPI;
   if (api) {
     stageParams ??= await api.connection().catch(() => null);
     return stageParams;
@@ -395,6 +367,10 @@ function handle(m: Record<string, unknown>): void {
   }
 }
 
+function sendStage(msg: Record<string, unknown>): void {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+}
+
 /** Persist a dragged/resized overlay rect back to the runtime. */
 export function sendTransform(overlayId: string, rect: OverlayRect): void {
   if (localOverlayIds.has(overlayId)) {
@@ -402,16 +378,12 @@ export function sendTransform(overlayId: string, rect: OverlayRect): void {
     if (d) d.rect = { ...rect };
     return;
   }
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "overlay:transform", overlayId, rect }));
-  }
+  sendStage({ type: "overlay:transform", overlayId, rect });
 }
 
 /** Emit an interactive-overlay action (button/input) back to the owning plugin. */
 export function sendAction(overlayId: string, action: string, payload?: unknown): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "overlay:action", overlayId, action, payload }));
-  }
+  sendStage({ type: "overlay:action", overlayId, action, payload });
 }
 
 /**
@@ -424,16 +396,12 @@ export function sendInspectorSet(
   value: unknown,
   phase: InputPhase,
 ): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "inspector:set", overlayId, controlId, value, phase }));
-  }
+  sendStage({ type: "inspector:set", overlayId, controlId, value, phase });
 }
 
 /** Fire an inspector button back to the owning plugin. */
 export function sendInspectorAction(overlayId: string, controlId: string, payload?: unknown): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "inspector:action", overlayId, controlId, payload }));
-  }
+  sendStage({ type: "inspector:action", overlayId, controlId, payload });
 }
 
 /**
@@ -441,9 +409,7 @@ export function sendInspectorAction(overlayId: string, controlId: string, payloa
  * (advance a calibration stage, then lock), which is what the toolbar uses.
  */
 export function sendHostRequest(state: HostState | "toggle"): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "host:request", state }));
-  }
+  sendStage({ type: "host:request", state });
 }
 
 /**
@@ -451,27 +417,17 @@ export function sendHostRequest(state: HostState | "toggle"): void {
  * send this too, but the card is drawn outside this page, so they can't answer it.
  */
 export function sendPermissionReview(pluginId: string, scope: string): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "permissions:review", pluginId, scope }));
-  }
+  sendStage({ type: "permissions:review", pluginId, scope });
 }
 
 /** The stage tour ended by the user's choice. The App marks it seen. */
 export function sendStageTourDone(): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "stage:tour_done" }));
-  }
+  sendStage({ type: "stage:tour_done" });
 }
 
 /** The runtime holds plugin setup while a tour runs. */
 export function sendStageTourRunning(running: boolean): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "stage:tour_running", running }));
-  }
-}
-
-function sendStage(msg: Record<string, unknown>): void {
-  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+  sendStage({ type: "stage:tour_running", running });
 }
 
 export function sendWindowCommand(windowId: string, command: WindowCommand): void {
@@ -504,7 +460,5 @@ export function isObsMode(): boolean {
 
 /** The user closed a notification here; the runtime stops replaying it and closes it elsewhere. */
 export function sendNotificationDismissed(id: string): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: "stage:dismiss", id }));
-  }
+  sendStage({ type: "stage:dismiss", id });
 }
