@@ -74,7 +74,7 @@ function runBundle(url: string, host: Record<string, unknown>, read: (url: strin
   return run;
 }
 
-/** The exports of the module that `url` names, as `require()` of it gives them. */
+/** The namespace of the module that `url` names. The pack sets `__esModule` on it, so the loader takes `default` from it. */
 export async function loadVendorModule(
   url: string,
   host: Record<string, unknown>,

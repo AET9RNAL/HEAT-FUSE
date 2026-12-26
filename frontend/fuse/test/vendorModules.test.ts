@@ -6,7 +6,7 @@ import { loadVendorModule, ownerPlugin, VENDOR_TYPE, vendorUrl, type VendorMap }
 const ROOT = "http://127.0.0.1:9/overlay-asset";
 
 // esbuild output of `fuse-plugin pack` for an ESM package that imports vue and has a subpath, and a CommonJS package.
-const BUNDLE = `var s=Object.defineProperty;var d=Object.getOwnPropertyDescriptor;var h=Object.getOwnPropertyNames;var w=Object.prototype.hasOwnProperty;var p=(r,e,t)=>()=>{if(t)throw t[0];try{return r&&(e=r(r=0)),e}catch(i){throw t=[i],i}};var g=(r,e)=>()=>{try{return e||r((e={exports:{}}).exports,e),e.exports}catch(t){throw e=0,t}},u=(r,e)=>{for(var t in e)s(r,t,{get:e[t],enumerable:!0})},j=(r,e,t,i)=>{if(e&&typeof e=="object"||typeof e=="function")for(let n of h(e))!w.call(r,n)&&n!==t&&s(r,n,{get:()=>e[n],enumerable:!(i=d(e,n))||i.enumerable});return r};var a=r=>j(s({},"__esModule",{value:!0}),r);var x=g((y,c)=>{c.exports=function(e){return"["+e+"]"};c.exports.twice=r=>r+r});var b={};u(b,{Thing:()=>o,default:()=>m});function m(){return new o}var l,o,f=p(()=>{l=require("vue"),o=class{constructor(){this.r=(0,l.ref)(1)}}});var k={};u(k,{isThing:()=>T});var T,q=p(()=>{f();T=r=>r instanceof o});module.exports={"cjs-lib":x(),"fake-lib":(f(),a(b)),"fake-lib/extra":(q(),a(k))};`;
+const BUNDLE = `var j=Object.create;var n=Object.defineProperty;var O=Object.getOwnPropertyDescriptor;var d=Object.getOwnPropertyNames;var k=Object.getPrototypeOf,w=Object.prototype.hasOwnProperty;var g=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(r){throw e=0,r}},c=(t,e)=>{for(var r in e)n(t,r,{get:e[r],enumerable:!0})},u=(t,e,r,f)=>{if(e&&typeof e=="object"||typeof e=="function")for(let s of d(e))!w.call(t,s)&&s!==r&&n(t,s,{get:()=>e[s],enumerable:!(f=O(e,s))||f.enumerable});return t};var h=(t,e,r)=>(r=t!=null?j(k(t)):{},u(e||!t||!t.__esModule?n(r,"default",{value:t,enumerable:!0}):r,t)),P=t=>u(n({},"__esModule",{value:!0}),t);var l=g((z,i)=>{i.exports=function(t){return"["+t+"]"};i.exports.twice=t=>t+t});var T={};c(T,{"cjs-lib":()=>y,"fake-lib":()=>D,"fake-lib/extra":()=>M});module.exports=P(T);var v=h(l());var a={};c(a,{Thing:()=>o,default:()=>b});var x=require("vue"),o=class{constructor(){this.r=(0,x.ref)(1)}};function b(){return new o}var m={};c(m,{isThing:()=>_});var _=t=>t instanceof o;var p=t=>Object.defineProperties(Object.create(null),{...Object.getOwnPropertyDescriptors(t),__esModule:{value:!0}}),y=p(v),D=p(a),M=p(m);`;
 
 const host = { vue: { ref: (v: unknown) => ({ value: v }) } };
 
@@ -39,11 +39,15 @@ test("the modules of one bundle share one run and one copy of each package", asy
   const extra = (await loadVendorModule(vendorUrl(ROOT, "share", vendor("m1.cjs"), "fake-lib/extra"), host, read)) as {
     isThing: (x: unknown) => boolean;
   };
-  const pad = (await loadVendorModule(vendorUrl(ROOT, "share", vendor("m1.cjs"), "cjs-lib"), host, read)) as (s: string) => string;
+  const pad = (await loadVendorModule(vendorUrl(ROOT, "share", vendor("m1.cjs"), "cjs-lib"), host, read)) as {
+    default: (s: string) => string;
+    __esModule: boolean;
+  };
   assert.equal(reads.length, 1);
   assert.equal(lib.__esModule, true);
   assert.equal(extra.isThing(lib.default()), true);
-  assert.equal(pad("a"), "[a]");
+  assert.equal(pad.__esModule, true);
+  assert.equal(pad.default("a"), "[a]");
   await assert.rejects(loadVendorModule(vendorUrl(ROOT, "share", vendor("m1.cjs"), "nope"), host, read), /has no module 'nope'/);
 });
 

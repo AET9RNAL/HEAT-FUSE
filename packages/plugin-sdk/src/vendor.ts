@@ -159,9 +159,21 @@ const hostExternal: Plugin = {
 /**
  * One CommonJS bundle for all modules, so that two modules that share a package share one copy of it. The stage runs
  * CommonJS without a babel transform, which a large package such as three.js needs to load in good time.
+ *
+ * The entry loads each module with `import`, as the overlay code does. A package can give one file to `import` and a
+ * different file to `require` in its exports map. A `require` entry then bundles the `require` file for the overlay and
+ * the `import` file for the package's own modules, which makes two copies of each class.
+ *
+ * module.exports maps each specifier to the module namespace. The namespace sets `__esModule`, so that the stage gives
+ * a default import the `default` export and not the full namespace. The copy keeps the getters, so the bindings stay live.
  */
 async function bundleModules(srcDir: string, modules: string[]): Promise<{ text: string; warnings: string[] }> {
-  const entry = `module.exports = {\n${modules.map((m) => `  ${JSON.stringify(m)}: require(${JSON.stringify(m)}),`).join("\n")}\n};\n`;
+  const entry = [
+    ...modules.map((m, i) => `import * as m${i} from ${JSON.stringify(m)};`),
+    "const ns = (m) => Object.defineProperties(Object.create(null), { ...Object.getOwnPropertyDescriptors(m), __esModule: { value: true } });",
+    ...modules.map((_, i) => `const n${i} = ns(m${i});`),
+    `export { ${modules.map((m, i) => `n${i} as ${JSON.stringify(m)}`).join(", ")} };`,
+  ].join("\n");
   const result = await build({
     stdin: { contents: entry, loader: "js", resolveDir: srcDir, sourcefile: "overlay-imports.js" },
     bundle: true,
