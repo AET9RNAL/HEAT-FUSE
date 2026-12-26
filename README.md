@@ -1249,14 +1249,15 @@ Legacy aliases remain readable for old plugins: `multiplayer_vehicle_health`, `m
 
 1. Run `npm install` in `frontend/fuse`, and `npm install --prefix plugins-src` for the libraries that plugins import.
 2. Run `npm run dev` in `frontend/fuse`. It builds the runtime (and installs its packages the first time), downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App.
-3. After a change to plugin code (`plugin.ts` and the modules it imports), run `npm run pack:plugins`. Then press `Ctrl+R` to reload all plugins.
+3. After a change to plugin code, save the file. Plugin code is `plugin.ts` and the modules that it imports, `manifest.json`, `locales/`, `js/` and `overrides/`. The runtime packs only that plugin into `plugins-dist/` and restarts only its process. Then the stage reloads the overlays of that plugin. The other plugins keep their processes and their state. A build error shows on the stage, and the full esbuild output goes to the App's console.
 4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`, and the stage reloads the overlay.
+5. Press `Ctrl+R` to reload all plugins, for example after `npm run pack:plugins` or after a change to the dependencies between plugins.
 
 Logs from the runtime and from every plugin process go to the App's console.
 
 | Variable | Read by | Effect |
 |---|---|---|
-| `FUSE_DEV_PLUGINS` | runtime | Unset: serve the overlay files of every plugin from `plugins-src` when that folder exists. `*` or `id1,id2`: only these plugins. Empty: off. |
+| `FUSE_DEV_PLUGINS` | runtime | Unset: when `plugins-src` exists, serve the overlay files of every plugin from it, and repack a plugin after a save of its code. `*` or `id1,id2`: only these plugins. Empty: off. |
 | `FUSE_DEV_PLUGINS_SRC` | runtime | Another plugin source folder. Default `<repo>/plugins-src`. |
 | `FUSE_PLUGIN_INSPECT=<plugin_id>` | runtime | Starts that plugin with `--inspect=0` and **without** the permission model, so a debugger can attach. Use it only to debug. |
 | `FUSE_INSPECT_PORT` | App | The runtime's inspector port. Default `9229`. |

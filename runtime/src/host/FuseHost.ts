@@ -24,7 +24,7 @@ import { StorageHub } from "./StorageHub.js";
 import { ElectronBridge } from "./ElectronBridge.js";
 import { StageMeter } from "./stageMeter.js";
 import { resolvePluginNode, type PluginNode } from "./pluginNode.js";
-import { DevWatcher } from "./devWatch.js";
+import { DevWatcher, packPlugin } from "./devWatch.js";
 import { GameProbe } from "./gameProbe.js";
 import { discover } from "./discovery.js";
 import { OverrideHub } from "./OverrideHub.js";
@@ -218,6 +218,8 @@ export class FuseHost implements RuntimeBridge {
   private discovered = new Map<string, DiscoveredPlugin>();
   /** Unexpected exit times per plugin, for the restart budget. */
   private crashes = new Map<string, number[]>();
+  /** Dev rebuilds in progress. `again` is set by a save during the build, so one more build follows. */
+  private devBuilds = new Map<string, { again: boolean }>();
 
   private _state: HostState = "calibrate";
   private lastLockToggle = 0;
@@ -267,7 +269,7 @@ export class FuseHost implements RuntimeBridge {
       this.authorizeService(consumer, service, scope, owner, use),
     );
     this.audioHub = new AudioHub(server, (pluginId, rel) => this.overlayHub.resolveAsset(pluginId, rel));
-    this.devWatcher = new DevWatcher(server);
+    this.devWatcher = new DevWatcher(server, (pluginId) => void this.devRebuild(pluginId));
     this.input = new HotkeyInput({
       onKey: (mods, key, pressed) => this.onKeyEvent(mods, key, pressed),
       onMouse: (x, y, button, pressed) => this.onMouseEvent(x, y, button, pressed),
@@ -1109,6 +1111,92 @@ export class FuseHost implements RuntimeBridge {
     this.releasePlugin(proc.pluginId);
     this.appHub.onPluginStopped(proc.pluginId, false);
     await this.restartPlugin(proc.pluginId);
+  }
+
+  /** Dev: a code file of the plugin changed in plugins-src. Repack the plugin, then restart only its process. */
+  private async devRebuild(pluginId: string): Promise<void> {
+    const build = this.devBuilds.get(pluginId);
+    if (build) {
+      build.again = true;
+      return;
+    }
+    const job = { again: false };
+    this.devBuilds.set(pluginId, job);
+    try {
+      do {
+        job.again = false;
+        const started = performance.now();
+        const packed = await packPlugin(pluginId);
+        if (this.quitting) return;
+        if (!packed.ok) {
+          logger.error(`dev rebuild: ${pluginId} failed to pack\n${packed.output}`);
+          // esbuild puts the file, line and message of an error on the last line that holds "ERROR".
+          const lines = packed.output.split("\n").map((l) => l.trim()).filter(Boolean);
+          const reason = lines.findLast((l) => l.includes("ERROR")) ?? lines.at(-1) ?? "The App console gives the reason.";
+          this.notifyLoadError(`dev-${pluginId}`, `${pluginId} failed to build`, reason);
+          continue;
+        }
+        this.notificationHub.dismiss("host", `load-error-dev-${pluginId}`);
+        await this.devRestart(pluginId);
+        // A code save can change a file that the overlays read too, such as a .json file in assets.
+        this.devWatcher.reloadOverlays(pluginId);
+        logger.info(`dev rebuild: ${pluginId} packed and restarted in ${Math.round(performance.now() - started)} ms`);
+      } while (job.again && !this.quitting);
+    } finally {
+      this.devBuilds.delete(pluginId);
+    }
+  }
+
+  /**
+   * Dev: load the new archive of one plugin and restart only its process. The other plugins keep running, with their state.
+   * The old process stops before the scan, because the scan removes the cache folder of the old archive.
+   */
+  private async devRestart(pluginId: string): Promise<void> {
+    // The setup walk holds the process that it walks, so a restart of one process would break the walk.
+    if (this.setupActive || this.setupPending.length) {
+      await this.reloadPlugins();
+      return;
+    }
+    const proc = this.procs.get(pluginId);
+    // A plugin that crashed starts again too, because the new code can fix the crash.
+    // An app-only plugin that crashed waits for its window's Restart button, as after a crash with no rebuild.
+    const crashed = this.pluginStates.get(pluginId) === PluginState.ERROR && this.discovered.get(pluginId)?.lifecycle !== "app";
+    const start = proc !== undefined || crashed;
+    if (proc) {
+      this.procs.delete(pluginId);
+      await proc.teardown("restart");
+      this.releasePlugin(pluginId);
+      this.appHub.onPluginStopped(pluginId, false);
+    }
+    // The other plugins keep the specs that they loaded with, until the next full reload.
+    const others = [...this.discovered.values()].filter((s) => s.pluginId !== pluginId);
+    const specs = await discover(
+      (file, reason) => logger.warning(`dev rebuild: ${file} could not be loaded: ${reason}`),
+      others.map((s) => s.packageRoot),
+    );
+    // loadPlugins keeps the last archive of an id, so a version bump in the manifest gives the same pick here.
+    const spec = specs.findLast((s) => s.pluginId === pluginId);
+    if (!spec) {
+      this.notifyLoadError(`dev-${pluginId}`, `${pluginId} failed to load`, "The new archive did not load. The App console gives the reason.");
+      return;
+    }
+    this.discovered.set(pluginId, spec);
+    void this.overrides.sync([...this.discovered.values()]);
+    const incompatible = compatIssue(spec.manifest, spec.name);
+    if (incompatible) {
+      this.pluginStates.set(pluginId, PluginState.SKIPPED);
+      this.notifyLoadError(pluginId, `${spec.name} skipped`, incompatible);
+      this.publishFrames();
+      this.broadcastPluginList();
+      return;
+    }
+    this.permissions.register(spec);
+    this.overlayHub.registerPackage(pluginId, `${spec.packageRoot}/assets`, spec.packageRoot);
+    this.publishFrames();
+    this.broadcastPluginList();
+    // The new code gets the full restart budget.
+    this.crashes.delete(pluginId);
+    if (start) await this.restartPlugin(pluginId);
   }
 
   // ======================================================================

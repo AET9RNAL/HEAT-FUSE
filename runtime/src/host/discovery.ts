@@ -238,8 +238,11 @@ async function scanFuseArchive(fusePath: string, keep: Set<string>, onError?: Di
   };
 }
 
-/** Scan `USER_PLUGINS_DIR`, return every valid plugin found, and remove the cache folders no archive uses. */
-export async function discover(onError?: DiscoveryErrorHandler): Promise<DiscoveredPlugin[]> {
+/**
+ * Scan `USER_PLUGINS_DIR`, return every valid plugin found, and remove the cache folders no archive uses.
+ * The folders of the `inUse` package roots stay too, because the host still reads them for plugins that it does not reload.
+ */
+export async function discover(onError?: DiscoveryErrorHandler, inUse: Iterable<string> = []): Promise<DiscoveredPlugin[]> {
   const entries = fs.existsSync(USER_PLUGINS_DIR)
     ? fs
         .readdirSync(USER_PLUGINS_DIR)
@@ -248,6 +251,7 @@ export async function discover(onError?: DiscoveryErrorHandler): Promise<Discove
     : [];
   const out: DiscoveredPlugin[] = [];
   const keep = new Set<string>();
+  for (const root of inUse) keep.add(path.basename(path.dirname(root)));
   for (const name of entries) {
     const spec = await scanFuseArchive(path.join(USER_PLUGINS_DIR, name), keep, onError);
     if (spec) out.push(spec);
