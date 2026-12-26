@@ -42,8 +42,6 @@ const PATHS: Record<string, string> = {
   // Never the install folder: it holds the runtime's own code.
   fileBrowser: IS_DEV ? path.join(REPO_ROOT, 'backend')
                       : USER_DATA_DIR,
-  pluginsCore: IS_DEV ? path.join(REPO_ROOT, 'backend', 'fuse', 'plugins')
-                      : path.join(USER_DATA_DIR, 'plugins'),
   pluginsUser: IS_DEV ? path.join(REPO_ROOT, 'plugins-dist')
                       : path.join(USER_DATA_DIR, 'plugins'),
   runtimeEntry: IS_DEV ? path.join(REPO_ROOT, 'runtime', 'dist', 'index.js')
@@ -52,7 +50,6 @@ const PATHS: Record<string, string> = {
                       : path.join(process.resourcesPath, 'icon.png'),
   fileTypeIco: IS_DEV ? path.join(__dirname, '..', 'src', 'assets', 'fuse_filetype.ico')
                       : path.join(process.resourcesPath, 'fuse_filetype.ico'),
-  backendExe:  path.join(process.resourcesPath, 'fuse-backend.dist', 'fuse-backend.exe'),
   preload:     path.join(__dirname, 'preload.mjs'),
 }
 

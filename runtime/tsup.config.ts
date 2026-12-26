@@ -21,7 +21,7 @@ export default defineConfig({
   dts: false,
   // Keep `node:` prefixes: prefix-only builtins (node:sqlite for plugin storage) don't load without them.
   removeNodeProtocol: false,
-  // Bundled CJS deps (ws, chrome-remote-interface) do dynamic require()s of node
+  // Bundled CJS deps (ws) do dynamic require()s of node
   // builtins ('events', 'net', …). esbuild's ESM output shims require() to throw
   // on dynamic calls — but it first delegates to a real `require` if one exists
   // in scope. Provide it via createRequire so those calls (and ws's optional
@@ -39,7 +39,7 @@ export default defineConfig({
   //  - bufferutil / utf-8-validate: ws's OPTIONAL native speedups; not installed
   //    and require()d in a try/catch, so a failed resolve is harmless. External
   //    so esbuild doesn't error trying to inline them.
-  noExternal: ["ws", "fflate", "chrome-remote-interface", "zod"],
+  noExternal: ["ws", "fflate"],
   //  - koffi: native FFI for measuring plugin processes; loaded with require at runtime.
   external: ["uiohook-napi", "@nut-tree-fork/nut-js", "koffi", "bufferutil", "utf-8-validate"],
 });
