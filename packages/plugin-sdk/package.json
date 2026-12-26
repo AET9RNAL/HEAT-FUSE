@@ -1,0 +1,91 @@
+{
+  "name": "@heat-fuse/plugin-sdk",
+  "version": "5.5.0",
+  "description": "Base class, types and build tool for FUSE plugins",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AET9RNAL/HEAT-FUSE.git",
+    "directory": "packages/plugin-sdk"
+  },
+  "homepage": "https://github.com/AET9RNAL/HEAT-FUSE/tree/main/packages/plugin-sdk#readme",
+  "bugs": "https://github.com/AET9RNAL/HEAT-FUSE/issues",
+  "keywords": [
+    "fuse",
+    "wot-heat",
+    "plugin",
+    "overlay",
+    "sdk"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./shims": {
+      "types": "./shims.d.ts"
+    },
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./manifest.schema.json": "./dist/manifest.schema.json",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "fuse-plugin": "bin/fuse-plugin.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "shims.d.ts",
+    "tsconfig.base.json"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "pretest": "tsup",
+    "test": "node --test \"test/*.test.mjs\"",
+    "prepack": "npm test",
+    "registry": "node scripts/local-registry.mjs start",
+    "registry:publish": "node scripts/local-registry.mjs publish"
+  },
+  "dependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.28.1",
+    "fflate": "^0.8.2"
+  },
+  "peerDependencies": {
+    "@rive-app/canvas": "^2.38.0",
+    "chart.js": "^4.5.0",
+    "motion-v": "^2.3.0",
+    "typescript": ">=5.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@rive-app/canvas": {
+      "optional": true
+    },
+    "chart.js": {
+      "optional": true
+    },
+    "motion-v": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  }
+}

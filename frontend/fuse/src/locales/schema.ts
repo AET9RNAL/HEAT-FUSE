@@ -25,6 +25,7 @@ export interface TranslationSchema {
         discover: string
         filtering: string
         refresh: string
+        updateAll: string
         filters: {
             all: string
             active: string
@@ -107,6 +108,15 @@ export interface TranslationSchema {
             latinOnlyTitle: string
             latinOnly: string
         }
+        developer: {
+            title: string
+            overlayReload: string
+            overlayReloadDesc: string
+            sourceDir: string
+            sourceDirDesc: string
+            pluginReload: string
+            pluginReloadDesc: string
+        }
     }
     appabout: {
         wip: string
@@ -164,6 +174,19 @@ export interface TranslationSchema {
             }
             reloadWarningTitle: string
             reloadWarningMessage: string
+            delete: {
+                title: string
+                dependents: string
+                via: string
+                alone: string
+                stops: string
+                failed: string
+                count: string
+                countOne: string
+                hold1: string
+                hold2: string
+                hold3: string
+            }
         }
         releaseNotes: {
             title: string

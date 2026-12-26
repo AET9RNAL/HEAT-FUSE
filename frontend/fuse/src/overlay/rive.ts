@@ -19,6 +19,8 @@ export interface RiveOverlayOptions {
   viewModel?: string | null;
   onReady?: () => void;
   onError?: (msg: string) => void;
+  /** Once, when the overlay stops for good: a failed load, a wasm fault or a lost WebGL context. */
+  onFail?: (msg: string) => void;
 }
 
 /** Rive reports a wasm fault as a bare object, which `String()` turns into "[object Object]". */
@@ -44,9 +46,20 @@ export class RiveOverlayController {
   /** Set by destroy() or by a failed load: every wasm call after this would fault. */
   private dead = false;
   private rendering = true;
+  private readonly onError?: (msg: string) => void;
+  private readonly onFail?: (msg: string) => void;
+
+  // Chromium drops the oldest WebGL context of a page past its limit, and a GPU reset drops all of them.
+  // Rive does not handle a context restore, so the overlay stops and says why, in place of a blank box.
+  private readonly onContextLost = (): void => {
+    this.fail("WebGL context lost. The stage has too many WebGL views, or the GPU reset. Reload the plugins to draw it again.");
+  };
 
   constructor(canvas: HTMLCanvasElement, opts: RiveOverlayOptions) {
     this.canvas = canvas;
+    this.onError = opts.onError;
+    this.onFail = opts.onFail;
+    canvas.addEventListener("webglcontextlost", this.onContextLost);
     const useAutoBind = !opts.viewModel;
     this.rive = new Rive({
       canvas,
@@ -83,21 +96,23 @@ export class RiveOverlayController {
           });
           opts.onReady?.();
         } catch (e) {
-          this.fail(errText(e), opts.onError);
+          this.fail(errText(e));
         }
       },
       // A failed load leaves a WebGL2 context on the canvas. Release it
-      onLoadError: (e) => this.fail(errText(e), opts.onError),
+      onLoadError: (e) => this.fail(errText(e)),
     });
   }
 
-  private fail(msg: string, onError?: (m: string) => void): void {
+  private fail(msg: string): void {
     if (this.dead) return;
     this.dead = true;
     this.ready = false;
     this.inst = null;
     this.pending = {};
-    onError?.(msg);
+    this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
+    this.onError?.(msg);
+    this.onFail?.(msg);
     try {
       this.rive.cleanup();
     } catch {
@@ -208,6 +223,8 @@ export class RiveOverlayController {
     this.ready = false;
     this.inst = null;
     this.pending = {};
+    // Before cleanup, which can release the context and fire the event.
+    this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
     try {
       this.rive.cleanup();
     } catch {

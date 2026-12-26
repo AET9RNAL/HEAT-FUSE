@@ -96,6 +96,7 @@
     "discover": "Découvrir",
     "filtering": "Filtre",
     "refresh": "Actualiser",
+    "updateAll": "Tout mettre à jour ({count})",
     "filters": {
       "all": "Tous",
       "active": "Actifs",
@@ -239,6 +240,15 @@
     "debug": {
       "title": "Débogage",
       "overlayDevtools": "Ouvrir les DevTools des overlays"
+    },
+    "developer": {
+      "title": "Développeur",
+      "overlayReload": "Rechargement en direct des overlays",
+      "overlayReloadDesc": "Les overlays chargent leurs fichiers depuis le dossier source du plugin. Un fichier enregistré les recharge.",
+      "sourceDir": "Dossier source des plugins",
+      "sourceDirDesc": "Un dossier de plugin, ou un dossier de dossiers de plugins. FUSE trouve chaque plugin par son manifest.json.",
+      "pluginReload": "Rechargement des plugins",
+      "pluginReloadDesc": "Une nouvelle archive dans le dossier des plugins redémarre ce plugin. À utiliser avec npm run dev."
     }
   },
   "appabout": {
@@ -375,6 +385,8 @@
     },
     "notify": {
       "installed": "Installé. FUSE le charge au prochain lancement.",
+      "installedMany": "Installés. FUSE les charge au prochain lancement.",
+      "updatedTitle": "{count} plugins mis à jour",
       "installedWithDeps": "Installé avec {count} dépendances. FUSE les charge au prochain lancement.",
       "alreadyInstalled": "Cette version et ses dépendances sont installées."
     },
@@ -410,6 +422,7 @@
     "confirm": {
       "kicker": "Installation",
       "title": "Installer {name} ?",
+      "titleMany": "Mettre à jour {count} plugins ?",
       "installs": "Installe",
       "alsoInstalls": "Installe aussi (requis)",
       "kept": "Déjà installé",
@@ -1037,6 +1050,19 @@
       },
       "reloadWarningTitle": "Rechargement requis",
       "reloadWarningMessage": "Les changements de plugin peuvent ne pas s'appliquer avant un rechargement avec Ctrl+R ou un redémarrage de FUSE.",
+      "delete": {
+        "title": "Supprimer le plugin",
+        "dependents": "Ignorés au prochain démarrage",
+        "via": "via {name}",
+        "alone": "Aucun autre plugin n'en a besoin",
+        "stops": "Les plugins actifs s'arrêtent au redémarrage de FUSE",
+        "failed": "FUSE n'a pas pu déplacer le fichier.",
+        "count": "{count} plugins",
+        "countOne": "1 plugin",
+        "hold1": "MAINTENEZ",
+        "hold2": "ENCORE",
+        "hold3": "SUPPRESSION"
+      },
       "tabBlocked": "Indisponible jusqu'à ce que le plugin tourne de nouveau.",
       "config": {
         "tab": "Config",

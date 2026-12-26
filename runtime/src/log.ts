@@ -20,6 +20,10 @@ function write(level: LogLevel, source: string, msg: string): void {
   process.stderr.write(`${ts} | ${level.toUpperCase()}${src} | ${msg}\n`);
 }
 
+/**
+ * Writes lines to the App's console, at or above the level that `FUSE_LOG_LEVEL` sets. `exception` adds the message
+ * and stack of `err`. `bind` returns a logger that tags each line with `source`.
+ */
 export interface Logger {
   debug(msg: string): void;
   info(msg: string): void;

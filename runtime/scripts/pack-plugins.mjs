@@ -85,7 +85,8 @@ async function packOne(id) {
   const outName = `${String(manifest.name ?? pluginId).replace(/\s+/g, "")}-${manifest.version ?? "0.0"}.fuse`;
   const outPath = path.join(OUT_DIR, outName);
   fs.writeFileSync(outPath, zipped);
-  console.log(`packed ${id} → ${path.relative(REPO_ROOT, outPath)} (${Object.keys(files).length} files, ${zipped.length} bytes)`);
+  // The runtime's dev rebuild reads the archive path from this line (PACKED_LINE in runtime/src/host/devWatch.ts).
+  console.log(`packed ${id} →${path.relative(REPO_ROOT, outPath)} (${Object.keys(files).length} files, ${zipped.length} bytes)`);
 }
 
 const PRESET_KINDS = ["hangar", "world", "prefab"];

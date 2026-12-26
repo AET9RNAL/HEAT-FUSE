@@ -15,6 +15,7 @@ import eMaterialButton from '../inputs/eMaterialButton.vue'
 import eListSelector from '../inputs/eListSelector.vue'
 import Icons from '../ui/Icons.vue'
 import { usePluginsStore } from '../../stores/plugins'
+import { UPDATE_ALL, useRegistryStore } from '../../stores/registry'
 import { useAppStore } from '../../stores/app'
 import { useNavigationStore } from '../../stores/navigation'
 import { useI18n } from '../../composables/useI18n'
@@ -25,6 +26,7 @@ const { t } = useI18n()
 const store = usePluginsStore()
 const appStore = useAppStore()
 const navStore = useNavigationStore()
+const registry = useRegistryStore()
 
 const activeTab = ref<string>('content')
 const { relevant: gameChangesRelevant } = useGameChanges()
@@ -150,7 +152,16 @@ onUnmounted(() => {
           :values="filterValues"
           v-model="filterMode"
         />
-        <eMaterialButton :label="t('apphome.refresh')" icon="reload" @click="store.scan()" />
+        <div class="filter-actions">
+          <eMaterialButton
+            v-if="registry.updates.length"
+            :label="t('apphome.updateAll', { count: registry.updates.length })"
+            icon="download"
+            :disabled="registry.planning === UPDATE_ALL || registry.gate !== null"
+            @click="registry.requestUpdateAll()"
+          />
+          <eMaterialButton :label="t('apphome.refresh')" icon="reload" @click="store.scan()" />
+        </div>
       </div>
     </template>
 
@@ -238,9 +249,15 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
 .filter-row :deep(.material-button) {
   height: 24px;
-  margin-left: auto;
 }
 
 .plugin-compositor {

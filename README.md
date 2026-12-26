@@ -392,7 +392,7 @@ The `$schema` line gives autocomplete and checks in editors that read JSON Schem
 | `description` | no | Short summary. |
 | `homepage`, `tags` | no | Sent to the App with the plugin list. |
 | `core` | no | `true` marks a core plugin. Core plugins load before user plugins and get dangerous scopes without a prompt. |
-| `min_host_version` | yes, with `override` | Lowest runtime version (current: `5.2.0`, which added custom title bars. `5.1.0` added apps). The runtime skips an incompatible plugin. |
+| `min_host_version` | yes, with `override` | Lowest runtime version. The [SDK changelog](runtime/src/sdk/CHANGELOG.md) gives the current version and what each version added. The runtime skips an incompatible plugin. |
 | `game_versions` | yes, with `override` | The game versions the plugin fits, as X.Y.Z values: `["1.2.2"]`. The upload form takes them from the manifest. |
 | `dependencies` | no | Required plugin ids: a list, or `{ "id": ">=1.0" }` with `>=`, `<=`, `==`, `>`, `<` or `*`. Providers load before consumers. |
 | `optional_dependencies` | no | Soft load-order hints. A missing plugin does not block loading. |
@@ -492,6 +492,7 @@ The packer bundles the entry of each plugin with esbuild (`@fuse/plugin-sdk` map
 - Bundles carry inline source maps, so a debugger can follow them back to `plugins-src`. Set `RELEASE=true` to leave them out.
 - A folder whose name starts with `_` is not a plugin. `node_modules`, `tools`, `test` and `tests` never ship.
 - Libraries that plugins import go in `plugins-src/package.json`. Install them with `npm install --prefix plugins-src`.
+- For a plugin in another repository, `fuse-plugin pack` from the SDK package makes the same archive. See [A plugin in its own repository](#a-plugin-in-its-own-repository).
 
 ---
 
@@ -517,6 +518,8 @@ Plugins start one at a time, in order, when the first client authenticates. For 
 ---
 
 ## Core APIs
+
+This section explains the APIs. For each type and member of `@fuse/plugin-sdk`, make the API reference from the SDK types. Run `npm run docs` in `runtime`, then open `runtime/sdk-docs/index.html`. The [SDK changelog](runtime/src/sdk/CHANGELOG.md) gives the changes in each runtime version.
 
 ### FuseContext
 
@@ -1256,22 +1259,46 @@ Legacy aliases remain readable for old plugins: `multiplayer_vehicle_health`, `m
 
 1. Run `npm install` in `frontend/fuse`.
 2. Run `npm run dev` in `frontend/fuse`. It builds the runtime, downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App. The first run also installs the packages of `runtime` and `plugins-src`.
-3. After a change to plugin code, save the file. Plugin code is `plugin.ts` and the modules that it imports, `manifest.json`, `locales/`, `js/` and `overrides/`. The runtime packs only that plugin into `plugins-dist/` and restarts only its process. Then the stage reloads the overlays of that plugin. The other plugins keep their processes and their state. A build error shows on the stage, and the full esbuild output goes to the App's console.
+3. After a change to plugin code, save the file. Plugin code is `plugin.ts` and the modules that it imports, `manifest.json`, `locales/`, `js/` and `overrides/`. The runtime packs only that plugin into `plugins-dist/` and loads the new archive. That plugin and the plugins that depend on it start again, and the stage reloads the overlays. The other plugins keep their processes and their state. A build error shows on the stage, and the full esbuild output goes to the App's console.
 4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`, and the stage reloads the overlay.
 5. Press `Ctrl+R` to reload all plugins, for example after `npm run pack:plugins` or after a change to the dependencies between plugins.
+
+A plugin in its own repository uses the SDK package and the App's **Settings > Developer** section. **Overlay live reload** serves the overlay files from a plugin source folder. **Plugin reload** loads each new archive that `fuse-plugin dev` writes to the plugins folder, and starts that plugin and its dependents again. See [packages/plugin-sdk/README.md](packages/plugin-sdk/README.md#developer-mode).
+
+The overlay files of a plugin that the SDK package builds can import npm packages. See [npm packages in overlays](packages/plugin-sdk/README.md#npm-packages-in-overlays). `npm run pack:plugins` does not bundle npm packages, so the overlay files in `plugins-src` import only the host modules and the files of other plugins.
 
 Logs from the runtime and from every plugin process go to the App's console.
 
 | Variable | Read by | Effect |
 |---|---|---|
 | `FUSE_DEV_PLUGINS` | runtime | Unset: when `plugins-src` exists, serve the overlay files of every plugin from it, and repack a plugin after a save of its code. `*` or `id1,id2`: only these plugins. Empty: off. |
-| `FUSE_DEV_PLUGINS_SRC` | runtime | Another plugin source folder. Default `<repo>/plugins-src`. |
+| `FUSE_DEV_PLUGINS_SRC` | runtime | Another folder of plugin folders. Each folder maps to the `plugin_id` in its `manifest.json`. Default `<repo>/plugins-src`. |
 | `FUSE_PLUGIN_INSPECT=<plugin_id>` | runtime | Starts that plugin with `--inspect=0` and **without** the permission model, so a debugger can attach. Use it only to debug. |
 | `FUSE_INSPECT_PORT` | App | The runtime's inspector port. Default `9229`. |
 | `FUSE_INSPECT=brk` | App (dev) | The runtime pauses at its first line until a debugger attaches. |
 | `FUSE_LOG_LEVEL` | runtime, plugins | `debug`, `info` (default), `warning` or `error`. |
 | `FUSE_DATA_DIR` | runtime | The data folder. The App sets it. |
 | `FUSE_USER_PLUGINS_DIR` | runtime | The folder scanned for `.fuse` archives. The App sets it. |
+
+### A plugin in its own repository
+
+The SDK is also an npm package, `@heat-fuse/plugin-sdk`, with the `fuse-plugin` CLI. A plugin repository does not need a copy of FUSE.
+
+1. Run `npx --package @heat-fuse/plugin-sdk fuse-plugin init my_plugin`. Then run `npm install` in `my_plugin`.
+2. Run `npm run check`. It type-checks the plugin and checks its manifest.
+3. Run `npm run deploy`. It packs the plugin into the plugins folder of the installed FUSE. Then press `Ctrl+R` in FUSE.
+
+To load the plugin in the dev App, run `npx fuse-plugin pack --out <repo>/plugins-dist`. Then press `Ctrl+R`. The [package README](packages/plugin-sdk/README.md) has the full CLI.
+
+The package source is in `packages/plugin-sdk`. Its build takes the SDK from `runtime/src/sdk`, so the runtime and the package share one copy of the SDK. The package version must be the same as `HOST_VERSION`, and a runtime test checks this. To publish a version:
+
+```
+cd packages/plugin-sdk
+npm install
+npm publish
+```
+
+`npm publish` builds the package and runs its tests before it uploads.
 
 ---
 
@@ -1287,6 +1314,7 @@ HEAT_SACLOS/
 │   └── scripts/             # pack-plugins.mjs
 ├── plugins-src/             # plugin sources, one folder for each plugin_id
 ├── plugins-dist/            # packed .fuse archives, the plugins folder in dev
+├── packages/plugin-sdk/     # the SDK as an npm package, with the fuse-plugin CLI
 ├── frontend/fuse/           # Electron + Vue App
 │   ├── electron/            # main process: runtime spawn, stage window, consent, secrets, OBS server
 │   ├── src/                 # the App UI

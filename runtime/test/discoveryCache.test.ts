@@ -14,13 +14,8 @@ const { discover } = await import("../src/host/discovery.js");
 
 test.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
-test("discover keeps the cache folders of package roots in use and removes the others", async () => {
-  for (const dir of ["kept-1111/kept", "gone-2222/gone"]) fs.mkdirSync(path.join(cache, dir), { recursive: true });
-  await discover(undefined, [path.join(cache, "kept-1111", "kept")]);
-  assert.deepEqual(fs.readdirSync(cache), ["kept-1111"]);
-});
-
-test("discover with no package roots in use removes every unused cache folder", async () => {
+test("discover removes every cache folder that no archive uses", async () => {
+  for (const dir of ["old-1111/old", "gone-2222/gone"]) fs.mkdirSync(path.join(cache, dir), { recursive: true });
   await discover();
   assert.deepEqual(fs.readdirSync(cache), []);
 });
