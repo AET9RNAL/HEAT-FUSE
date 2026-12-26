@@ -96,6 +96,7 @@
     "discover": "Discover",
     "filtering": "Filtering",
     "refresh": "Refresh",
+    "updateAll": "Update All ({count})",
     "filters": {
       "all": "All",
       "active": "Active",
@@ -376,6 +377,8 @@
     },
     "notify": {
       "installed": "Installed. FUSE loads it at the next launch.",
+      "installedMany": "Installed. FUSE loads them at the next launch.",
+      "updatedTitle": "{count} plugins updated",
       "installedWithDeps": "Installed with {count} dependencies. FUSE loads them at the next launch.",
       "alreadyInstalled": "This version and its dependencies are installed."
     },
@@ -411,6 +414,7 @@
     "confirm": {
       "kicker": "Install",
       "title": "Install {name}?",
+      "titleMany": "Update {count} plugins?",
       "installs": "Installs",
       "alsoInstalls": "Also installs (required)",
       "kept": "Already installed",

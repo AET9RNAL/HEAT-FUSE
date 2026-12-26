@@ -25,6 +25,7 @@ export interface TranslationSchema {
         discover: string
         filtering: string
         refresh: string
+        updateAll: string
         filters: {
             all: string
             active: string
