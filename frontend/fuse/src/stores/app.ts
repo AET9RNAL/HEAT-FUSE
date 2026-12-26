@@ -46,7 +46,7 @@ export const useAppStore = defineStore('app', () => {
     // Master level for plugin audio on the stage window, 0-100.
     const audioVolume = ref<number>(80)
     const audioMuted = ref<boolean>(false)
-    // The stage's own CPU, memory, GPU and FPS, drawn on the stage.
+    // The stage's own CPU, memory, GPU and slow frames, drawn on the stage.
     const stagePerfWidget = ref<boolean>(true)
     // FTUE tour ids the user finished or skipped. Local to this device.
     const ftueSeen = ref<string[]>([])
