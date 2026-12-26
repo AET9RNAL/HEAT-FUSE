@@ -24,7 +24,7 @@ import { StorageHub } from "./StorageHub.js";
 import { ElectronBridge } from "./ElectronBridge.js";
 import { StageMeter } from "./stageMeter.js";
 import { resolvePluginNode, type PluginNode } from "./pluginNode.js";
-import { DevWatcher } from "./devWatch.js";
+import { DevWatcher, packPlugin } from "./devWatch.js";
 import { DevSources } from "./devSources.js";
 import { ArchiveWatcher } from "./archiveWatch.js";
 import { changedFiles, isStageCode, isVendorFile, sameRuntime, withDependents } from "./pluginReload.js";
@@ -48,6 +48,8 @@ import type { PluginHydration, RuntimeBridge, WsServer } from "../server/WsServe
  */
 export const HOST_VERSION = "5.5.0";
 const HOST_CONFIG_FILENAME = "fuse_host.json";
+/** Who asked for a one-plugin reload: Plugin reload saw the archive, or a dev rebuild in the checkout packed it. */
+type ArchiveSource = "watch" | "rebuild";
 // Also the action names the app's keybind settings and hotkey_overrides use.
 const LOCK_HOTKEY_LABEL = "Toggle Calibrate/Lock";
 const INTERACTIVE_HOTKEY_LABEL = "Toggle Interactive";
@@ -214,11 +216,11 @@ export class FuseHost implements RuntimeBridge {
   private input: HotkeyInput;
   private devWatcher: DevWatcher;
   private devSources = new DevSources();
-  private archiveWatcher = new ArchiveWatcher(USER_PLUGINS_DIR, (file) => this.queueArchiveReload(file));
+  private archiveWatcher = new ArchiveWatcher(USER_PLUGINS_DIR, (file) => void this.queueArchiveReload(file, "watch"));
   /** One-plugin reloads run one at a time, in the order the builds landed. */
   private archiveReloads: Promise<void> = Promise.resolve();
   /** Builds that landed while the setup walk or a full reload ran. They load when the walk ends. */
-  private deferredArchives = new Set<string>();
+  private deferredArchives = new Map<string, ArchiveSource>();
   private fullReloadRunning = false;
   private pluginNode: PluginNode;
 
@@ -231,6 +233,8 @@ export class FuseHost implements RuntimeBridge {
   private discovered = new Map<string, DiscoveredPlugin>();
   /** Unexpected exit times per plugin, for the restart budget. */
   private crashes = new Map<string, number[]>();
+  /** Dev rebuilds in progress. `again` is set by a save during the build, so one more build follows. */
+  private devBuilds = new Map<string, { again: boolean }>();
 
   private _state: HostState = "calibrate";
   private lastLockToggle = 0;
@@ -280,7 +284,7 @@ export class FuseHost implements RuntimeBridge {
       this.authorizeService(consumer, service, scope, owner, use),
     );
     this.audioHub = new AudioHub(server, (pluginId, rel) => this.overlayHub.resolveAsset(pluginId, rel));
-    this.devWatcher = new DevWatcher(server, this.devSources);
+    this.devWatcher = new DevWatcher(server, this.devSources, (pluginId) => void this.devRebuild(pluginId));
     this.input = new HotkeyInput({
       onKey: (mods, key, pressed) => this.onKeyEvent(mods, key, pressed),
       onMouse: (x, y, button, pressed) => this.onMouseEvent(x, y, button, pressed),
@@ -1143,6 +1147,46 @@ export class FuseHost implements RuntimeBridge {
     await this.restartPlugin(proc.pluginId);
   }
 
+  /**
+   * Dev: a code file of a plugin in the FUSE checkout changed. Repack the plugin, then load the new archive as Plugin
+   * reload does: the plugin and its dependents start again, and the other plugins keep running, with their state.
+   */
+  private async devRebuild(pluginId: string): Promise<void> {
+    const build = this.devBuilds.get(pluginId);
+    if (build) {
+      build.again = true;
+      return;
+    }
+    const job = { again: false };
+    this.devBuilds.set(pluginId, job);
+    try {
+      do {
+        job.again = false;
+        const dir = this.devSources.checkoutDir(pluginId);
+        if (!dir) return;
+        const started = performance.now();
+        const packed = await packPlugin(dir);
+        if (this.quitting) return;
+        if (!packed.file) {
+          logger.error(`dev rebuild: ${pluginId} failed to pack\n${packed.output}`);
+          // esbuild puts the file, line and message of an error on the last line that holds "ERROR".
+          const lines = packed.output.split("\n").map((l) => l.trim()).filter(Boolean);
+          const reason = lines.findLast((l) => l.includes("ERROR")) ?? lines.at(-1) ?? "The App console gives the reason.";
+          this.notifyLoadError(`dev-${pluginId}`, `${pluginId} failed to build`, reason);
+          continue;
+        }
+        this.notificationHub.dismiss("host", `load-error-dev-${pluginId}`);
+        logger.info(`dev rebuild: ${pluginId} packed in ${Math.round(performance.now() - started)} ms`);
+        // Plugin reload can see the same archive. The shared queue loads it once, because the second scan finds no change.
+        await this.queueArchiveReload(packed.file, "rebuild");
+        // A code save can change a file that the overlays read too, such as a .json file in assets.
+        this.devWatcher.reloadOverlays(pluginId);
+      } while (job.again && !this.quitting);
+    } finally {
+      this.devBuilds.delete(pluginId);
+    }
+  }
+
   // ======================================================================
   // Developer mode
   // ======================================================================
@@ -1178,16 +1222,17 @@ export class FuseHost implements RuntimeBridge {
     });
   }
 
-  private queueArchiveReload(file: string): void {
+  private queueArchiveReload(file: string, source: ArchiveSource): Promise<void> {
     this.archiveReloads = this.archiveReloads
-      .then(() => this.reloadArchive(file))
+      .then(() => this.reloadArchive(file, source))
       .catch((e) => logger.exception(`plugin reload: ${path.basename(file)} failed`, e));
+    return this.archiveReloads;
   }
 
   private flushDeferredArchives(): void {
     const files = [...this.deferredArchives];
     this.deferredArchives.clear();
-    for (const file of files) this.queueArchiveReload(file);
+    for (const [file, source] of files) void this.queueArchiveReload(file, source);
   }
 
   /** The setup walk and a full reload own every process, so a one-plugin reload waits for them. */
@@ -1201,11 +1246,11 @@ export class FuseHost implements RuntimeBridge {
     );
   }
 
-  /** A build wrote `file` to the plugins folder. */
-  private async reloadArchive(file: string): Promise<void> {
-    if (this.quitting || !this.archiveWatcher.running) return;
+  /** A build wrote `file` to the plugins folder. A dev rebuild loads its archive also when Plugin reload is off. */
+  private async reloadArchive(file: string, source: ArchiveSource): Promise<void> {
+    if (this.quitting || (source === "watch" && !this.archiveWatcher.running)) return;
     if (this.setupBusy()) {
-      this.deferredArchives.add(file);
+      if (this.deferredArchives.get(file) !== "rebuild") this.deferredArchives.set(file, source);
       logger.info(`plugin reload: ${path.basename(file)} waits until plugin setup ends`);
       return;
     }

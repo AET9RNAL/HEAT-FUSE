@@ -111,6 +111,11 @@ export class DevSources {
     return this.dirs.get(pluginId) ?? null;
   }
 
+  /** The source folder of `pluginId` when it comes from FUSE_DEV_PLUGINS_SRC and not from the App's folder. */
+  checkoutDir(pluginId: string): string | null {
+    return this.fromSetting.includes(pluginId) ? null : this.dirFor(pluginId);
+  }
+
   /** The plugins found in the App's folder. */
   settingIds(): string[] {
     return [...this.fromSetting];

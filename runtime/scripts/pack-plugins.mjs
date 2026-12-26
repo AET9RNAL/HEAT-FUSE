@@ -10,8 +10,9 @@ import { zipSync } from "fflate";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RUNTIME_DIR = path.resolve(HERE, "..");
 const REPO_ROOT = path.resolve(RUNTIME_DIR, "..");
-const SRC_ROOT = path.join(REPO_ROOT, "plugins-src");
-const OUT_DIR = path.join(REPO_ROOT, "plugins-dist");
+// The runtime's dev rebuild sets both, so that it packs from its FUSE_DEV_PLUGINS_SRC into the folder that it scans.
+const SRC_ROOT = process.env.FUSE_PACK_SRC_DIR ? path.resolve(process.env.FUSE_PACK_SRC_DIR) : path.join(REPO_ROOT, "plugins-src");
+const OUT_DIR = process.env.FUSE_PACK_OUT_DIR ? path.resolve(process.env.FUSE_PACK_OUT_DIR) : path.join(REPO_ROOT, "plugins-dist");
 const SDK_ENTRY = path.join(RUNTIME_DIR, "src/sdk/index.ts");
 
 async function packOne(id) {
@@ -84,7 +85,8 @@ async function packOne(id) {
   const outName = `${String(manifest.name ?? pluginId).replace(/\s+/g, "")}-${manifest.version ?? "0.0"}.fuse`;
   const outPath = path.join(OUT_DIR, outName);
   fs.writeFileSync(outPath, zipped);
-  console.log(`packed ${id} → plugins-dist/${outName} (${Object.keys(files).length} files, ${zipped.length} bytes)`);
+  // The runtime's dev rebuild reads the archive path from this line (PACKED_LINE in runtime/src/host/devWatch.ts).
+  console.log(`packed ${id} →${path.relative(REPO_ROOT, outPath)} (${Object.keys(files).length} files, ${zipped.length} bytes)`);
 }
 
 const PRESET_KINDS = ["hangar", "world", "prefab"];
