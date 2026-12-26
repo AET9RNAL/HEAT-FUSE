@@ -180,12 +180,8 @@ export const useAppStore = defineStore('app', () => {
         else       window.fileAssocAPI?.unregister()
     })
 
-    // The main process holds the Sentry gate, so it gets the setting too.
     watch(diagnosticsConsent, (value) => {
         setDiagnosticsConsent(value)
-        window.appAPI?.setDiagnosticsConsent(value).catch((error) => {
-            logger.warn('Failed to send the diagnostics setting to the main process:', { error: String(error) })
-        })
     }, { immediate: true })
 
     // Main sizes the stage from this list. The persist plugin's restore fires this at start.

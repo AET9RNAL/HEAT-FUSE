@@ -328,7 +328,6 @@ async function handleRecovery() {
                 <li><strong>Supabase</strong> (US) &mdash; authentication and cloud database for account and settings sync.</li>
                 <li><strong>PostHog</strong> (US) &mdash; product analytics (only if you opt in).</li>
                 <li><strong>BetterStack</strong> &mdash; error and warning logs (only if you opt in to diagnostics).</li>
-                <li><strong>Sentry</strong> &mdash; crash reports (only if you opt in to diagnostics).</li>
                 <li><strong>GitHub</strong> (US) &mdash; serves application updates.</li>
                 <li><strong>Discord</strong> (US) &mdash; receives Rich Presence data only if you enable Discord integration. No PII is sent.</li>
             </ul>
