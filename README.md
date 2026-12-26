@@ -1264,6 +1264,8 @@ Legacy aliases remain readable for old plugins: `multiplayer_vehicle_health`, `m
 
 A plugin in its own repository uses the SDK package and the App's **Settings > Developer** section. **Overlay live reload** serves the overlay files from a plugin source folder. **Plugin reload** loads each new archive that `fuse-plugin dev` writes to the plugins folder, and starts that plugin and its dependents again. See [packages/plugin-sdk/README.md](packages/plugin-sdk/README.md#developer-mode).
 
+The overlay files of a plugin that the SDK package builds can import npm packages. See [npm packages in overlays](packages/plugin-sdk/README.md#npm-packages-in-overlays). `npm run pack:plugins` does not bundle npm packages, so the overlay files in `plugins-src` import only the host modules and the files of other plugins.
+
 Logs from the runtime and from every plugin process go to the App's console.
 
 | Variable | Read by | Effect |

@@ -201,3 +201,118 @@ test("a missing dependency fails the pack with the install step", (t) => {
   assert.match(r.out, /Could not resolve "fuse-sdk-test-missing-dependency"/);
   assert.match(r.out, /Run: npm install fuse-sdk-test-missing-dependency/);
 });
+
+/**
+ * A plugin whose overlay can import an ESM package with a subpath, a CommonJS package, and a package with one file for
+ * `import` and one for `require`, as npm installs them.
+ */
+function vendorPlugin(t, id) {
+  const dir = path.join(tempDir(t), id);
+  assert.equal(run(["init", dir], path.dirname(dir)).code, 0);
+  const pkgFile = path.join(dir, "package.json");
+  const pkg = JSON.parse(fs.readFileSync(pkgFile, "utf-8"));
+  fs.writeFileSync(pkgFile, JSON.stringify({ ...pkg, dependencies: { "esm-lib": "1.0.0", "cjs-lib": "1.0.0", "dual-lib": "1.0.0" } }));
+  const lib = path.join(dir, "node_modules");
+  write(path.join(lib, "esm-lib", "package.json"), '{ "name": "esm-lib", "type": "module", "exports": { ".": "./index.js", "./extra": "./extra.js" } }');
+  write(path.join(lib, "esm-lib", "index.js"), 'import { ref } from "vue";\nexport class Thing { r = ref(1); }\nexport default () => new Thing();\n');
+  write(path.join(lib, "esm-lib", "extra.js"), 'import { Thing } from "./index.js";\nexport const isThing = (x) => x instanceof Thing;\n');
+  write(path.join(lib, "cjs-lib", "package.json"), '{ "name": "cjs-lib", "main": "index.js" }');
+  write(path.join(lib, "cjs-lib", "index.js"), 'module.exports = (s) => "[" + s + "]";\n');
+  write(
+    path.join(lib, "dual-lib", "package.json"),
+    '{ "name": "dual-lib", "exports": { ".": { "import": "./index.mjs", "require": "./index.cjs" }, "./addon": "./addon.mjs" } }',
+  );
+  write(path.join(lib, "dual-lib", "index.mjs"), "export class Base {}\n");
+  write(path.join(lib, "dual-lib", "index.cjs"), "exports.Base = class Base {};\n");
+  write(path.join(lib, "dual-lib", "addon.mjs"), 'import { Base } from "dual-lib";\nexport class Addon extends Base {}\n');
+  return dir;
+}
+
+test("pack bundles the npm modules of overlay code into vendor, with the host modules left out", async (t) => {
+  const dir = vendorPlugin(t, "uses_npm");
+  write(
+    path.join(dir, "ui", "View.vue"),
+    [
+      "<template><Widget /></template>",
+      '<script setup lang="ts">',
+      '// import "commented-out";',
+      'import type { Thing } from "esm-lib";',
+      'import Widget from "esm-lib";',
+      'import { isThing } from "esm-lib/extra";',
+      'import * as dual from "dual-lib";',
+      'import { Addon } from "dual-lib/addon";',
+      'import { ref } from "vue";',
+      'import Local from "./Local.vue";',
+      "const text = \"import x from 'in-a-string'\";",
+      "</script>",
+    ].join("\n"),
+  );
+  write(path.join(dir, "ui", "util.js"), 'const pad = require("cjs-lib");\nexport default pad;\n');
+  write(path.join(dir, "js", "game_hook.js"), 'import fs from "node:fs";\n');
+  const out = path.join(dir, "dist");
+  const r = run(["pack", "--out", out], dir);
+  assert.equal(r.code, 0, r.out);
+  // The test plugin has no SDK in node_modules, so the entry build warns about its tsconfig. Only that warning is expected.
+  assert.doesNotMatch(r.out.replace(/^warning .*tsconfig\.base\.json"\n/gm, ""), /warning/);
+  assert.match(r.out, /npm modules for overlays: cjs-lib, dual-lib, dual-lib\/addon, esm-lib, esm-lib\/extra \(\d+ bytes\)/);
+
+  const files = unzipSync(fs.readFileSync(path.join(out, "UsesNpm-0.1.0.fuse")));
+  const index = JSON.parse(new TextDecoder().decode(files["uses_npm/vendor/index.json"]));
+  assert.match(index.bundle, /^modules-[0-9a-f]{16}\.cjs$/);
+  assert.deepEqual(index.modules, ["cjs-lib", "dual-lib", "dual-lib/addon", "esm-lib", "esm-lib/extra"]);
+
+  // The stage runs the bundle this way, with its own copy of each host module.
+  const asked = [];
+  const module = { exports: {} };
+  const source = new TextDecoder().decode(files[`uses_npm/vendor/${index.bundle}`]);
+  new Function("require", "module", "exports", source)(
+    (id) => (asked.push(id), { __esModule: true, ref: (v) => ({ value: v }) }),
+    module,
+    module.exports,
+  );
+  const mods = module.exports;
+  assert.deepEqual(asked, ["vue"]);
+  assert.equal(mods["esm-lib/extra"].isThing(mods["esm-lib"].default()), true);
+  // A CommonJS package is a namespace whose default export is module.exports, as Node gives it to `import`.
+  assert.equal(mods["cjs-lib"].__esModule, true);
+  assert.equal(mods["cjs-lib"].default("a"), "[a]");
+  // The overlay and the addon import the same file of dual-lib, so the bundle has one Base.
+  assert.equal(new mods["dual-lib/addon"].Addon() instanceof mods["dual-lib"].Base, true);
+});
+
+test("check names the overlay imports that the stage cannot load", (t) => {
+  const dir = vendorPlugin(t, "bad_imports");
+  const manifestFile = path.join(dir, "manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf-8"));
+  fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, min_host_version: "5.4.0", dependencies: { fuse_ui: ">=2.0.0" } }));
+  write(
+    path.join(dir, "Overlay.vue"),
+    [
+      "<script setup>",
+      'import pad from "cjs-lib";',
+      'import Button from "fuse_ui/ui/eButton.vue";',
+      'import Map from "minimap/ui/Map.vue";',
+      'import fs from "node:fs";',
+      'import path from "path";',
+      "</script>",
+    ].join("\n"),
+  );
+  const r = run(["check"], dir);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Overlay\.vue imports 'minimap\/ui\/Map\.vue', which is not .*add 'minimap' to "dependencies"/);
+  assert.match(r.out, /Overlay\.vue imports 'node:fs'\. The stage is a browser page/);
+  assert.match(r.out, /Overlay\.vue imports 'path'\. The stage is a browser page/);
+  assert.match(r.out, /"min_host_version": "5\.5\.0"/);
+  assert.doesNotMatch(r.out, /fuse_ui/);
+  assert.doesNotMatch(r.out, /cjs-lib/);
+});
+
+test("a declared npm module that is not installed fails the pack with the install step", (t) => {
+  const dir = vendorPlugin(t, "not_installed");
+  fs.rmSync(path.join(dir, "node_modules", "cjs-lib"), { recursive: true });
+  write(path.join(dir, "Overlay.vue"), '<script setup>\nimport pad from "cjs-lib";\n</script>\n');
+  const r = run(["pack"], dir);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /Could not resolve "cjs-lib"/);
+  assert.match(r.out, /cjs-lib is in .*package\.json but is not installed\. Run: npm install/);
+});

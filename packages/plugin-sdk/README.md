@@ -57,6 +57,34 @@ Each saved change packs the plugin again. When the pack fails, `dev` shows the e
 
 While FUSE walks a first-time plugin setup, a new archive waits. FUSE loads it when the setup ends. A new plugin, one that FUSE did not load before, reloads all plugins.
 
+## npm packages in overlays
+
+Overlay files can import npm packages. Install the package, then import it in a `.vue` or `.mjs` file:
+
+```
+npm install three
+```
+
+```vue
+<script setup lang="ts">
+import { Scene } from "three";
+</script>
+```
+
+`pack` finds the imports of the overlay files. It puts each package that `package.json` names into one bundle in `vendor/`. The stage loads the bundle once, and all overlays of the plugin use it. Two modules of one package share one copy of it, so `instanceof` works across them.
+
+The stage resolves a bare import in this order:
+
+1. `vue`, `motion-v`, `@rive-app/canvas`, `chart.js` and `chart.js/auto` come from FUSE. They never go into the bundle.
+2. A package in the bundle of the plugin that holds the importing file.
+3. A file of another plugin, as `<plugin_id>/<path>`. Name that plugin in the `dependencies` of `manifest.json`.
+
+`pack` and `check` warn about an import that the stage cannot load: a package that `package.json` does not name, a plugin that the manifest does not name, or a Node built-in module such as `node:fs`. FUSE loads `vendor/` from version 5.5.0, so set `"min_host_version": "5.5.0"`.
+
+The bundle is a browser build. A package that uses Node APIs, or that loads files next to itself through `import.meta.url`, does not work in an overlay.
+
+The bundle comes from the archive, also when **Overlay live reload** reads the overlay files from the source folder. After you add a package, pack the plugin again: `npm run dev` with **Plugin reload** does this for you.
+
 ## TypeScript
 
 ```json
@@ -86,9 +114,10 @@ A dir that holds a `manifest.json` is one plugin. In a dir without one, each sub
 - `.vue` files in the plugin root ship.
 - Other folders ship only their `.vue`, `.mjs`, `.css` and `.riv` files.
 - `node_modules`, `tools`, `test`, `tests`, folders that start with `.`, and the output folder never ship.
+- The npm packages that the overlay files import go into `vendor/`. See [npm packages in overlays](#npm-packages-in-overlays).
 - A new archive replaces the other archives of the same plugin in the output folder. With two archives of one plugin, FUSE loads only one, and that can be the older version.
 
-`check` exits with 1 when it finds a problem, so it can run in CI.
+`check` checks the manifest and the overlay imports. It exits with 1 when it finds a problem, so it can run in CI.
 
 ## Manifest schema
 
