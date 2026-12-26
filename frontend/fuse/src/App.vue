@@ -164,6 +164,23 @@ function handleUpdateError({ message }: { message: string }) {
     })
 }
 
+function handleAgentCrashed({ code, signal }: { code: number | null; signal: string | null }) {
+    // The runtime exits with code 0 when the user quits it with its own hotkey.
+    if (code === 0) return
+    showNotification({
+        title: t('applaunch.notifications.crashedTitle'),
+        message: t('applaunch.notifications.crashedMessage', { code: String(code ?? signal ?? '-') }),
+        type: 'error',
+    })
+}
+
+function handleFuseStalled() {
+    showNotification({
+        title: t('applaunch.notifications.stalledTitle'),
+        message: t('applaunch.notifications.stalledMessage'),
+        type: 'error',
+    })
+}
 
 function watchGameConfig() {
     appStore.watchGameConfig((cfg) => {
@@ -210,6 +227,8 @@ watch(() => appStore.licenseAccepted, async (accepted) => {
     eventBus.on('update:downloading', handleUpdateDownloading)
     eventBus.on('update:installed', handleUpdateInstalled)
     eventBus.on('update:error', handleUpdateError)
+    eventBus.on('agent:crashed', handleAgentCrashed)
+    eventBus.on('fuse:stalled', handleFuseStalled)
 
     try {
         // Logged-In? YES routes itself (main, or onboarding when incomplete).
@@ -235,6 +254,8 @@ onUnmounted(() => {
     eventBus.off('update:downloading', handleUpdateDownloading)
     eventBus.off('update:installed', handleUpdateInstalled)
     eventBus.off('update:error', handleUpdateError)
+    eventBus.off('agent:crashed', handleAgentCrashed)
+    eventBus.off('fuse:stalled', handleFuseStalled)
     appStore.unwatchGameConfig()
 })
 </script>
