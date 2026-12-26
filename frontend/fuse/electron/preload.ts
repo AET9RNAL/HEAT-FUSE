@@ -75,6 +75,8 @@ exposeApp('appAPI', {
   onResumed: (cb: () => void) => ipcRenderer.on('app:resumed', cb),
   onDeepLink: (cb: (route: string, params: Record<string, string>) => void) =>
     ipcRenderer.on('app:deep-link', (_event, route, params) => cb(route, params)),
+  setDiagnosticsConsent: (allowed: boolean): Promise<void> =>
+    ipcRenderer.invoke('app:set-diagnostics-consent', allowed),
   setAutostart: (value: boolean): Promise<void> =>
     ipcRenderer.invoke('app:set-autostart', value),
   setMinimizeToTrayOnStart: (value: boolean): Promise<void> =>

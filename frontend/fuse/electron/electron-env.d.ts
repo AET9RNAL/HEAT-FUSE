@@ -102,6 +102,7 @@ interface Window {
   appAPI: {
     onSuspended: (cb: () => void) => void
     onResumed: (cb: () => void) => void
+    setDiagnosticsConsent: (allowed: boolean) => Promise<void>
     setAutostart: (value: boolean) => Promise<void>
     setMinimizeToTrayOnStart: (value: boolean) => Promise<void>
     applyMinimizeToTrayOnStart: () => Promise<void>

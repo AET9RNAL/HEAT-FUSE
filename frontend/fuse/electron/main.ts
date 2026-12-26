@@ -1,7 +1,28 @@
 import { app, BrowserWindow, Tray, Menu, nativeImage, safeStorage, powerMonitor, shell, dialog, protocol, net } from 'electron'
 import * as Sentry from '@sentry/electron/main'
+
+type SentryTransport = ReturnType<ReturnType<typeof Sentry.makeElectronOfflineTransport>>
+
+// The App window sends the diagnostics setting after its store loads. Until then, and while the setting is
+// off, the transport drops each envelope, which covers events, sessions and crash dumps. Renderer events reach
+// Sentry through this process, so this one gate covers them too. The inner gate wraps the disk queue, so a
+// report that waits in the queue is dropped if the setting is off when the queue sends it.
+let diagnosticsConsent = false
+function gated<T>(make: (options: T) => SentryTransport): (options: T) => SentryTransport {
+  return (options) => {
+    const base = make(options)
+    return {
+      send: (envelope) => (diagnosticsConsent ? base.send(envelope) : Promise.resolve({})),
+      flush: (timeout) => base.flush(timeout),
+    }
+  }
+}
+
 if (import.meta.env.VITE_SENTRY_DSN) {
-  Sentry.init({ dsn: import.meta.env.VITE_SENTRY_DSN as string })
+  Sentry.init({
+    dsn: import.meta.env.VITE_SENTRY_DSN as string,
+    transport: gated(Sentry.makeElectronOfflineTransport(gated(Sentry.makeElectronTransport))),
+  })
 }
 import { autoUpdater } from 'electron-updater'
 import { spawn, execFile, type ChildProcess } from 'node:child_process'
@@ -1655,6 +1676,10 @@ app.whenReady().then(() => {
 
 
   handleIpc('stage:displays:set', (_event, list: unknown) => setSavedDisplays(list))
+
+  handleIpc('app:set-diagnostics-consent', (_event, allowed: unknown) => {
+    diagnosticsConsent = allowed === true
+  })
 
   handleIpc('app:set-autostart', (_event, value: boolean) => {
     app.setLoginItemSettings({ openAtLogin: value })
