@@ -124,7 +124,11 @@
       "noGamePathTitle": "Нужен путь к игре",
       "noGamePathMessage": "Перед запуском выберите правильную папку игры.",
       "portMismatchTitle": "Неверный порт отладчика игры",
-      "portMismatchMessage": "Игра использует порт {filePort}, а FUSE ждёт {appPort}. Примените конфигурацию игры ещё раз."
+      "portMismatchMessage": "Игра использует порт {filePort}, а FUSE ждёт {appPort}. Примените конфигурацию игры ещё раз.",
+      "crashedTitle": "FUSE остановлен",
+      "crashedMessage": "FUSE остановился с кодом выхода {code}. Прочитайте журнал в консоли, затем запустите FUSE снова.",
+      "stalledTitle": "Связь с FUSE потеряна",
+      "stalledMessage": "App не может снова подключиться к FUSE. Остановите FUSE, затем запустите его снова."
     }
   },
   "appsettings": {

@@ -124,7 +124,11 @@
       "noGamePathTitle": "Game Path Required",
       "noGamePathMessage": "Select a valid game directory before launching.",
       "portMismatchTitle": "Wrong Game Debugger Port",
-      "portMismatchMessage": "The game uses port {filePort}, FUSE expects {appPort}. Apply the game configuration again."
+      "portMismatchMessage": "The game uses port {filePort}, FUSE expects {appPort}. Apply the game configuration again.",
+      "crashedTitle": "FUSE Stopped",
+      "crashedMessage": "FUSE stopped with exit code {code}. Read the log in the console, then launch FUSE again.",
+      "stalledTitle": "Connection to FUSE Lost",
+      "stalledMessage": "The App cannot connect to FUSE again. Stop FUSE, then launch it again."
     }
   },
   "appsettings": {

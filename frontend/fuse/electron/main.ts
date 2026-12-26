@@ -1,8 +1,4 @@
-import { app, BrowserWindow, Tray, Menu, nativeImage, safeStorage, powerMonitor, shell, dialog, protocol, net } from 'electron'
-import * as Sentry from '@sentry/electron/main'
-if (import.meta.env.VITE_SENTRY_DSN) {
-  Sentry.init({ dsn: import.meta.env.VITE_SENTRY_DSN as string })
-}
+import { app, BrowserWindow, Tray, Menu, nativeImage, safeStorage, powerMonitor, shell, dialog, net } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { spawn, execFile, type ChildProcess } from 'node:child_process'
 import os from 'node:os'
@@ -46,8 +42,6 @@ const PATHS: Record<string, string> = {
   // Never the install folder: it holds the runtime's own code.
   fileBrowser: IS_DEV ? path.join(REPO_ROOT, 'backend')
                       : USER_DATA_DIR,
-  pluginsCore: IS_DEV ? path.join(REPO_ROOT, 'backend', 'fuse', 'plugins')
-                      : path.join(USER_DATA_DIR, 'plugins'),
   pluginsUser: IS_DEV ? path.join(REPO_ROOT, 'plugins-dist')
                       : path.join(USER_DATA_DIR, 'plugins'),
   runtimeEntry: IS_DEV ? path.join(REPO_ROOT, 'runtime', 'dist', 'index.js')
@@ -56,7 +50,6 @@ const PATHS: Record<string, string> = {
                       : path.join(process.resourcesPath, 'icon.png'),
   fileTypeIco: IS_DEV ? path.join(__dirname, '..', 'src', 'assets', 'fuse_filetype.ico')
                       : path.join(process.resourcesPath, 'fuse_filetype.ico'),
-  backendExe:  path.join(process.resourcesPath, 'fuse-backend.dist', 'fuse-backend.exe'),
   preload:     path.join(__dirname, 'preload.mjs'),
 }
 
@@ -696,7 +689,8 @@ function connectDiscord() {
   client.on('ready', () => {
     discordReady = true
     if (pendingActivity) {
-      void client.setActivity(pendingActivity as DiscordRPC.Presence)
+      const activity = pendingActivity
+      callDiscord('setActivity', () => client.setActivity(activity as DiscordRPC.Presence))
     }
   })
 
@@ -731,22 +725,32 @@ function disconnectDiscord() {
     discordReconnectTimer = null
   }
   if (discordClient) {
-    try {
-      const p = discordClient.destroy() as unknown as Promise<void> | void
-      if (p && typeof (p as Promise<void>).then === 'function') {
-        (p as Promise<void>).catch(() => { /* ignore */ })
-      }
-    } catch { /* ignore */ }
+    // A pipe that Discord already closed rejects here, and closed is the state we want.
+    discordClient.destroy().catch(() => {})
     discordClient = null
   }
   discordReady = false
+}
+
+// setActivity throws a RangeError at once for a bad timestamp, and each call returns a promise
+// that rejects when Discord closes the pipe. A try/catch alone does not see the rejection, which
+// then goes to the main process as an unhandledRejection. Handle both. After a Discord restart the
+// `disconnected` handler reconnects.
+function callDiscord(call: string, run: () => Promise<unknown>): void {
+  const fail = (e: unknown) => console.warn(`[discord] ${call} failed:`, e instanceof Error ? e.message : String(e))
+  try {
+    run().catch(fail)
+  } catch (e) {
+    fail(e)
+  }
 }
 
 function applyDiscordActivity(activity: DiscordActivity | null) {
   if (!activity) {
     pendingActivity = null
     if (discordClient && discordReady) {
-      try { void discordClient.clearActivity() } catch { /* ignore */ }
+      const client = discordClient
+      callDiscord('clearActivity', () => client.clearActivity())
     }
     return
   }
@@ -759,7 +763,8 @@ function applyDiscordActivity(activity: DiscordActivity | null) {
   }
   pendingActivity = normalized
   if (discordClient && discordReady) {
-    try { void discordClient.setActivity(normalized as DiscordRPC.Presence) } catch { /* ignore */ }
+    const client = discordClient
+    callDiscord('setActivity', () => client.setActivity(normalized as DiscordRPC.Presence))
   }
 }
 
@@ -941,7 +946,6 @@ function createWindow() {
           " https://*.supabase.co wss://*.supabase.co" +
           " https://*.betterstackdata.com" +
           " https://us.i.posthog.com https://us-assets.i.posthog.com" +
-          " sentry-ipc:" +
           " https://unpkg.com;" +
           ` frame-src ${VITE_DEV_SERVER_URL ? 'http://localhost:*' : "'none'"};` +
           " object-src 'none';" +
@@ -998,10 +1002,6 @@ app.on('activate', () => {
   }
 })
 
-
-protocol.registerSchemesAsPrivileged([
-  { scheme: 'sentry-ipc', privileges: { standard: true, secure: true, corsEnabled: true, supportFetchAPI: true } },
-])
 
 if (process.defaultApp) {
   if (process.argv.length >= 2) {

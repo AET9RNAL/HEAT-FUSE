@@ -124,7 +124,11 @@
       "noGamePathTitle": "Chemin du jeu requis",
       "noGamePathMessage": "Sélectionnez un dossier de jeu valide avant de lancer.",
       "portMismatchTitle": "Mauvais port de débogage du jeu",
-      "portMismatchMessage": "Le jeu utilise le port {filePort}, FUSE attend {appPort}. Appliquez de nouveau la configuration du jeu."
+      "portMismatchMessage": "Le jeu utilise le port {filePort}, FUSE attend {appPort}. Appliquez de nouveau la configuration du jeu.",
+      "crashedTitle": "FUSE s'est arrêté",
+      "crashedMessage": "FUSE s'est arrêté avec le code de sortie {code}. Lisez le journal dans la console, puis relancez FUSE.",
+      "stalledTitle": "Connexion à FUSE perdue",
+      "stalledMessage": "L'App ne peut plus se connecter à FUSE. Arrêtez FUSE, puis relancez-le."
     }
   },
   "appsettings": {

@@ -13,6 +13,7 @@ dist-ssr
 dist-electron
 release
 *.local
+*.tsbuildinfo
 
 # Editor directories and files
 .vscode/*
@@ -25,7 +26,15 @@ release
 *.sln
 *.sw?
 
-supabase/
+# The App and the registry worker import the two shared rule files.
+# The rest of the Supabase project is not tracked.
+supabase/*
+!supabase/functions/
+supabase/functions/*
+!supabase/functions/_shared/
+supabase/functions/_shared/*
+!supabase/functions/_shared/semver.ts
+!supabase/functions/_shared/slug.ts
 backend/data/configs
 
 # Node binary for plugin processes, fetched by scripts/fetch-plugin-node.cjs

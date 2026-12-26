@@ -118,7 +118,11 @@ Some overlays calibrate in two stages: first the 3rd-person position, then the 1
 
 ### Manual way:
 
-Drop any `.fuse` file into the `plugins/` folder inside the FUSE install directory. The launcher scans it automatically on every launch. Use the **HOME** tab in the launcher to enable or disable individual plugins, or configure via context menu next to toggle.
+1. Stop FUSE.
+2. Copy the `.fuse` file into the plugins folder: `%APPDATA%\fuse\plugins`. To open the folder from the App, open the menu next to an installed plugin on the **HOME** tab and select **Show in Explorer**.
+3. Start FUSE. FUSE reads the plugins folder each time it starts.
+
+Use the **HOME** tab to turn a plugin on or off. To configure a plugin, use the menu next to its switch.
 
 ---
 
@@ -355,6 +359,7 @@ Each plugin ships a `manifest.json` at the package root:
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/AET9RNAL/HEAT-FUSE/main/runtime/schema/manifest.schema.json",
   "plugin_id": "my_plugin",
   "name": "My Plugin",
   "version": "1.0.0",
@@ -372,6 +377,8 @@ Each plugin ships a `manifest.json` at the package root:
   "default_config": { "opacity": 200 }
 }
 ```
+
+The `$schema` line gives autocomplete and checks in editors that read JSON Schema, such as VS Code. The schema is in `runtime/schema/manifest.schema.json`. When the runtime loads a plugin, it writes a warning to the log for a field with the wrong type or a misspelt field name. The plugin still loads.
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -1247,8 +1254,8 @@ Legacy aliases remain readable for old plugins: `multiplayer_vehicle_health`, `m
 
 ## Developing Plugins
 
-1. Run `npm install` in `frontend/fuse`, and `npm install --prefix plugins-src` for the libraries that plugins import.
-2. Run `npm run dev` in `frontend/fuse`. It builds the runtime (and installs its packages the first time), downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App.
+1. Run `npm install` in `frontend/fuse`.
+2. Run `npm run dev` in `frontend/fuse`. It builds the runtime, downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App. The first run also installs the packages of `runtime` and `plugins-src`.
 3. After a change to plugin code (`plugin.ts` and the modules it imports), run `npm run pack:plugins`. Then press `Ctrl+R` to reload all plugins.
 4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`, and the stage reloads the overlay.
 

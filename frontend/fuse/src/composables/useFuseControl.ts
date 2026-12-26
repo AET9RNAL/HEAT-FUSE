@@ -33,30 +33,43 @@ function _setState(s: FuseState, err: string | null = null) {
     fuseError.value = err
 }
 
+function _errorText(e: unknown): string {
+    return e instanceof Error ? e.message : String(e)
+}
+
+/**
+ * Sends one App setting to the runtime. A failed push leaves the runtime on the old value until
+ * the next change, so the failure goes to the log. send() resolves with a JSON-RPC error object
+ * and rejects only when the socket is closed or the call times out, so check both.
+ */
+function _push(method: string, params: Record<string, unknown>): void {
+    if (fuseState.value !== 'running') return
+    const fail = (error: string) => logger.warn(`FUSE: ${method} failed`, { error })
+    useFuseConnection().send(method, params).then(
+        (resp) => {
+            const err = resp['error'] as { message?: string } | undefined
+            if (err) fail(err.message ?? JSON.stringify(err))
+        },
+        (e: unknown) => fail(_errorText(e)),
+    )
+}
+
 /** The runtime relays the master level to the stage window; it holds no copy between launches. */
 function _sendAudioMaster() {
-    if (fuseState.value !== 'running') return
     const appStore = useAppStore()
-    const { send } = useFuseConnection()
-    void send('audio.setMaster', { volume: appStore.audioVolume / 100, muted: appStore.audioMuted }).catch(() => {})
+    _push('audio.setMaster', { volume: appStore.audioVolume / 100, muted: appStore.audioMuted })
 }
 
 /** Same for the stage's performance widget: sent on connect and on every change. */
 function _sendStageSettings() {
-    if (fuseState.value !== 'running') return
-    const appStore = useAppStore()
-    const { send } = useFuseConnection()
-    void send('stage.setPerfWidget', { enabled: appStore.stagePerfWidget }).catch(() => {})
+    _push('stage.setPerfWidget', { enabled: useAppStore().stagePerfWidget })
 }
 
 const STAGE_TOUR_ID = 'stage-intro'
 
 /** The App keeps "seen" for the stage tour. The runtime relays the request to the stage window. */
 function _sendStageTour() {
-    if (fuseState.value !== 'running') return
-    const appStore = useAppStore()
-    const { send } = useFuseConnection()
-    void send('stage.setTour', { show: !appStore.ftueSeen.includes(STAGE_TOUR_ID) }).catch(() => {})
+    _push('stage.setTour', { show: !useAppStore().ftueSeen.includes(STAGE_TOUR_ID) })
 }
 
 function _markStageTourSeen() {
@@ -72,10 +85,7 @@ function replayStageTour() {
 
 /** Plugins read the App's language through the runtime's `language` service. */
 function _sendAppLanguage() {
-    if (fuseState.value !== 'running') return
-    const appStore = useAppStore()
-    const { send } = useFuseConnection()
-    void send('app.setLanguage', { language: appStore.appLanguage }).catch(() => {})
+    _push('app.setLanguage', { language: useAppStore().appLanguage })
 }
 
 /**
@@ -83,16 +93,14 @@ function _sendAppLanguage() {
  * through the runtime's `game_config` service
  */
 function _sendGameConfig() {
-    if (fuseState.value !== 'running') return
     const appStore = useAppStore()
-    const { send } = useFuseConnection()
-    void send('app.setGameConfig', {
+    _push('app.setGameConfig', {
         port: appStore.cdpPort,
         enabled: appStore.gameConfigEnabled === true,
         valid: appStore.gameConfigValid,
         gameRunning: appStore.gameRunning,
         dirs: { ...appStore.gameDirPaths },
-    }).catch(() => {})
+    })
 }
 
 // ── Start / stop ───────────────────────────────────────────────────────────
@@ -190,7 +198,7 @@ async function startFuse(): Promise<boolean> {
 
         _setState('running')
         // The App connects after the runtime hydrated its plugins, so it asks for the apps once.
-        void useAppsStore().refresh().catch(() => {})
+        useAppsStore().refresh().catch((e: unknown) => logger.warn('FUSE: app.list failed', { error: _errorText(e) }))
         _sendAudioMaster()
         _sendStageSettings()
         _sendStageTour()
@@ -286,18 +294,16 @@ export function useFuseControl() {
             if (appStore.startWithGame) appStore.enableFuse = false
         })
         window.gameProcessAPI?.onFocusChanged((inFocus: boolean) => {
-            if (!appStore.hideOnFocusLoss || fuseState.value !== 'running') return
-            const { send } = useFuseConnection()
-            void send('overlay.setVisible', { visible: inFocus }).catch(() => {})
+            if (!appStore.hideOnFocusLoss) return
+            _push('overlay.setVisible', { visible: inFocus })
         })
 
         // Disabling focus-hiding stops the watcher, which would otherwise leave
         // overlays stuck hidden f the game
         // wasn't focused. Restore visibility when the feature is turned off.
         watch(() => appStore.hideOnFocusLoss, (enabled) => {
-            if (enabled || fuseState.value !== 'running') return
-            const { send } = useFuseConnection()
-            void send('overlay.setVisible', { visible: true }).catch(() => {})
+            if (enabled) return
+            _push('overlay.setVisible', { visible: true })
         })
 
         watch(() => [appStore.audioVolume, appStore.audioMuted], _sendAudioMaster)
