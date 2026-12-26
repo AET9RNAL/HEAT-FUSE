@@ -1038,9 +1038,19 @@
       },
       "reloadWarningTitle": "Reload Required",
       "reloadWarningMessage": "Plugin changes may not apply until you reload with Ctrl+R or restart FUSE.",
-      "deleteConfirm": "Move {name} to the Recycle Bin?",
-      "deleteConfirmDependents": "Move {name} to the Recycle Bin? {plugins} need it and stop at the next FUSE start.",
-      "deleteFailedTitle": "Delete Failed",
+      "delete": {
+        "title": "Delete plugin",
+        "dependents": "Skipped at next start",
+        "via": "via {name}",
+        "alone": "No other plugin needs it",
+        "stops": "Active plugins stop when FUSE restarts",
+        "failed": "FUSE could not move the file.",
+        "count": "{count} plugins",
+        "countOne": "1 plugin",
+        "hold1": "HOLD",
+        "hold2": "KEEP HOLDING",
+        "hold3": "DELETING"
+      },
       "tabBlocked": "Not available until the plugin runs again.",
       "config": {
         "tab": "Config",

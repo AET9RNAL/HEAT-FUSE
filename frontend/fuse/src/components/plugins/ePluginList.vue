@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import ePlugin from './ePlugin.vue'
+import ePluginDelete from './ePluginDelete.vue'
 import eCheckbox from '../inputs/eCheckbox.vue'
 import { configBlock, usePluginsStore, type PluginRecord } from '../../stores/plugins'
 import { useRegistryStore } from '../../stores/registry'
@@ -144,33 +145,10 @@ function menuOptionsFor(pluginId: string): MenuOption[] {
   return options
 }
 
+const deleting = ref<PluginRecord | null>(null)
+
 function confirmDelete(plugin: PluginRecord) {
-  const filePath = plugin.filePath
-  if (!filePath) return
-  // A plugin that requires the deleted one stops at the next FUSE start, so the user must know which.
-  const dependents = store.plugins
-    .filter(p => p.plugin_id !== plugin.plugin_id && p.dependencies?.includes(plugin.plugin_id))
-    .map(p => p.name)
-  eventBus.emit('modal:pending', {
-    label: dependents.length
-      ? t('components.plugin.deleteConfirmDependents', { name: plugin.name, plugins: dependents.join(', ') })
-      : t('components.plugin.deleteConfirm', { name: plugin.name }),
-    saveLabel: t('components.plugin.menu.delete'),
-    cancelLabel: t('common.cancel'),
-    onConfirm: async () => {
-      const result = await window.pluginsAPI.deleteFile(filePath)
-      if (!result.success) {
-        eventBus.emit('notification', {
-          title: t('components.plugin.deleteFailedTitle'),
-          message: result.error ?? '',
-          type: 'error',
-        })
-        return
-      }
-      store.remove(plugin.plugin_id)
-      await registry.refreshInstalled()
-    },
-  })
+  if (plugin.filePath) deleting.value = plugin
 }
 
 onMounted(() => void registry.refreshInstalled())
@@ -216,6 +194,7 @@ onMounted(() => void registry.refreshInstalled())
       </div>
 
     </div>
+    <ePluginDelete :plugin="deleting" @close="deleting = null" />
   </div>
 </template>
 
