@@ -1041,6 +1041,19 @@
       },
       "reloadWarningTitle": "Rechargement requis",
       "reloadWarningMessage": "Les changements de plugin peuvent ne pas s'appliquer avant un rechargement avec Ctrl+R ou un redémarrage de FUSE.",
+      "delete": {
+        "title": "Supprimer le plugin",
+        "dependents": "Ignorés au prochain démarrage",
+        "via": "via {name}",
+        "alone": "Aucun autre plugin n'en a besoin",
+        "stops": "Les plugins actifs s'arrêtent au redémarrage de FUSE",
+        "failed": "FUSE n'a pas pu déplacer le fichier.",
+        "count": "{count} plugins",
+        "countOne": "1 plugin",
+        "hold1": "MAINTENEZ",
+        "hold2": "ENCORE",
+        "hold3": "SUPPRESSION"
+      },
       "tabBlocked": "Indisponible jusqu'à ce que le plugin tourne de nouveau.",
       "config": {
         "tab": "Config",

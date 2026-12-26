@@ -165,6 +165,19 @@ export interface TranslationSchema {
             }
             reloadWarningTitle: string
             reloadWarningMessage: string
+            delete: {
+                title: string
+                dependents: string
+                via: string
+                alone: string
+                stops: string
+                failed: string
+                count: string
+                countOne: string
+                hold1: string
+                hold2: string
+                hold3: string
+            }
         }
         releaseNotes: {
             title: string
