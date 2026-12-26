@@ -15,6 +15,7 @@ fuseadmin/
 # Node runtime port — build artifacts
 runtime/dist/
 runtime/node_modules/
+runtime/sdk-docs/
 
 # Libraries plugins import, installed from plugins-src/package.json
 plugins-src/node_modules/

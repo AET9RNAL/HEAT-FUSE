@@ -1,9 +1,12 @@
 /**
  * Public plugin SDK surface - published as `@fuse/plugin-sdk`. Plugin authors
  * import their base class, context type, and helper classes from here.
+ *
+ * @module @fuse/plugin-sdk
  */
 export { FusePlugin } from "./plugin.js";
 export type { FuseContext, HostView, HostState, TeardownReason } from "./plugin.js";
+export type { Logger } from "../log.js";
 export { HotkeyRegistryView } from "./hotkeys.js";
 export type { BindingInfo, HoldHandlers, PluginHotkeys } from "./hotkeys.js";
 export type { KeyboardService } from "./keyboard.js";
