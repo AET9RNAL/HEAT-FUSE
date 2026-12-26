@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { RiveOverlayController, type OverlayInput } from "../rive";
-import { overlayBus, assetBase } from "../overlayClient";
+import { overlayBus, assetBase, overlayShown } from "../overlayClient";
 import type { OverlayDescriptor } from "../types";
 
 const props = defineProps<{ descriptor: OverlayDescriptor }>();
+const shown = computed(() => overlayShown(props.descriptor));
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 let ctrl: RiveOverlayController | null = null;
@@ -44,6 +45,7 @@ onMounted(async () => {
       viewModel: props.descriptor.viewModel,
       onError: (m) => console.error(`[overlay ${overlayId}] rive: ${m} (${assetUrl}, ${size.w}x${size.h})`),
     });
+    ctrl.setRendering(shown.value);
     if (disposed) {
       ctrl.destroy();
       ctrl = null;
@@ -63,6 +65,9 @@ watch(
   () => ctrl?.resize(),
   { flush: "post" },
 );
+
+// After the DOM update, so that the first frame draws into a canvas that has its box again.
+watch(shown, (on) => ctrl?.setRendering(on), { flush: "post" });
 
 onBeforeUnmount(() => {
   disposed = true;
