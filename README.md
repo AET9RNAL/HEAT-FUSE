@@ -392,7 +392,7 @@ The `$schema` line gives autocomplete and checks in editors that read JSON Schem
 | `description` | no | Short summary. |
 | `homepage`, `tags` | no | Sent to the App with the plugin list. |
 | `core` | no | `true` marks a core plugin. Core plugins load before user plugins and get dangerous scopes without a prompt. |
-| `min_host_version` | yes, with `override` | Lowest runtime version (current: `5.2.0`, which added custom title bars. `5.1.0` added apps). The runtime skips an incompatible plugin. |
+| `min_host_version` | yes, with `override` | Lowest runtime version. The [SDK changelog](runtime/src/sdk/CHANGELOG.md) gives the current version and what each version added. The runtime skips an incompatible plugin. |
 | `game_versions` | yes, with `override` | The game versions the plugin fits, as X.Y.Z values: `["1.2.2"]`. The upload form takes them from the manifest. |
 | `dependencies` | no | Required plugin ids: a list, or `{ "id": ">=1.0" }` with `>=`, `<=`, `==`, `>`, `<` or `*`. Providers load before consumers. |
 | `optional_dependencies` | no | Soft load-order hints. A missing plugin does not block loading. |
@@ -517,6 +517,8 @@ Plugins start one at a time, in order, when the first client authenticates. For 
 ---
 
 ## Core APIs
+
+This section explains the APIs. For each type and member of `@fuse/plugin-sdk`, make the API reference from the SDK types. Run `npm run docs` in `runtime`, then open `runtime/sdk-docs/index.html`. The [SDK changelog](runtime/src/sdk/CHANGELOG.md) gives the changes in each runtime version.
 
 ### FuseContext
 

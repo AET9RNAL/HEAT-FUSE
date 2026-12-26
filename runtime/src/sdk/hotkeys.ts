@@ -254,6 +254,7 @@ export class HotkeyRegistry {
 
 /** Per-plugin proxy that pre-fills `owner` on every register call. */
 export class HotkeyRegistryView implements PluginHotkeys {
+  /** @internal The host makes the view of each plugin. */
   constructor(
     private registry: HotkeyRegistry,
     private owner: string,
