@@ -25,8 +25,11 @@ import { ElectronBridge } from "./ElectronBridge.js";
 import { StageMeter } from "./stageMeter.js";
 import { resolvePluginNode, type PluginNode } from "./pluginNode.js";
 import { DevWatcher } from "./devWatch.js";
+import { DevSources } from "./devSources.js";
+import { ArchiveWatcher } from "./archiveWatch.js";
+import { changedFiles, isStageCode, sameRuntime, withDependents } from "./pluginReload.js";
 import { GameProbe } from "./gameProbe.js";
-import { discover } from "./discovery.js";
+import { discover, pruneCacheFor, scanArchive, USER_PLUGINS_DIR } from "./discovery.js";
 import { OverrideHub } from "./OverrideHub.js";
 import { resolveLoadOrder } from "./resolver.js";
 import { PluginState } from "./types.js";
@@ -39,8 +42,11 @@ import type { HostState, TeardownReason } from "../sdk/plugin.js";
 import { HotkeyInput, type MouseCallback } from "../input/hotkeys.js";
 import type { PluginHydration, RuntimeBridge, WsServer } from "../server/WsServer.js";
 
-/** 5.1.0: manifest `apps` and `lifecycle`, `ctx.apps`. 5.4.0: apply.json project ops `put`, `add` and `drop`. */
-export const HOST_VERSION = "5.4.0";
+/**
+ * 5.1.0: manifest `apps` and `lifecycle`, `ctx.apps`. 5.4.0: apply.json project ops `put`, `add` and `drop`.
+ * 5.5.0: developer mode, with overlay live reload from a source folder and the reload of one plugin.
+ */
+export const HOST_VERSION = "5.5.0";
 const HOST_CONFIG_FILENAME = "fuse_host.json";
 // Also the action names the app's keybind settings and hotkey_overrides use.
 const LOCK_HOTKEY_LABEL = "Toggle Calibrate/Lock";
@@ -207,6 +213,13 @@ export class FuseHost implements RuntimeBridge {
   private server: WsServer;
   private input: HotkeyInput;
   private devWatcher: DevWatcher;
+  private devSources = new DevSources();
+  private archiveWatcher = new ArchiveWatcher(USER_PLUGINS_DIR, (file) => this.queueArchiveReload(file));
+  /** One-plugin reloads run one at a time, in the order the builds landed. */
+  private archiveReloads: Promise<void> = Promise.resolve();
+  /** Builds that landed while the setup walk or a full reload ran. They load when the walk ends. */
+  private deferredArchives = new Set<string>();
+  private fullReloadRunning = false;
   private pluginNode: PluginNode;
 
   private hostConfig = new ConfigManager(HOST_CONFIG_FILENAME);
@@ -249,7 +262,7 @@ export class FuseHost implements RuntimeBridge {
 
   constructor(server: WsServer, send: ((msg: Record<string, unknown>) => void) | null = null) {
     this.server = server;
-    this.overlayHub = new OverlayHub(server);
+    this.overlayHub = new OverlayHub(server, this.devSources);
     this.overlayHub.setHotkeyBridge({
       combo: (pluginId, action) => this.hotkeys.listBindings(pluginId).find((b) => b.label === action)?.combo,
       rebind: (pluginId, action, combo) => this.rpcHotkeyRebind({ plugin_id: pluginId, action, combo }).ok === true,
@@ -267,7 +280,7 @@ export class FuseHost implements RuntimeBridge {
       this.authorizeService(consumer, service, scope, owner, use),
     );
     this.audioHub = new AudioHub(server, (pluginId, rel) => this.overlayHub.resolveAsset(pluginId, rel));
-    this.devWatcher = new DevWatcher(server);
+    this.devWatcher = new DevWatcher(server, this.devSources);
     this.input = new HotkeyInput({
       onKey: (mods, key, pressed) => this.onKeyEvent(mods, key, pressed),
       onMouse: (x, y, button, pressed) => this.onMouseEvent(x, y, button, pressed),
@@ -419,6 +432,9 @@ export class FuseHost implements RuntimeBridge {
     // plugin's first window starts its process.
     this.overlayHub.clearPackages();
     for (const spec of ordered) this.overlayHub.registerPackage(spec.pluginId, `${spec.packageRoot}/assets`, spec.packageRoot);
+    // Plugins with no process serve overlay files too (UI libraries, app plugins before their first window).
+    this.devSources.rescan();
+    this.devWatcher.sync(ordered.map((s) => s.pluginId));
     this.setupPending = [...ordered];
     this.publishFrames();
     this.appHub.sync();
@@ -723,6 +739,21 @@ export class FuseHost implements RuntimeBridge {
   }
 
   async reloadPlugins(): Promise<void> {
+    // A one-plugin reload that runs now finishes first, because both replace processes and cache folders.
+    await this.archiveReloads;
+    await this.fullReload();
+  }
+
+  private async fullReload(): Promise<void> {
+    this.fullReloadRunning = true;
+    try {
+      await this.reloadAll();
+    } finally {
+      this.fullReloadRunning = false;
+    }
+  }
+
+  private async reloadAll(): Promise<void> {
     logger.info("FUSE: hot-reloading plugins...");
     this.setupPending = [];
     this.setupActive = null;
@@ -846,6 +877,7 @@ export class FuseHost implements RuntimeBridge {
       this.syncStates();
       this.events.emit("host_state_changed", { state: this._state, calib_stage: 1 });
       this.events.emit("host_ready", {});
+      this.flushDeferredArchives();
       return;
     }
 
@@ -1112,6 +1144,200 @@ export class FuseHost implements RuntimeBridge {
   }
 
   // ======================================================================
+  // Developer mode
+  // ======================================================================
+
+  /** The App's Developer settings: overlay live reload from a source folder, and plugin reload from the plugins folder. */
+  rpcDevSetMode(params: Record<string, unknown>): Record<string, unknown> {
+    const overlayReload = params.overlayReload === true;
+    const raw = typeof params.sourceDir === "string" ? params.sourceDir.trim() : "";
+    // A relative folder resolves against the working folder of the runtime, which the user does not see.
+    const sourceDir = raw && path.isAbsolute(raw) ? path.resolve(raw) : "";
+    if (this.devSources.configure(overlayReload, sourceDir)) {
+      this.devWatcher.sync(this.livePluginIds());
+      // Overlays load again, from the source folder or back from the archive.
+      this.server.broadcastOverlay({ type: "overlay:reload", rev: Date.now() });
+      const found = this.devSources.settingIds();
+      logger.info(
+        overlayReload && sourceDir
+          ? `dev mode: overlay live reload from ${sourceDir} (${found.length ? found.join(", ") : "no plugin folder"})`
+          : "dev mode: overlay live reload is off",
+      );
+    }
+    const pluginReload = params.pluginReload === true;
+    if (pluginReload) this.archiveWatcher.start();
+    else this.archiveWatcher.stop();
+    return { ok: true, overlayReload, sourceDir, pluginReload, plugins: this.devSources.settingIds() };
+  }
+
+  /** The plugins that are on. Their package roots are registered with the overlay hub. */
+  private livePluginIds(): string[] {
+    return [...this.discovered.keys()].filter((id) => {
+      const state = this.pluginStates.get(id);
+      return state !== PluginState.DISABLED && state !== PluginState.SKIPPED;
+    });
+  }
+
+  private queueArchiveReload(file: string): void {
+    this.archiveReloads = this.archiveReloads
+      .then(() => this.reloadArchive(file))
+      .catch((e) => logger.exception(`plugin reload: ${path.basename(file)} failed`, e));
+  }
+
+  private flushDeferredArchives(): void {
+    const files = [...this.deferredArchives];
+    this.deferredArchives.clear();
+    for (const file of files) this.queueArchiveReload(file);
+  }
+
+  /** The setup walk and a full reload own every process, so a one-plugin reload waits for them. */
+  private setupBusy(): boolean {
+    return (
+      this.fullReloadRunning ||
+      !this.dequeueStarted ||
+      this.setupActive !== null ||
+      this.setupPending.length > 0 ||
+      this.setupHeld
+    );
+  }
+
+  /** A build wrote `file` to the plugins folder. */
+  private async reloadArchive(file: string): Promise<void> {
+    if (this.quitting || !this.archiveWatcher.running) return;
+    if (this.setupBusy()) {
+      this.deferredArchives.add(file);
+      logger.info(`plugin reload: ${path.basename(file)} waits until plugin setup ends`);
+      return;
+    }
+    const spec = await scanArchive(file, (name, reason) =>
+      this.notifyLoadError(`archive-${name}`, `${name} couldn't be loaded`, reason),
+    );
+    if (!spec) return;
+    const prev = this.discovered.get(spec.pluginId);
+    if (!prev) {
+      logger.info(`plugin reload: ${spec.pluginId} is a new plugin, so all plugins reload`);
+      await this.fullReload();
+      return;
+    }
+    if (prev.checksum === spec.checksum) return;
+
+    const changed = changedFiles(prev.packageRoot, spec.packageRoot);
+    if (sameRuntime(prev, spec) && changed.every(isStageCode)) this.reloadStageFiles(prev, spec, changed);
+    else await this.reloadPluginTree(prev, spec);
+    this.pruneArchiveCache(spec.pluginId);
+  }
+
+  /** Only overlay code changed: the stage loads the new files, and the plugin process keeps running. */
+  private reloadStageFiles(prev: DiscoveredPlugin, spec: DiscoveredPlugin, changed: string[]): void {
+    const id = spec.pluginId;
+    // The process reports these when it starts. The process that reported them still runs.
+    spec.requiresCalibration = prev.requiresCalibration;
+    spec.calibrationStages = prev.calibrationStages;
+    this.discovered.set(id, spec);
+    const state = this.pluginStates.get(id);
+    if (state !== PluginState.DISABLED && state !== PluginState.SKIPPED) {
+      this.overlayHub.registerPackage(id, `${spec.packageRoot}/assets`, spec.packageRoot);
+    }
+    // OverrideHub reads the preset files from the package root.
+    if (spec.manifest.override) void this.overrides.sync([...this.discovered.values()]);
+    if (!changed.length) return;
+    // Overlay live reload sent the source files already when it covers the plugin.
+    if (!this.devSources.dirFor(id)) this.server.broadcastOverlay({ type: "overlay:reload", rev: Date.now() });
+    logger.info(`plugin reload: ${id} v${spec.version}, ${changed.length} overlay file(s) changed, process kept`);
+    this.notifyReloaded(spec, "Overlays updated.");
+  }
+
+  /** The manifest or the process code changed: the plugin and each plugin that depends on it start again. */
+  private async reloadPluginTree(prev: DiscoveredPlugin, spec: DiscoveredPlugin): Promise<void> {
+    const id = spec.pluginId;
+    const prevState = this.pluginStates.get(id);
+    const tree = withDependents(id, this.discovered.values());
+    // Consumers stop before the providers they call, as in stopAll.
+    const running = [...this.procs.values()].filter((p) => tree.has(p.pluginId)).reverse();
+    const restart = new Set(running.map((p) => p.pluginId));
+    for (const proc of running) {
+      this.procs.delete(proc.pluginId);
+      this.pluginStates.set(proc.pluginId, PluginState.PENDING);
+      this.notifyPluginStatusChanged(proc.pluginId, PluginState.PENDING);
+      await proc.teardown("restart");
+      this.releasePlugin(proc.pluginId);
+      this.appHub.onPluginStopped(proc.pluginId, false);
+    }
+
+    this.discovered.set(id, spec);
+    this.permissions.register(spec);
+    if (prev.manifest.override || spec.manifest.override) void this.overrides.sync([...this.discovered.values()]);
+    if (!this.pluginNode.netFlag && spec.manifest.permissions?.network) this.notifyNetworkUnenforced();
+    // A rebuild is a new try: the crash budget starts again.
+    this.crashes.delete(id);
+    if (prevState !== PluginState.DISABLED) {
+      const incompatible = compatIssue(spec.manifest, spec.name);
+      this.pluginStates.set(id, incompatible ? PluginState.SKIPPED : PluginState.PENDING);
+      if (incompatible) this.notifyLoadError(id, `${spec.name} skipped`, incompatible);
+    }
+
+    // The new version can need other plugins, or other versions of them.
+    const candidates = [...this.discovered.values()].filter((s) => {
+      const state = this.pluginStates.get(s.pluginId);
+      return state !== PluginState.DISABLED && state !== PluginState.SKIPPED;
+    });
+    const ordered = resolveLoadOrder(candidates, (s, reason) => {
+      if (tree.has(s.pluginId)) this.notifyLoadError(s.pluginId, `${s.name} skipped`, reason);
+    });
+    const orderedIds = new Set(ordered.map((s) => s.pluginId));
+    for (const s of candidates) {
+      if (!tree.has(s.pluginId) || orderedIds.has(s.pluginId)) continue;
+      this.pluginStates.set(s.pluginId, PluginState.SKIPPED);
+      this.notifyPluginStatusChanged(s.pluginId, PluginState.SKIPPED);
+    }
+
+    if (orderedIds.has(id)) this.overlayHub.registerPackage(id, `${spec.packageRoot}/assets`, spec.packageRoot);
+    this.publishFrames();
+    this.appHub.sync();
+    for (const s of ordered) {
+      if (s.pluginId === id) await this.startReloaded(s);
+      else if (restart.has(s.pluginId)) await this.restartPlugin(s.pluginId);
+    }
+    if (!orderedIds.has(id)) this.notifyPluginRegistered(spec, this.pluginStates.get(id) ?? PluginState.SKIPPED);
+    this.devWatcher.sync(this.livePluginIds());
+    // The stage keeps compiled overlay code by URL and revision, and the URLs stay the same.
+    this.server.broadcastOverlay({ type: "overlay:reload", rev: Date.now() });
+    logger.info(`plugin reload: ${id} v${spec.version} started again (${[...tree].join(", ")})`);
+    if (orderedIds.has(id)) this.notifyReloaded(spec, tree.size > 1 ? `Started again with ${tree.size - 1} dependent plugin(s).` : "Started again.");
+  }
+
+  /** The start that dequeueNextPlugin gives each kind of plugin, but in the current host state. */
+  private async startReloaded(spec: DiscoveredPlugin): Promise<void> {
+    if (spec.lifecycle === "app") {
+      // Its open windows start the process again.
+      this.idleAppPlugin(spec);
+      return;
+    }
+    if (!spec.hasRuntime) {
+      await this.permissions.ensureConsent(spec.pluginId);
+      this.activateOverrideOnly(spec);
+      return;
+    }
+    await this.restartPlugin(spec.pluginId);
+  }
+
+  /** Keep the new package, and the folder of a process that still runs from an older one. */
+  private pruneArchiveCache(pluginId: string): void {
+    const keep = [this.discovered.get(pluginId)?.packageRoot, this.procs.get(pluginId)?.spec.packageRoot];
+    pruneCacheFor(pluginId, keep.filter((root): root is string => Boolean(root)));
+  }
+
+  private notifyReloaded(spec: DiscoveredPlugin, message: string): void {
+    this.notificationHub.notify("host", {
+      id: `plugin-reload-${spec.pluginId}`,
+      type: "success",
+      title: `${spec.name} v${spec.version} reloaded`,
+      message,
+      duration: 3000,
+    });
+  }
+
+  // ======================================================================
   // Calibrate / locked state machine
   // ======================================================================
 
@@ -1288,6 +1514,7 @@ export class FuseHost implements RuntimeBridge {
     this.hotkeys.releaseAll();
     this.gameProbe.stop();
     this.devWatcher.stop();
+    this.archiveWatcher.stop();
     await this.stopAll("shutdown");
     this.storage.closeAll();
     this.stageMeter.close();

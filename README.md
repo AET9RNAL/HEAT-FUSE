@@ -1262,12 +1262,14 @@ Legacy aliases remain readable for old plugins: `multiplayer_vehicle_health`, `m
 3. After a change to plugin code (`plugin.ts` and the modules it imports), run `npm run pack:plugins`. Then press `Ctrl+R` to reload all plugins.
 4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`, and the stage reloads the overlay.
 
+A plugin in its own repository uses the SDK package and the App's **Settings > Developer** section. **Overlay live reload** serves the overlay files from a plugin source folder. **Plugin reload** loads each new archive that `fuse-plugin dev` writes to the plugins folder, and starts that plugin and its dependents again. See [packages/plugin-sdk/README.md](packages/plugin-sdk/README.md#developer-mode).
+
 Logs from the runtime and from every plugin process go to the App's console.
 
 | Variable | Read by | Effect |
 |---|---|---|
 | `FUSE_DEV_PLUGINS` | runtime | Unset: serve the overlay files of every plugin from `plugins-src` when that folder exists. `*` or `id1,id2`: only these plugins. Empty: off. |
-| `FUSE_DEV_PLUGINS_SRC` | runtime | Another plugin source folder. Default `<repo>/plugins-src`. |
+| `FUSE_DEV_PLUGINS_SRC` | runtime | Another folder of plugin folders. Each folder maps to the `plugin_id` in its `manifest.json`. Default `<repo>/plugins-src`. |
 | `FUSE_PLUGIN_INSPECT=<plugin_id>` | runtime | Starts that plugin with `--inspect=0` and **without** the permission model, so a debugger can attach. Use it only to debug. |
 | `FUSE_INSPECT_PORT` | App | The runtime's inspector port. Default `9229`. |
 | `FUSE_INSPECT=brk` | App (dev) | The runtime pauses at its first line until a debugger attaches. |

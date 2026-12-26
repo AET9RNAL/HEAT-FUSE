@@ -136,6 +136,29 @@ function pruneCache(keep: Set<string>): void {
   }
 }
 
+/** Remove the cache folders of one plugin except `keepRoots`. A one-plugin reload has no full scan to prune after. */
+export function pruneCacheFor(pluginId: string, keepRoots: Iterable<string>): void {
+  const keep = new Set([...keepRoots].map((root) => path.basename(path.dirname(root))));
+  // The exact suffix keeps `foo` from matching the folders of a plugin named `foo-bar`.
+  const prefix = pluginId.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&");
+  const own = new RegExp(`^${prefix}-[0-9a-f]{16}$`);
+  let names: string[];
+  try {
+    names = fs.readdirSync(PLUGINS_CACHE_DIR);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    if (!own.test(name) || keep.has(name)) continue;
+    try {
+      fs.rmSync(path.join(PLUGINS_CACHE_DIR, name), RM_RETRY);
+      logger.info(`Removed old plugin cache: ${name}`);
+    } catch (e) {
+      logger.warning(`Could not remove old plugin cache ${name}: ${String(e)}`);
+    }
+  }
+}
+
 function pidAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -260,6 +283,11 @@ async function scanFuseArchive(fusePath: string, keep: Set<string>, onError?: Di
     apps: parsed.apps,
     manifest,
   };
+}
+
+/** Read and extract one archive. The cache is not pruned: the caller knows which folders are still in use. */
+export function scanArchive(fusePath: string, onError?: DiscoveryErrorHandler): Promise<DiscoveredPlugin | null> {
+  return scanFuseArchive(fusePath, new Set(), onError);
 }
 
 /** Scan `USER_PLUGINS_DIR`, return every valid plugin found, and remove the cache folders no archive uses. */

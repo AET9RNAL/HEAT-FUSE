@@ -108,6 +108,15 @@ export interface TranslationSchema {
             latinOnlyTitle: string
             latinOnly: string
         }
+        developer: {
+            title: string
+            overlayReload: string
+            overlayReloadDesc: string
+            sourceDir: string
+            sourceDirDesc: string
+            pluginReload: string
+            pluginReloadDesc: string
+        }
     }
     appabout: {
         wip: string

@@ -240,6 +240,15 @@
     "debug": {
       "title": "Debug",
       "overlayDevtools": "Open overlay DevTools"
+    },
+    "developer": {
+      "title": "Developer",
+      "overlayReload": "Overlay live reload",
+      "overlayReloadDesc": "Overlays load their files from the plugin source folder. A saved file reloads them.",
+      "sourceDir": "Plugin source folder",
+      "sourceDirDesc": "A plugin folder, or a folder of plugin folders. FUSE finds each plugin by its manifest.json.",
+      "pluginReload": "Plugin reload",
+      "pluginReloadDesc": "A new archive in the plugins folder starts that plugin again. Use it with npm run dev."
     }
   },
   "appabout": {

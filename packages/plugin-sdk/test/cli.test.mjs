@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -135,6 +135,62 @@ test("check names a misspelt manifest field and exits with 1", (t) => {
   assert.equal(r.code, 1);
   assert.match(r.out, /Did you mean 'version'/);
 });
+
+test("dev packs again after a saved change, and a failed pack keeps the last archive", async (t) => {
+  const root = tempDir(t);
+  const dir = path.join(root, "live_plugin");
+  assert.equal(run(["init", dir], root).code, 0);
+  const out = path.join(root, "plugins");
+  const child = spawn(process.execPath, [BIN, "dev", dir, "--out", out], { cwd: root });
+  const exited = new Promise((resolve) => child.once("exit", resolve));
+  try {
+    await devSession(child, dir, out);
+  } finally {
+    // The temp folder cleanup runs after this, and Windows does not remove the folder of a running process.
+    child.kill();
+    await exited;
+  }
+});
+
+async function devSession(child, dir, out) {
+  let log = "";
+  child.stdout.on("data", (d) => (log += d));
+  child.stderr.on("data", (d) => (log += d));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const waitFor = async (re, from) => {
+    for (const until = Date.now() + 20_000; !re.test(log.slice(from)); await sleep(50)) {
+      if (Date.now() > until) throw new Error(`no ${re} in the dev output:\n${log}`);
+    }
+  };
+
+  await waitFor(/Watching live_plugin/, 0);
+  const archive = path.join(out, "LivePlugin-0.1.0.fuse");
+  assert.ok(fs.existsSync(archive), log);
+
+  let mark = log.length;
+  write(path.join(dir, "Overlay.vue"), "<template><div /></template>\n");
+  await waitFor(/packed live_plugin/, mark);
+  assert.ok(entries(archive).includes("live_plugin/Overlay.vue"));
+
+  mark = log.length;
+  write(path.join(dir, "test", "a.test.mjs"), "not shipped\n");
+  write(path.join(dir, "node_modules", "x", "index.js"), "not shipped\n");
+  write(path.join(dir, ".git", "HEAD"), "not shipped\n");
+  await sleep(800);
+  assert.doesNotMatch(log.slice(mark), /changed/, "a file that never ships starts no pack");
+
+  mark = log.length;
+  const good = fs.readFileSync(archive);
+  const source = fs.readFileSync(path.join(dir, "plugin.ts"), "utf-8");
+  write(path.join(dir, "plugin.ts"), "export class {\n");
+  await waitFor(/FAILED live_plugin/, mark);
+  assert.deepEqual(fs.readFileSync(archive), good, "a failed pack keeps the last archive");
+
+  mark = log.length;
+  write(path.join(dir, "plugin.ts"), source);
+  await waitFor(/packed live_plugin/, mark);
+  assert.deepEqual(fs.readdirSync(out), ["LivePlugin-0.1.0.fuse"], "no temp file stays in the plugins folder");
+}
 
 test("a missing dependency fails the pack with the install step", (t) => {
   const dir = tempDir(t);

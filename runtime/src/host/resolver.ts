@@ -72,6 +72,12 @@ function parseDeps(manifest: Manifest): [Record<string, string>, string[]] {
   return [required, optional];
 }
 
+/** Every plugin that the manifest names as a required or an optional dependency. */
+export function dependencyIds(manifest: Manifest): string[] {
+  const [required, optional] = parseDeps(manifest);
+  return [...Object.keys(required), ...optional];
+}
+
 /** Called once per dropped plugin with a user-facing reason. */
 export type SkipHandler = (spec: DiscoveredPlugin, reason: string) => void;
 

@@ -52,6 +52,11 @@ export const useAppStore = defineStore('app', () => {
     const ftueSeen = ref<string[]>([])
     // Displays the stage covers, picked on the stage toolbar. Empty = the primary only.
     const stageDisplays = ref<SavedStageDisplay[]>([])
+    // Developer mode. Overlay live reload reads overlay files from the source folder, and plugin reload loads each
+    // new archive in the plugins folder. The two are separate: a plugin author can want one and not the other.
+    const devOverlayReload = ref<boolean>(false)
+    const devSourceDir = ref<string>('')
+    const devPluginReload = ref<boolean>(false)
 
     // Setting registry
     // Each entry maps a ref to a load default and, unless `sync: false`, a user_profiles column.
@@ -97,6 +102,10 @@ export const useAppStore = defineStore('app', () => {
         stagePerfWidget:        { ref: stagePerfWidget,        db: 'stage_perf_widget',           default: true },
         // Display ids and layouts belong to one PC.
         stageDisplays:          { ref: stageDisplays,          default: [],                       sync: false },
+        // A source folder is a path on one PC, and developer mode belongs to the PC that builds the plugin.
+        devOverlayReload:       { ref: devOverlayReload,       default: false,                    sync: false },
+        devSourceDir:           { ref: devSourceDir,           default: '',                       sync: false },
+        devPluginReload:        { ref: devPluginReload,        default: false,                    sync: false },
     }
 
     const syncedSettings = Object.values(registry).filter((e): e is SyncedSetting => e.sync !== false)
@@ -474,6 +483,9 @@ export const useAppStore = defineStore('app', () => {
         stagePerfWidget,
         ftueSeen,
         stageDisplays,
+        devOverlayReload,
+        devSourceDir,
+        devPluginReload,
         releaseNotes,
         releaseNotesLoading,
         releaseNotesOpen,
@@ -525,6 +537,9 @@ export const useAppStore = defineStore('app', () => {
             'stagePerfWidget',
             'ftueSeen',
             'stageDisplays',
+            'devOverlayReload',
+            'devSourceDir',
+            'devPluginReload',
         ],
     },
 })

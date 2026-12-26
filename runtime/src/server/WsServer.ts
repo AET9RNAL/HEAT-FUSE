@@ -49,6 +49,8 @@ export interface RuntimeBridge {
   stageSettings(): { perfWidget: boolean; tour: boolean };
   /** The App's request for the stage tour. */
   rpcStageSetTour(params: Record<string, unknown>): Record<string, unknown>;
+  /** The App's Developer settings: overlay live reload and plugin reload. */
+  rpcDevSetMode(params: Record<string, unknown>): Record<string, unknown>;
   /** The stage finished or skipped its tour. */
   onStageTourDone(): void;
   /** The stage started or ended a tour. Plugin setup waits while a tour runs. */
@@ -409,6 +411,9 @@ export class WsServer {
           break;
         case "stage.setTour":
           result = this.bridge.rpcStageSetTour(params);
+          break;
+        case "dev.setMode":
+          result = this.bridge.rpcDevSetMode(params);
           break;
         case "app.setLanguage":
           result = this.bridge.rpcAppSetLanguage(params);
