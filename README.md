@@ -474,6 +474,7 @@ MyPlugin-1.0.0.fuse  (ZIP)
     ├── components/        # child components of the overlays
     ├── ui/                # UI library sources served to other plugins
     ├── js/                # scripts the plugin reads at run time
+    ├── vendor/            # one bundle of the npm packages that the overlay code imports
     └── cam/               # any other folder: only its .vue, .mjs, .css and .riv files
 ```
 
@@ -487,11 +488,13 @@ npm run pack:plugins
 
 To pack only some plugins, run `node runtime/scripts/pack-plugins.mjs energy_bar heat_stats`.
 
-The packer bundles the entry of each plugin with esbuild (`@fuse/plugin-sdk` maps to `runtime/src/sdk`). It zips the bundle with the manifest and the files above, and writes `plugins-dist/<Name>-<version>.fuse`.
+The packer runs the pack code of the SDK package (`packages/plugin-sdk/src/pack.ts`), so a plugin in this repository gets the same archive as `fuse-plugin pack` makes. It bundles the entry of each plugin with esbuild (`@fuse/plugin-sdk` maps to `runtime/src/sdk`). It zips the bundle with the manifest and the files above, and writes `plugins-dist/<Name>-<version>.fuse`. Then it removes the other archives of the same plugin from `plugins-dist`.
 
 - Bundles carry inline source maps, so a debugger can follow them back to `plugins-src`. Set `RELEASE=true` to leave them out.
 - A folder whose name starts with `_` is not a plugin. `node_modules`, `tools`, `test` and `tests` never ship.
-- Libraries that plugins import go in `plugins-src/package.json`. Install them with `npm install --prefix plugins-src`.
+- Libraries that plugins import go in `plugins-src/package.json`. Install them with `npm install --prefix plugins-src`. The packer bundles a library that the overlay code imports into `vendor/`. See [npm packages in overlays](packages/plugin-sdk/README.md#npm-packages-in-overlays).
+- The packer warns about an overlay import that the stage cannot load.
+- The packer needs the install of the SDK package too: `npm install --prefix packages/plugin-sdk`. On a fresh clone, `npm run pack:plugins` does both installs.
 - For a plugin in another repository, `fuse-plugin pack` from the SDK package makes the same archive. See [A plugin in its own repository](#a-plugin-in-its-own-repository).
 
 ---

@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
-import { strFromU8, unzipSync, zipSync } from "fflate";
+import { strFromU8, zipSync } from "fflate";
 import { isStageSource, packageName, vendorModules, type StageSource } from "./vendor.js";
 
-// The archive layout must stay the same as runtime/scripts/pack-plugins.mjs makes it, because the runtime reads both.
+// runtime/scripts/pack-plugins.mjs runs this code for the plugins of the FUSE repository too.
 
 /** Folders that ship whole. */
 const PACKED = ["js", "assets", "ui", "components", "overrides"];
@@ -121,20 +121,59 @@ function addDir(dir: string, prefix: string, files: Record<string, Uint8Array>, 
   }
 }
 
-/** The top-level folder of an archive, read from the zip directory without inflating any file. */
+const EOCD_SIG = 0x06054b50;
+const CENTRAL_SIG = 0x02014b50;
+const EOCD_SIZE = 22;
+/** The end record holds a comment of up to 65,535 bytes. */
+const MAX_TAIL = EOCD_SIZE + 0xffff;
+
+/**
+ * The top-level folder of an archive, read from the zip central directory only. A plugins folder can hold archives
+ * of hundreds of megabytes, and each pack reads every archive in it. Null for a file that is not a zip with one
+ * top-level folder, or that uses zip64, so that the pack keeps that file.
+ */
 function archivePluginId(file: string): string | null {
-  const roots = new Set<string>();
+  let fd: number;
   try {
-    unzipSync(fs.readFileSync(file), {
-      filter: (f) => {
-        roots.add(f.name.split("/")[0]!);
-        return false;
-      },
-    });
+    fd = fs.openSync(file, "r");
   } catch {
     return null;
   }
-  return roots.size === 1 ? [...roots][0]! : null;
+  try {
+    const size = fs.fstatSync(fd).size;
+    const tailLen = Math.min(size, MAX_TAIL);
+    const tail = Buffer.alloc(tailLen);
+    fs.readSync(fd, tail, 0, tailLen, size - tailLen);
+    // The comment can hold the signature bytes too, so the record must end where its comment ends.
+    let eocd = -1;
+    for (let i = tailLen - EOCD_SIZE; i >= 0; i--) {
+      if (tail.readUInt32LE(i) === EOCD_SIG && i + EOCD_SIZE + tail.readUInt16LE(i + 20) === tailLen) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd < 0) return null;
+    const count = tail.readUInt16LE(eocd + 10);
+    const dirSize = tail.readUInt32LE(eocd + 12);
+    const dirOffset = tail.readUInt32LE(eocd + 16);
+    if (dirOffset + dirSize > size - tailLen + eocd) return null;
+    const dir = Buffer.alloc(dirSize);
+    fs.readSync(fd, dir, 0, dirSize, dirOffset);
+    const roots = new Set<string>();
+    for (let p = 0, n = 0; n < count; n++) {
+      if (p + 46 > dirSize || dir.readUInt32LE(p) !== CENTRAL_SIG) return null;
+      const nameLen = dir.readUInt16LE(p + 28);
+      // Flag bit 11 marks a UTF-8 name, as fflate reads it.
+      const name = dir.toString(dir.readUInt16LE(p + 8) & 0x800 ? "utf8" : "latin1", p + 46, p + 46 + nameLen);
+      roots.add(name.split("/")[0]!);
+      p += 46 + nameLen + dir.readUInt16LE(p + 30) + dir.readUInt16LE(p + 32);
+    }
+    return roots.size === 1 ? [...roots][0]! : null;
+  } catch {
+    return null;
+  } finally {
+    fs.closeSync(fd);
+  }
 }
 
 /**

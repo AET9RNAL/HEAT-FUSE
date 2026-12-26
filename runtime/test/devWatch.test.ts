@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { strFromU8, unzipSync } from "fflate";
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "fuse-dev-rebuild-"));
 const src = path.join(root, "src");
@@ -79,11 +80,33 @@ test("packPlugin packs a plugin folder into the plugins folder and gives the arc
   assert.ok(fs.existsSync(packed.file));
 });
 
-test("packPlugin gives no archive when the build fails, and the output holds the error", async () => {
+test("packPlugin gives no archive when the build fails, and the error names the file and line", async () => {
   const dir = plugin("broken_one", "export class P {\n");
   const packed = await packPlugin(dir);
-  assert.equal(packed.file, null);
-  assert.match(packed.output, /ERROR/);
+  assert.equal(packed.file, null, packed.output);
+  if (packed.file !== null) return;
+  assert.match(packed.error, /broken_one[\\/]plugin\.ts:\d+:\d+: /);
+  assert.match(packed.output, /^FAILED broken_one: /m);
+});
+
+test("packPlugin bundles the npm modules that the overlay code imports into vendor", async () => {
+  const dir = plugin("vendored_one", "export class P {}\n");
+  const manifest = { plugin_id: "vendored_one", name: "Vendored One", version: "1.0.0", entry: "plugin:P", min_host_version: "5.5.0" };
+  fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(manifest));
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ dependencies: { "tiny-lib": "1.0.0" } }));
+  const lib = path.join(dir, "node_modules", "tiny-lib");
+  fs.mkdirSync(lib, { recursive: true });
+  fs.writeFileSync(path.join(lib, "package.json"), JSON.stringify({ name: "tiny-lib", version: "1.0.0", type: "module", exports: "./index.js" }));
+  fs.writeFileSync(path.join(lib, "index.js"), "export const tiny = 1;\n");
+  fs.writeFileSync(path.join(dir, "Overlay.vue"), '<script setup>\nimport { tiny } from "tiny-lib";\n</script>\n');
+
+  const packed = await packPlugin(dir);
+  assert.equal(packed.file, path.join(plugins, "VendoredOne-1.0.0.fuse"), packed.output);
+  const files = unzipSync(fs.readFileSync(packed.file));
+  const index = JSON.parse(strFromU8(files["vendored_one/vendor/index.json"]!));
+  assert.deepEqual(index.modules, ["tiny-lib"]);
+  assert.ok(files[`vendored_one/vendor/${index.bundle}`]);
+  assert.equal(Object.keys(files).some((f) => f.includes("node_modules")), false);
 });
 
 test("a plugin in the checkout folder can be packed until the App's folder maps the same plugin", () => {

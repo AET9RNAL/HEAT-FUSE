@@ -1,11 +1,11 @@
 /**
  * Build + pack FUSE Node plugins into `.fuse` archives.
  */
+import { createHash } from "node:crypto";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
-import { zipSync } from "fflate";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RUNTIME_DIR = path.resolve(HERE, "..");
@@ -14,145 +14,97 @@ const REPO_ROOT = path.resolve(RUNTIME_DIR, "..");
 const SRC_ROOT = process.env.FUSE_PACK_SRC_DIR ? path.resolve(process.env.FUSE_PACK_SRC_DIR) : path.join(REPO_ROOT, "plugins-src");
 const OUT_DIR = process.env.FUSE_PACK_OUT_DIR ? path.resolve(process.env.FUSE_PACK_OUT_DIR) : path.join(REPO_ROOT, "plugins-dist");
 const SDK_ENTRY = path.join(RUNTIME_DIR, "src/sdk/index.ts");
+const SDK_PACKAGE = path.join(REPO_ROOT, "packages/plugin-sdk");
 
-async function packOne(id) {
-  const srcDir = path.join(SRC_ROOT, id);
-  const manifest = JSON.parse(fs.readFileSync(path.join(srcDir, "manifest.json"), "utf-8"));
-  const pluginId = manifest.plugin_id ?? id;
-  if (manifest.override) checkPresets(id, manifest.override);
-  // A plugin with only an override part has no code to bundle.
-  const overrideOnly = !manifest.entry && !!manifest.override;
-  const files = {};
-  if (!overrideOnly) {
-    const [moduleName] = String(manifest.entry).split(":");
-    if (!moduleName) throw new Error(`${id}: manifest 'entry' must be 'module:Class'`);
+// Inside the SDK package, so that the built pack code imports esbuild and fflate from the SDK's own node_modules.
+const CACHE_DIR = path.join(SDK_PACKAGE, "node_modules", ".cache", "fuse-pack");
+// Two checkouts can share one node_modules through a link, so each checkout has its own cache files.
+const CACHE_KEY = createHash("sha256").update(SDK_PACKAGE).digest("hex").slice(0, 8);
+const CACHE_INDEX = path.join(CACHE_DIR, `index-${CACHE_KEY}.json`);
 
-    // Resolve the entry source file.
-    let entrySrc = "";
-    for (const ext of [".ts", ".tsx", ".js", ".mjs"]) {
-      const c = path.join(srcDir, moduleName + ext);
-      if (fs.existsSync(c)) {
-        entrySrc = c;
-        break;
-      }
-    }
-    if (!entrySrc) throw new Error(`${id}: entry module '${moduleName}' not found in ${srcDir}`);
-
-    // Bundle to an in-memory string.
-    const result = await build({
-      entryPoints: [entrySrc],
-      bundle: true,
-      format: "esm",
-      platform: "node",
-      target: "node20",
-      write: false,
-      // Plugins run from an extracted cache dir, so an external .map never resolves;
-      // inline is the only form a debugger can follow back to plugins-src.
-      sourcemap: process.env.RELEASE === "true" ? false : "inline",
-      sourcesContent: true,
-      alias: { "@fuse/plugin-sdk": SDK_ENTRY },
-      // Native/optional deps a plugin might use stay external (resolved at runtime).
-      external: ["uiohook-napi", "chrome-remote-interface"],
-      logLevel: "warning",
-    });
-    files[`${pluginId}/${moduleName}.js`] = new TextEncoder().encode(result.outputFiles[0].text);
-  }
-
-  // Stage the archive contents under `<pluginId>/`.
-  files[`${pluginId}/manifest.json`] = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
-  // `ui` carries raw UI-library sources (.vue/.js/.css/.riv) served to overlays; `components` holds an overlay's own child components.
-  // `overrides` holds the preset folders of an override part: packs, apply.json, previews.
-  const PACKED = ["js", "assets", "ui", "components", "overrides"];
-  for (const sub of PACKED) {
-    const dir = path.join(srcDir, sub);
-    if (fs.existsSync(dir)) addDir(dir, `${pluginId}/${sub}`, files);
-  }
-  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
-    if (entry.isDirectory() && !PACKED.includes(entry.name) && !NOT_PACKED.has(entry.name)) {
-      addDir(path.join(srcDir, entry.name), `${pluginId}/${entry.name}`, files, OVERLAY_FILE);
-    }
-  }
-
-  // Copy root-level .vue files (Vue overlay components live in the plugin root).
-  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith(".vue")) {
-      files[`${pluginId}/${entry.name}`] = fs.readFileSync(path.join(srcDir, entry.name));
-    }
-  }
-
-  const zipped = zipSync(files, { level: 6 });
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  const outName = `${String(manifest.name ?? pluginId).replace(/\s+/g, "")}-${manifest.version ?? "0.0"}.fuse`;
-  const outPath = path.join(OUT_DIR, outName);
-  fs.writeFileSync(outPath, zipped);
-  // The runtime's dev rebuild reads the archive path from this line (PACKED_LINE in runtime/src/host/devWatch.ts).
-  console.log(`packed ${id} →${path.relative(REPO_ROOT, outPath)} (${Object.keys(files).length} files, ${zipped.length} bytes)`);
-}
-
-const PRESET_KINDS = ["hangar", "world", "prefab"];
-const GROUP_ID_RE = /^[A-Za-z0-9_-]{1,48}$/;
-
-/** Each preset names its kind, and its group from override.groups when it has one. At most one default per group. */
-function checkPresets(id, override) {
-  const presets = Array.isArray(override.presets) ? override.presets : [];
-  if (override.groups !== undefined && !Array.isArray(override.groups)) throw new Error(`${id}: "override.groups" must be a list`);
-  const groups = new Set();
-  for (const g of override.groups ?? []) {
-    if (typeof g?.id !== "string" || !GROUP_ID_RE.test(g.id)) throw new Error(`${id}: override group id '${g?.id}' must match ${GROUP_ID_RE}`);
-    if (groups.has(g.id)) throw new Error(`${id}: override group '${g.id}' is listed twice`);
-    if (typeof g.name !== "string" || !g.name.trim()) throw new Error(`${id}: override group '${g.id}' needs a "name"`);
-    groups.add(g.id);
-  }
-  const defaults = new Set();
-  for (const p of presets) {
-    if (!PRESET_KINDS.includes(p?.kind)) throw new Error(`${id}: override preset '${p?.id}' needs "kind": ${PRESET_KINDS.join(" | ")}`);
-    if (p.default !== undefined && typeof p.default !== "boolean") throw new Error(`${id}: override preset '${p.id}' "default" must be true or false`);
-    if (p.group !== undefined && !groups.has(p.group)) throw new Error(`${id}: override preset '${p.id}' names the group '${p.group}', which override.groups does not list`);
-    const group = p.group ?? "";
-    if (p.default === true && defaults.has(group)) throw new Error(`${id}: more than one override preset of group '${group}' has "default": true`);
-    if (p.default === true) defaults.add(group);
-  }
-  if ("default" in override) throw new Error(`${id}: "override.default" moved: put "default": true on the preset`);
-}
-
-/** Libraries plugins may import, declared in plugins-src/package.json. */
-function sharedDeps() {
+function stamp(file) {
   try {
-    const pkg = JSON.parse(fs.readFileSync(path.join(SRC_ROOT, "package.json"), "utf-8"));
-    return Object.keys(pkg.dependencies ?? {});
+    const st = fs.statSync(file);
+    return `${st.size}:${st.mtimeMs}`;
   } catch {
-    return [];
+    return "";
   }
+}
+
+/** Write through a temp name, because a dev rebuild can pack two plugins at the same time. */
+function writeAtomic(file, text) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+}
+
+/** Bundle the pack code into the cache. The index keeps a stamp of each source file, to find a stale bundle. */
+async function buildPackCode() {
+  const { build } = await import(pathToFileURL(createRequire(path.join(SDK_PACKAGE, "package.json")).resolve("esbuild")).href);
+  const started = Date.now();
+  const result = await build({
+    entryPoints: [path.join(SDK_PACKAGE, "src/pack.ts")],
+    absWorkingDir: SDK_PACKAGE,
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    target: "node20",
+    packages: "external",
+    metafile: true,
+    write: false,
+    logLevel: "silent",
+  });
+  const text = result.outputFiles[0].text;
+  const prefix = `pack-${CACHE_KEY}-`;
+  const file = `${prefix}${createHash("sha256").update(text).digest("hex").slice(0, 16)}.mjs`;
+  const inputs = Object.fromEntries(Object.keys(result.metafile.inputs).map((f) => [path.resolve(SDK_PACKAGE, f), stamp(path.resolve(SDK_PACKAGE, f))]));
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
+  writeAtomic(path.join(CACHE_DIR, file), text);
+  // A source file saved during the build can be newer than the bundle text, so the next run builds again.
+  const changed = Object.keys(inputs).some((f) => fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs >= started);
+  if (!changed) writeAtomic(CACHE_INDEX, JSON.stringify({ file, inputs }));
+  for (const old of fs.readdirSync(CACHE_DIR)) if (old.startsWith(prefix) && old !== file) fs.rmSync(path.join(CACHE_DIR, old), { force: true });
+  return file;
 }
 
 /**
- * A forgotten `npm install` in plugins-src shows up as an unresolvable import,
- * which says nothing about the cause. Name it.
+ * The pack code of `fuse-plugin pack`, so that a plugin in this repository and a plugin in an author's repository
+ * get the same archive. The script bundles the TypeScript source when it changes, so a change to the pack code
+ * needs no SDK build first.
  */
-function installHint(err) {
-  const text = (err?.errors ?? []).map((e) => e.text).join(" ");
-  const missing = sharedDeps().filter((dep) => text.includes(`"${dep}"`));
-  if (!missing.length) return "";
-  const installed = fs.existsSync(path.join(SRC_ROOT, "node_modules"));
-  return installed
-    ? `\n  ${missing.join(", ")} is declared in plugins-src/package.json but did not resolve.` +
-        `\n  Try: npm install --prefix plugins-src`
-    : `\n  ${missing.join(", ")} comes from plugins-src/package.json, which has not been installed.` +
-        `\n  Run: npm install --prefix plugins-src`;
+async function loadPackCode() {
+  if (!fs.existsSync(path.join(SDK_PACKAGE, "node_modules"))) {
+    throw new Error("the SDK package has no node_modules. Run: npm install --prefix packages/plugin-sdk");
+  }
+  let file = null;
+  try {
+    const index = JSON.parse(fs.readFileSync(CACHE_INDEX, "utf-8"));
+    const fresh = Object.entries(index.inputs).every(([f, s]) => stamp(f) === s);
+    if (fresh && fs.existsSync(path.join(CACHE_DIR, index.file))) file = index.file;
+  } catch {
+    // No index yet, or a broken one: build the pack code again.
+  }
+  file ??= await buildPackCode();
+  return import(pathToFileURL(path.join(CACHE_DIR, file)).href);
 }
 
-/** Files an overlay loads at run time. Code in other forms is bundled into the entry module. */
-const OVERLAY_FILE = /\.(vue|mjs|css|riv)$/;
-/** Plugin folders that never ship. */
-const NOT_PACKED = new Set(["node_modules", "tools", "test", "tests"]);
+let packCode;
+try {
+  packCode = await loadPackCode();
+} catch (e) {
+  console.error(`FAILED: the SDK pack code does not load: ${e.message ?? e}`);
+  process.exit(1);
+}
+const { packPlugin, formatError, installHint } = packCode;
 
-function addDir(dir, prefix, files, only = null) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const abs = path.join(dir, entry.name);
-    const rel = `${prefix}/${entry.name}`;
-    if (entry.isDirectory()) addDir(abs, rel, files, only);
-    else if (!only || only.test(entry.name)) files[rel] = fs.readFileSync(abs);
-  }
+async function packOne(id) {
+  const srcDir = path.join(SRC_ROOT, id);
+  const r = await packPlugin(srcDir, { outDir: OUT_DIR, sdkEntry: SDK_ENTRY, release: process.env.RELEASE === "true" });
+  for (const w of r.warnings) console.warn(`warning ${id}: ${w}`);
+  // The runtime's dev rebuild reads the archive path from this line (PACKED_LINE in runtime/src/host/devWatch.ts).
+  console.log(`packed ${id} →${path.relative(REPO_ROOT, r.outPath)} (${r.files} files, ${r.bytes} bytes)`);
+  if (r.vendor.modules.length) console.log(`  npm modules for overlays: ${r.vendor.modules.join(", ")} (${r.vendor.bytes} bytes)`);
+  for (const old of r.replaced) console.log(`  removed ${old}, another archive of ${r.pluginId}`);
 }
 
 const args = process.argv.slice(2);
@@ -170,7 +122,8 @@ for (const id of ids) {
   try {
     await packOne(id);
   } catch (e) {
-    console.error(`FAILED ${id}: ${e.message ?? e}${installHint(e)}`);
+    // The runtime's dev rebuild shows the text after `FAILED <id>: ` (FAILED_LINE in runtime/src/host/devWatch.ts).
+    console.error(`FAILED ${id}: ${formatError(e)}${installHint(e, path.join(SRC_ROOT, id))}`);
     process.exitCode = 1;
   }
 }

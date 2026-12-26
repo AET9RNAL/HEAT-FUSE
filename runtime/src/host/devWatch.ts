@@ -33,6 +33,8 @@ const CAN_PACK = fs.existsSync(PACK_SCRIPT);
 const PACK_TIMEOUT_MS = 60_000;
 /** The line that pack-plugins.mjs prints for each archive. The path is relative to the repo root. */
 const PACKED_LINE = /^packed \S+ →\s*(.+?) \(\d+ files, \d+ bytes\)$/m;
+/** The line that pack-plugins.mjs prints for a failed pack. It holds the first error as `file:line:column: text`. */
+const FAILED_LINE = /^FAILED \S+: (.+)$/m;
 
 export type ChangeKind = "overlay" | "code";
 
@@ -54,11 +56,13 @@ function overlayChange(rel: string): ChangeKind | null {
   return WATCHED_EXT.has(path.extname(rel).toLowerCase()) && isServedPath(rel) ? "overlay" : null;
 }
 
+export type PackOutcome = { file: string; output: string } | { file: null; output: string; error: string };
+
 /**
  * Repack the plugin in `dir` into the plugins folder, with the script that `npm run pack:plugins` runs.
- * `file` is the archive that the script wrote, or null when the pack failed.
+ * `file` is the archive that the script wrote. When the pack fails, `error` is the reason to show on the stage.
  */
-export function packPlugin(dir: string): Promise<{ file: string | null; output: string }> {
+export function packPlugin(dir: string): Promise<PackOutcome> {
   return new Promise((resolve) => {
     execFile(
       process.execPath,
@@ -71,8 +75,15 @@ export function packPlugin(dir: string): Promise<{ file: string | null; output: 
         windowsHide: true,
       },
       (err, stdout, stderr) => {
+        const output = `${stdout}${stderr}`.trim();
         const packed = err ? null : PACKED_LINE.exec(stdout);
-        resolve({ file: packed ? path.resolve(REPO_ROOT, packed[1]!) : null, output: `${stdout}${stderr}`.trim() });
+        if (packed) {
+          resolve({ file: path.resolve(REPO_ROOT, packed[1]!), output });
+          return;
+        }
+        // A script that does not start, or that the timeout stops, prints no FAILED line.
+        const error = FAILED_LINE.exec(output)?.[1] ?? (output.split("\n").at(-1)?.trim() || "The App console gives the reason.");
+        resolve({ file: null, output, error });
       },
     );
   });
