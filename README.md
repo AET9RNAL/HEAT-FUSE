@@ -492,6 +492,7 @@ The packer bundles the entry of each plugin with esbuild (`@fuse/plugin-sdk` map
 - Bundles carry inline source maps, so a debugger can follow them back to `plugins-src`. Set `RELEASE=true` to leave them out.
 - A folder whose name starts with `_` is not a plugin. `node_modules`, `tools`, `test` and `tests` never ship.
 - Libraries that plugins import go in `plugins-src/package.json`. Install them with `npm install --prefix plugins-src`.
+- For a plugin in another repository, `fuse-plugin pack` from the SDK package makes the same archive. See [A plugin in its own repository](#a-plugin-in-its-own-repository).
 
 ---
 
@@ -1274,6 +1275,26 @@ Logs from the runtime and from every plugin process go to the App's console.
 | `FUSE_DATA_DIR` | runtime | The data folder. The App sets it. |
 | `FUSE_USER_PLUGINS_DIR` | runtime | The folder scanned for `.fuse` archives. The App sets it. |
 
+### A plugin in its own repository
+
+The SDK is also an npm package, `@heat-fuse/plugin-sdk`, with the `fuse-plugin` CLI. A plugin repository does not need a copy of FUSE.
+
+1. Run `npx --package @heat-fuse/plugin-sdk fuse-plugin init my_plugin`. Then run `npm install` in `my_plugin`.
+2. Run `npm run check`. It type-checks the plugin and checks its manifest.
+3. Run `npm run deploy`. It packs the plugin into the plugins folder of the installed FUSE. Then press `Ctrl+R` in FUSE.
+
+To load the plugin in the dev App, run `npx fuse-plugin pack --out <repo>/plugins-dist`. Then press `Ctrl+R`. The [package README](packages/plugin-sdk/README.md) has the full CLI.
+
+The package source is in `packages/plugin-sdk`. Its build takes the SDK from `runtime/src/sdk`, so the runtime and the package share one copy of the SDK. The package version must be the same as `HOST_VERSION`, and a runtime test checks this. To publish a version:
+
+```
+cd packages/plugin-sdk
+npm install
+npm publish
+```
+
+`npm publish` builds the package and runs its tests before it uploads.
+
 ---
 
 ## Project Layout
@@ -1288,6 +1309,7 @@ HEAT_SACLOS/
 │   └── scripts/             # pack-plugins.mjs
 ├── plugins-src/             # plugin sources, one folder for each plugin_id
 ├── plugins-dist/            # packed .fuse archives, the plugins folder in dev
+├── packages/plugin-sdk/     # the SDK as an npm package, with the fuse-plugin CLI
 ├── frontend/fuse/           # Electron + Vue App
 │   ├── electron/            # main process: runtime spawn, stage window, consent, secrets, OBS server
 │   ├── src/                 # the App UI

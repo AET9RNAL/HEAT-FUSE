@@ -13,6 +13,7 @@ Each change that a plugin author can see adds a line under **Unreleased**: a new
 ### Added
 
 - The `Logger` type, the type of `ctx.logger`.
+- The npm package `@heat-fuse/plugin-sdk`, which installs as `@fuse/plugin-sdk`. It holds the SDK, its types, a base `tsconfig`, the manifest schema and the `fuse-plugin` CLI (`pack`, `check`, `init`). A plugin can build in its own repository.
 
 ## 5.4.0
 

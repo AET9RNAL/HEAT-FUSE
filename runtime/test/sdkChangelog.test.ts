@@ -15,3 +15,7 @@ test("the SDK changelog has a section for HOST_VERSION", () => {
 test("the runtime package version is HOST_VERSION, so the API reference shows the right version", () => {
   assert.equal(JSON.parse(read("../package.json")).version, hostVersion);
 });
+
+test("the SDK npm package version is HOST_VERSION, so min_host_version can name the SDK version", () => {
+  assert.equal(JSON.parse(read("../../packages/plugin-sdk/package.json")).version, hostVersion);
+});
