@@ -152,14 +152,16 @@ onUnmounted(() => {
           :values="filterValues"
           v-model="filterMode"
         />
-        <eMaterialButton :label="t('apphome.refresh')" icon="reload" @click="store.scan()" />
-        <eMaterialButton
-          v-if="registry.updates.length"
-          :label="t('apphome.updateAll', { count: registry.updates.length })"
-          icon="download"
-          :disabled="registry.planning === UPDATE_ALL || registry.gate !== null"
-          @click="registry.requestUpdateAll()"
-        />
+        <div class="filter-actions">
+          <eMaterialButton
+            v-if="registry.updates.length"
+            :label="t('apphome.updateAll', { count: registry.updates.length })"
+            icon="download"
+            :disabled="registry.planning === UPDATE_ALL || registry.gate !== null"
+            @click="registry.requestUpdateAll()"
+          />
+          <eMaterialButton :label="t('apphome.refresh')" icon="reload" @click="store.scan()" />
+        </div>
       </div>
     </template>
 
@@ -247,9 +249,15 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
 .filter-row :deep(.material-button) {
   height: 24px;
-  margin-left: auto;
 }
 
 .plugin-compositor {
