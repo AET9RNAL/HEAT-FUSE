@@ -82,7 +82,11 @@ export function resolveLoadOrder(specs: DiscoveredPlugin[], onSkip?: SkipHandler
   const core = specs.filter((s) => s.isCore);
   const user = specs.filter((s) => !s.isCore);
 
-  const ordered = [...topoSort(core, allById, onSkip), ...topoSort(user, allById, onSkip)];
+  const coreOrdered = topoSort(core, allById, onSkip);
+  // A user plugin can require a core plugin. A core plugin that the sort dropped is not there for it.
+  const forUser = new Map(allById);
+  for (const s of core) if (!coreOrdered.includes(s)) forUser.delete(s.pluginId);
+  const ordered = [...coreOrdered, ...topoSort(user, forUser, onSkip)];
   logger.debug(`Plugin load order: [${ordered.map((s) => s.pluginId).join(", ")}]`);
   return ordered;
 }
@@ -115,6 +119,23 @@ function topoSort(
       }
     }
     if (ok) valid.set(spec.pluginId, spec);
+  }
+
+  // A provider that failed the check above does not load, so its consumers cannot start either.
+  // Each pass can drop a consumer that the next pass needs, so the check repeats until no plugin drops.
+  const group = new Set(specs.map((s) => s.pluginId));
+  let dropped = true;
+  while (dropped) {
+    dropped = false;
+    for (const spec of valid.values()) {
+      const [required] = parseDeps(spec.manifest);
+      const gone = Object.keys(required).find((depId) => group.has(depId) && !valid.has(depId));
+      if (!gone) continue;
+      logger.error(`Plugin '${spec.name}' skipped - required dependency '${gone}' did not load`);
+      onSkip?.(spec, `Needs '${gone}', which did not load.`);
+      valid.delete(spec.pluginId);
+      dropped = true;
+    }
   }
 
   const ordered: DiscoveredPlugin[] = [];
