@@ -1,6 +1,6 @@
 {
   "name": "@heat-fuse/plugin-sdk",
-  "version": "5.4.0",
+  "version": "5.5.0",
   "description": "Base class, types and build tool for FUSE plugins",
   "license": "GPL-3.0-only",
   "type": "module",

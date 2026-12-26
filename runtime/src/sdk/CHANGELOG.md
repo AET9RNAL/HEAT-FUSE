@@ -10,10 +10,22 @@ Each change that a plugin author can see adds a line under **Unreleased**: a new
 
 ## Unreleased
 
+## 5.5.0
+
 ### Added
 
 - The `Logger` type, the type of `ctx.logger`.
-- The npm package `@heat-fuse/plugin-sdk`, which installs as `@fuse/plugin-sdk`. It holds the SDK, its types, a base `tsconfig`, the manifest schema and the `fuse-plugin` CLI (`pack`, `check`, `init`). A plugin can build in its own repository.
+- The npm package `@heat-fuse/plugin-sdk`, which installs as `@fuse/plugin-sdk`. It holds the SDK, its types, a base `tsconfig`, the manifest schema and the `fuse-plugin` CLI (`pack`, `check`, `init`, `dev`). A plugin can build in its own repository.
+- `fuse-plugin dev` packs a plugin into the FUSE plugins folder, then packs it again after each saved change. A failed pack keeps the last good archive.
+- Developer mode in the App, **Settings > Developer**. **Overlay live reload** reads overlay files from a source folder: a plugin folder or a folder of plugin folders. **Plugin reload** loads each new archive in the plugins folder and starts that plugin and its dependents again. When only overlay code changed, the plugin process keeps running.
+
+### Changed
+
+- Overlay live reload finds a source folder by the `plugin_id` in its `manifest.json`, also for `FUSE_DEV_PLUGINS_SRC`. Before, the folder name had to be the `plugin_id`.
+- Overlay live reload does not read `node_modules`, or a file or folder whose name starts with a dot.
+- `fuse-plugin pack` writes the archive to a temp file and then renames it, so FUSE never reads a partial archive.
+
+No change to the SDK types.
 
 ## 5.4.0
 

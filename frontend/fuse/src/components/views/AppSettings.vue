@@ -500,6 +500,38 @@ const portDescription = computed(() =>
                 </div>
             </section>
 
+            <!-- Developer: overlay live reload and plugin reload are separate, so an author can use one alone -->
+            <section class="panel">
+                <h2 class="panel-title">{{ t('appsettings.developer.title') }}</h2>
+                <div class="options">
+                    <eSetting
+                        icon="overlay"
+                        modelValue="secondary"
+                        :label="t('appsettings.developer.overlayReload')"
+                        :description="t('appsettings.developer.overlayReloadDesc')"
+                        :value="store.devOverlayReload"
+                        @update:value="store.devOverlayReload = $event as boolean"
+                    />
+                    <eSetting
+                        icon="folder"
+                        :label="t('appsettings.developer.sourceDir')"
+                        :description="t('appsettings.developer.sourceDirDesc')"
+                        type="dir"
+                        :disabled="!store.devOverlayReload"
+                        :value="store.devSourceDir"
+                        @update:value="store.devSourceDir = $event as string"
+                    />
+                    <eSetting
+                        icon="reload"
+                        modelValue="secondary"
+                        :label="t('appsettings.developer.pluginReload')"
+                        :description="t('appsettings.developer.pluginReloadDesc')"
+                        :value="store.devPluginReload"
+                        @update:value="store.devPluginReload = $event as boolean"
+                    />
+                </div>
+            </section>
+
         </div>
 
     </div>

@@ -10,7 +10,7 @@ const PACKED = ["js", "assets", "ui", "components", "overrides"];
 /** Files an overlay loads at run time. Code in other forms is bundled into the entry module. */
 const OVERLAY_FILE = /\.(vue|mjs|css|riv)$/;
 /** Plugin folders that never ship. */
-const NOT_PACKED = new Set(["node_modules", "tools", "test", "tests"]);
+export const NOT_PACKED: ReadonlySet<string> = new Set(["node_modules", "tools", "test", "tests"]);
 /** Native and optional modules that a plugin loads at run time, not from its bundle. */
 const EXTERNAL = ["uiohook-napi", "chrome-remote-interface"];
 
@@ -134,6 +134,30 @@ function archivePluginId(file: string): string | null {
   return roots.size === 1 ? [...roots][0]! : null;
 }
 
+/**
+ * FUSE can read the plugins folder while a build writes to it: developer mode loads each new archive. A rename
+ * puts the whole file in place at once. The temp name starts with a dot and has no `.fuse` end, so no reader
+ * takes it for an archive.
+ */
+async function writeAtomic(file: string, data: Uint8Array): Promise<void> {
+  const tmp = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
+  fs.writeFileSync(tmp, data);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.renameSync(tmp, file);
+      return;
+    } catch (e) {
+      // On Windows, a scanner or a reader can hold the old archive for a moment.
+      const code = (e as NodeJS.ErrnoException).code;
+      if (attempt >= 10 || (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES")) {
+        fs.rmSync(tmp, { force: true });
+        throw e;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+    }
+  }
+}
+
 export async function packPlugin(srcDir: string, opts: PackOptions): Promise<PackResult> {
   const manifest = readManifest(srcDir);
   const pluginId = manifest.plugin_id ?? path.basename(srcDir);
@@ -181,7 +205,7 @@ export async function packPlugin(srcDir: string, opts: PackOptions): Promise<Pac
   fs.mkdirSync(outDir, { recursive: true });
   const name = archiveName(manifest, pluginId);
   const outPath = path.join(outDir, name);
-  fs.writeFileSync(outPath, zipped);
+  await writeAtomic(outPath, zipped);
 
   // With two archives of one plugin in its plugins folder, the runtime loads the archive that it reads last.
   // That can be the older version, so remove the others.

@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { manifestWarnings } from "../../../runtime/src/host/manifestCheck.js";
+import { watchPlugin } from "./dev.js";
 import { initPlugin } from "./init.js";
 import { checkPresets, entrySource, formatError, installHint, packPlugin, readManifest } from "./pack.js";
 
@@ -10,6 +11,9 @@ const HELP = `Usage: fuse-plugin <command> [options]
 
 Commands:
   pack [dir...]    Build each plugin and write a .fuse archive.
+  dev [dir...]     Pack each plugin into the FUSE plugins folder, then pack
+                   it again after each saved change. Turn on Plugin reload
+                   in FUSE (Settings > Developer) to load each new archive.
   check [dir...]   Check the manifest.json of each plugin.
   init [dir]       Make a new plugin in dir.
 
@@ -22,6 +26,10 @@ Options for pack:
   --install        Write the archives to the FUSE plugins folder,
                    %APPDATA%\\fuse\\plugins. Then press Ctrl+R in FUSE.
   --release        Leave out the inline source maps.
+
+Options for dev:
+  --out <dir>      The folder for the archives. Default: the FUSE plugins
+                   folder, %APPDATA%\\fuse\\plugins.
 
 Options for init:
   --id <id>        The plugin_id. Default: made from the folder name.
@@ -65,25 +73,51 @@ function fusePluginsDir(): string {
   return dir;
 }
 
+/** Pack one plugin and print the result. False when the pack failed. */
+async function packOne(dir: string, outDir: string, release?: boolean): Promise<boolean> {
+  const label = path.basename(dir);
+  try {
+    for (const w of manifestWarnings(readManifest(dir))) console.warn(`warning ${label}: ${w}`);
+    const r = await packPlugin(dir, { outDir, sdkEntry: SDK_ENTRY, release });
+    for (const w of r.warnings) console.warn(`warning ${label}: ${w}`);
+    console.log(`packed ${r.pluginId} -> ${path.relative(process.cwd(), r.outPath) || r.outPath} (${r.files} files, ${r.bytes} bytes)`);
+    for (const old of r.replaced) console.log(`  removed ${old}, another archive of ${r.pluginId}`);
+    return true;
+  } catch (e) {
+    console.error(`FAILED ${label}: ${formatError(e)}${installHint(e, dir)}`);
+    return false;
+  }
+}
+
 async function pack(dirs: string[], values: { out?: string; install?: boolean; release?: boolean }): Promise<number> {
   if (values.install && values.out) throw new Error("give --out or --install, not both");
   const outDir = values.install ? fusePluginsDir() : path.resolve(values.out ?? "dist");
   let failed = 0;
-  for (const dir of pluginDirs(dirs)) {
-    const label = path.basename(dir);
-    try {
-      for (const w of manifestWarnings(readManifest(dir))) console.warn(`warning ${label}: ${w}`);
-      const r = await packPlugin(dir, { outDir, sdkEntry: SDK_ENTRY, release: values.release });
-      for (const w of r.warnings) console.warn(`warning ${label}: ${w}`);
-      console.log(`packed ${r.pluginId} -> ${path.relative(process.cwd(), r.outPath) || r.outPath} (${r.files} files, ${r.bytes} bytes)`);
-      for (const old of r.replaced) console.log(`  removed ${old}, another archive of ${r.pluginId}`);
-    } catch (e) {
-      console.error(`FAILED ${label}: ${formatError(e)}${installHint(e, dir)}`);
-      failed++;
-    }
-  }
+  for (const dir of pluginDirs(dirs)) if (!(await packOne(dir, outDir, values.release))) failed++;
   if (values.install && !failed) console.log("Press Ctrl+R in FUSE to load the new archives.");
   return failed ? 1 : 0;
+}
+
+/** Runs until Ctrl+C. A failed pack keeps the last good archive in place, and the watch goes on. */
+async function dev(dirs: string[], values: { out?: string; install?: boolean; release?: boolean }): Promise<number> {
+  if (values.install) throw new Error("dev writes to the FUSE plugins folder already. Use --out <dir> for another folder.");
+  if (values.release) throw new Error("dev keeps the source maps for the debugger. Use pack --release for a release build.");
+  const outDir = values.out ? path.resolve(values.out) : fusePluginsDir();
+  const plugins = pluginDirs(dirs);
+  for (const dir of plugins) await packOne(dir, outDir);
+  const stops = plugins.map((dir) =>
+    watchPlugin(dir, outDir, async () => {
+      console.log(`\n${new Date().toLocaleTimeString()} ${path.basename(dir)} changed`);
+      await packOne(dir, outDir);
+    }),
+  );
+  console.log(`
+Watching ${plugins.length === 1 ? path.basename(plugins[0]!) : `${plugins.length} plugins`}. Each saved change packs again.
+In FUSE, turn on Settings > Developer > Plugin reload to load each new archive.
+Press Ctrl+C to stop.`);
+  await new Promise<void>((resolve) => process.once("SIGINT", () => resolve()));
+  for (const stop of stops) stop();
+  return 0;
 }
 
 function check(dirs: string[]): number {
@@ -118,7 +152,8 @@ function init(dirs: string[], values: { id?: string; name?: string }): number {
 Next:${cd}
   npm install
   npm run check     type-check the plugin and check its manifest
-  npm run deploy    pack it into the FUSE plugins folder, then press Ctrl+R in FUSE`);
+  npm run deploy    pack it into the FUSE plugins folder, then press Ctrl+R in FUSE
+  npm run dev       pack it again after each save, for Plugin reload in FUSE`);
   return 0;
 }
 
@@ -148,6 +183,8 @@ async function main(argv: string[]): Promise<number> {
   switch (command) {
     case "pack":
       return pack(dirs, values);
+    case "dev":
+      return dev(dirs, values);
     case "check":
       return check(dirs);
     case "init":

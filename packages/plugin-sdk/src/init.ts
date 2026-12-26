@@ -90,6 +90,7 @@ export function initPlugin(dir: string, opts: InitOptions): InitResult {
         build: "fuse-plugin pack",
         release: "fuse-plugin pack --release",
         deploy: "fuse-plugin pack --install",
+        dev: "fuse-plugin dev",
         check: "tsc && fuse-plugin check",
       },
       devDependencies: {

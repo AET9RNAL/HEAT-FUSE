@@ -240,6 +240,15 @@
     "debug": {
       "title": "Débogage",
       "overlayDevtools": "Ouvrir les DevTools des overlays"
+    },
+    "developer": {
+      "title": "Développeur",
+      "overlayReload": "Rechargement en direct des overlays",
+      "overlayReloadDesc": "Les overlays chargent leurs fichiers depuis le dossier source du plugin. Un fichier enregistré les recharge.",
+      "sourceDir": "Dossier source des plugins",
+      "sourceDirDesc": "Un dossier de plugin, ou un dossier de dossiers de plugins. FUSE trouve chaque plugin par son manifest.json.",
+      "pluginReload": "Rechargement des plugins",
+      "pluginReloadDesc": "Une nouvelle archive dans le dossier des plugins redémarre ce plugin. À utiliser avec npm run dev."
     }
   },
   "appabout": {

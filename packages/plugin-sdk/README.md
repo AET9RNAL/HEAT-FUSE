@@ -31,9 +31,31 @@ npm install
 | `npm run check` | `tsc && fuse-plugin check` | Type-checks the plugin and checks its manifest. |
 | `npm run build` | `fuse-plugin pack` | Writes `dist/<Name>-<version>.fuse`. |
 | `npm run deploy` | `fuse-plugin pack --install` | Writes the archive to the FUSE plugins folder, `%APPDATA%\fuse\plugins`. Press `Ctrl+R` in FUSE to load it. |
+| `npm run dev` | `fuse-plugin dev` | Writes the archive to the FUSE plugins folder, then writes it again after each saved change. See [Developer mode](#developer-mode). |
 | `npm run release` | `fuse-plugin pack --release` | Writes the archive without source maps, for distribution. |
 
 A build keeps an inline source map, so a debugger shows `plugin.ts` and the SDK source.
+
+## Developer mode
+
+FUSE has two developer switches in **Settings > Developer**. They are separate, so you can use one, the other or both.
+
+| Switch | What FUSE does | Use it for |
+|---|---|---|
+| **Overlay live reload** | Reads the overlay files (`.vue`, `.mjs`, `.css`, `.riv`, images) from the **Plugin source folder**, not from the archive. A saved file reloads the overlays at once. No build. | Overlay layout, style and animation work. |
+| **Plugin reload** | Watches the plugins folder. When a build writes a new archive, FUSE loads it and starts that plugin again, and each plugin that depends on it. A change to overlay code only keeps the plugin process. | Plugin code, the manifest and permissions. |
+
+The **Plugin source folder** is a plugin folder, or a folder of plugin folders. FUSE finds each plugin by the `plugin_id` in its `manifest.json`. It never reads `node_modules` or a file or folder whose name starts with a dot.
+
+With **Plugin reload** on, run:
+
+```
+npm run dev
+```
+
+Each saved change packs the plugin again. When the pack fails, `dev` shows the error and keeps the last good archive in the plugins folder. Press `Ctrl+C` to stop. A file outside the plugin folder that `plugin.ts` imports does not start a pack. Save a file in the plugin folder to pack again.
+
+While FUSE walks a first-time plugin setup, a new archive waits. FUSE loads it when the setup ends. A new plugin, one that FUSE did not load before, reloads all plugins.
 
 ## TypeScript
 
@@ -50,6 +72,7 @@ The base config adds the Node types and declarations for `.css`, `.riv`, `.svg` 
 
 ```
 fuse-plugin pack [dir...] [--out <dir> | --install] [--release]
+fuse-plugin dev [dir...] [--out <dir>]
 fuse-plugin check [dir...]
 fuse-plugin init [dir] [--id <plugin_id>] [--name <name>]
 ```

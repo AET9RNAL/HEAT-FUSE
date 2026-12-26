@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { logger } from "../log.js";
-import { DEV_PLUGINS_SRC, isDevPlugin } from "../utils/paths.js";
+import { isServedPath, type DevSources } from "./devSources.js";
 import type { WsServer } from "../server/WsServer.js";
 import type { PluginConfig } from "./config.js";
 import type {
@@ -117,6 +117,7 @@ export interface HotkeyBridge {
 
 export class OverlayHub {
   private server: WsServer;
+  private devSources: DevSources;
   private hotkeys: HotkeyBridge | null = null;
   private plugins = new Map<string, PluginReg>();
   private packages = new Map<string, PackageRoots>();
@@ -130,8 +131,9 @@ export class OverlayHub {
   private inspectors = new Map<string, InspectorReg>();
   private flushScheduled = false;
 
-  constructor(server: WsServer) {
+  constructor(server: WsServer, devSources: DevSources) {
     this.server = server;
+    this.devSources = devSources;
   }
 
   setHotkeyBridge(bridge: HotkeyBridge): void {
@@ -185,7 +187,7 @@ export class OverlayHub {
   resolveAsset(pluginId: string, relPath: string): string | null {
     const pkg = this.packages.get(pluginId);
     if (!pkg) return null;
-    // Dev override: read live sources from `plugins-src/<id>`
+    // Overlay live reload: read the plugin's source folder first.
     const dev = this.resolveDevAsset(pluginId, relPath);
     if (dev) return dev;
     const fromAssets = path.join(pkg.assetsRoot, relPath);
@@ -195,12 +197,13 @@ export class OverlayHub {
 
   /**
    * Same `assets/` -then-root lookup order as the packed tree, rooted at the
-   * plugin's source dir. Returns null unless the plugin is opted into dev mode
-   * and the file actually exists there.
+   * plugin's source dir. Returns null unless developer mode maps a source
+   * folder for the plugin and the file actually exists there.
    */
   private resolveDevAsset(pluginId: string, relPath: string): string | null {
-    if (!isDevPlugin(pluginId)) return null;
-    const srcRoot = path.join(DEV_PLUGINS_SRC, pluginId);
+    const srcRoot = this.devSources.dirFor(pluginId);
+    // A source folder holds files that no archive ships, such as `.env` and `node_modules`.
+    if (!srcRoot || !isServedPath(relPath)) return null;
     for (const candidate of [path.join(srcRoot, "assets", relPath), path.join(srcRoot, relPath)]) {
       // Containment check: `relPath` arrives from an HTTP path, and a symlink
       // or odd separator could still walk out of the source dir.

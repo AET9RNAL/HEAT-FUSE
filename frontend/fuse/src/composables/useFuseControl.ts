@@ -65,6 +65,16 @@ function _sendStageSettings() {
     _push('stage.setPerfWidget', { enabled: useAppStore().stagePerfWidget })
 }
 
+/** Developer mode: the runtime keeps no copy between launches, so it gets the settings on connect and on change. */
+function _sendDevMode() {
+    const appStore = useAppStore()
+    _push('dev.setMode', {
+        overlayReload: appStore.devOverlayReload,
+        sourceDir: appStore.devSourceDir,
+        pluginReload: appStore.devPluginReload,
+    })
+}
+
 const STAGE_TOUR_ID = 'stage-intro'
 
 /** The App keeps "seen" for the stage tour. The runtime relays the request to the stage window. */
@@ -204,6 +214,7 @@ async function startFuse(): Promise<boolean> {
         _sendStageTour()
         _sendAppLanguage()
         _sendGameConfig()
+        _sendDevMode()
         eventBus.emit('agent:connected')
         logger.info('FUSE: connected', { port: result.port })
 
@@ -310,6 +321,7 @@ export function useFuseControl() {
         watch(() => appStore.stagePerfWidget, _sendStageSettings)
         watch(() => appStore.ftueSeen.includes(STAGE_TOUR_ID), _sendStageTour)
         watch(() => appStore.appLanguage, _sendAppLanguage)
+        watch(() => [appStore.devOverlayReload, appStore.devSourceDir, appStore.devPluginReload], _sendDevMode)
         watch(() => [appStore.cdpPort, appStore.gameConfigEnabled, appStore.gameConfigPort, appStore.gameDirPaths], _sendGameConfig)
 
         watch(() => appStore.enableFuse, async (enabled) => {
