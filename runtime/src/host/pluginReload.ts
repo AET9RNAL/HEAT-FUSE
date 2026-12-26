@@ -14,8 +14,13 @@ import type { DiscoveredPlugin } from "./types.js";
  */
 const STAGE_CODE_EXT = new Set([".vue", ".mjs", ".js", ".css"]);
 
+/** `fuse-plugin pack` writes the npm modules of the overlay code to `vendor/`. The process bundles its own modules. */
+export function isVendorFile(rel: string): boolean {
+  return rel.startsWith("vendor/");
+}
+
 export function isStageCode(rel: string): boolean {
-  return STAGE_CODE_EXT.has(path.extname(rel).toLowerCase());
+  return isVendorFile(rel) || STAGE_CODE_EXT.has(path.extname(rel).toLowerCase());
 }
 
 /** Every file under `root`, by its path relative to `root` with forward slashes. */

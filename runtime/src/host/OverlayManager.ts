@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { logger } from "../log.js";
 import { isServedPath, type DevSources } from "./devSources.js";
+import { readVendorMap, sameVendorMap, type VendorMap } from "./vendorMap.js";
 import type { WsServer } from "../server/WsServer.js";
 import type { PluginConfig } from "./config.js";
 import type {
@@ -121,6 +122,8 @@ export class OverlayHub {
   private hotkeys: HotkeyBridge | null = null;
   private plugins = new Map<string, PluginReg>();
   private packages = new Map<string, PackageRoots>();
+  /** The npm modules of each package, as the stage has them. clearPackages keeps them: a stale entry names files that no URL serves. */
+  private vendors = new Map<string, VendorMap>();
   private descriptors = new Map<string, Descriptor>();
   private pending = new Map<string, Map<string, InputValue>>();
   /** Latest value per path per overlay - replayed to late-joining stage clients. */
@@ -157,6 +160,23 @@ export class OverlayHub {
   /** Register a discovered plugin's file roots so its assets resolve before its process runs. Called per eligible spec at load. */
   registerPackage(pluginId: string, assetsRoot: string, packageRoot: string): void {
     this.packages.set(pluginId, { assetsRoot, packageRoot });
+    this.syncVendors(pluginId, readVendorMap(packageRoot));
+  }
+
+  /**
+   * The stage resolves imports while it compiles a view. The map goes out at once, so it arrives before any
+   * `overlay:declared` or `overlay:reload` that loads the new files.
+   */
+  private syncVendors(pluginId: string, next: VendorMap | null): void {
+    if (sameVendorMap(this.vendors.get(pluginId), next)) return;
+    if (next) this.vendors.set(pluginId, next);
+    else this.vendors.delete(pluginId);
+    this.server.broadcastOverlay({ type: "overlay:vendors", vendors: { [pluginId]: next } });
+  }
+
+  /** Every package's npm modules, for a newly-connected stage client. */
+  vendorHydration(): Record<string, VendorMap> {
+    return Object.fromEntries(this.vendors);
   }
 
   /** Drop every package root - the next load re-registers the plugins that are still on. */

@@ -62,6 +62,8 @@ export interface RuntimeBridge {
 
   /** Current overlay descriptors (hydration for a newly-connected overlay client). */
   overlayHydration(): Array<Record<string, unknown>>;
+  /** The npm modules of each plugin's overlay code, by plugin id. */
+  vendorHydration(): Record<string, unknown>;
   /** Per-overlay inspector schemas + values (hydration for the stage). */
   inspectorHydration(): Array<Record<string, unknown>>;
   /** Stage notifications still showing, for a newly-connected stage. */
@@ -293,6 +295,8 @@ export class WsServer {
       send(ws, { type: "host:state_changed", state: hs.state, calib_stage: hs.calib_stage });
       send(ws, { type: "host:hotkeys", ...this.bridge.hostHotkeys() });
     } else {
+      // Before the descriptors, because a declared overlay starts to compile as soon as it arrives.
+      send(ws, { type: "overlay:vendors", vendors: this.bridge.vendorHydration() });
       for (const desc of this.bridge.overlayHydration()) send(ws, { type: "overlay:declared", ...desc });
       for (const ins of this.bridge.inspectorHydration()) send(ws, { type: "overlay:inspector", ...ins });
       send(ws, { type: "plugin:list", plugins: this.bridge.pluginListForStage() });

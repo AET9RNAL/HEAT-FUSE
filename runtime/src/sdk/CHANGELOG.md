@@ -18,6 +18,7 @@ Each change that a plugin author can see adds a line under **Unreleased**: a new
 - The npm package `@heat-fuse/plugin-sdk`, which installs as `@fuse/plugin-sdk`. It holds the SDK, its types, a base `tsconfig`, the manifest schema and the `fuse-plugin` CLI (`pack`, `check`, `init`, `dev`). A plugin can build in its own repository.
 - `fuse-plugin dev` packs a plugin into the FUSE plugins folder, then packs it again after each saved change. A failed pack keeps the last good archive.
 - Developer mode in the App, **Settings > Developer**. **Overlay live reload** reads overlay files from a source folder: a plugin folder or a folder of plugin folders. **Plugin reload** loads each new archive in the plugins folder and starts that plugin and its dependents again. When only overlay code changed, the plugin process keeps running.
+- Overlay files can import npm packages. `fuse-plugin pack` puts each package that the overlay files import and `package.json` names into one bundle in `vendor/`, and the stage loads it from there. `pack` and `check` warn about an overlay import that the stage cannot load. A runtime before 5.5.0 does not load `vendor/`, so set `min_host_version` to `5.5.0`.
 
 ### Changed
 

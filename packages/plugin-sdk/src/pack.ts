@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
-import { unzipSync, zipSync } from "fflate";
+import { strFromU8, unzipSync, zipSync } from "fflate";
+import { isStageSource, packageName, vendorModules, type StageSource } from "./vendor.js";
 
 // The archive layout must stay the same as runtime/scripts/pack-plugins.mjs makes it, because the runtime reads both.
 
@@ -42,7 +43,9 @@ export interface PackResult {
   bytes: number;
   /** Archives of the same plugin that the new archive replaced. */
   replaced: string[];
-  /** esbuild warnings, as `file:line:column: text`. */
+  /** The npm modules that the overlay code imports, bundled into `vendor/`. */
+  vendor: { modules: string[]; bytes: number };
+  /** esbuild warnings as `file:line:column: text`, and overlay imports that the stage cannot load. */
   warnings: string[];
 }
 
@@ -186,19 +189,17 @@ export async function packPlugin(srcDir: string, opts: PackOptions): Promise<Pac
   }
 
   files[`${pluginId}/manifest.json`] = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
-  for (const sub of PACKED) {
-    const dir = path.join(srcDir, sub);
-    if (fs.existsSync(dir)) addDir(dir, `${pluginId}/${sub}`, files);
-  }
   const outDir = path.resolve(opts.outDir);
-  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || PACKED.includes(entry.name) || NOT_PACKED.has(entry.name)) continue;
-    // A plugin folder can also be a repository root, with .git and the output folder inside it.
-    if (entry.name.startsWith(".") || path.resolve(srcDir, entry.name) === outDir) continue;
-    addDir(path.join(srcDir, entry.name), `${pluginId}/${entry.name}`, files, OVERLAY_FILE);
-  }
-  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith(".vue")) files[`${pluginId}/${entry.name}`] = fs.readFileSync(path.join(srcDir, entry.name));
+  const packed = collectFiles(srcDir, pluginId, outDir);
+  Object.assign(files, packed);
+
+  // Not `files`: the entry bundle runs in the plugin process, and its Node imports are no fault.
+  const vendor = await vendorModules(srcDir, manifest, pluginId, stageSources(packed, pluginId));
+  warnings.push(...vendor.problems, ...vendor.buildWarnings);
+  if (vendor.bundle) {
+    files[`${pluginId}/vendor/${vendor.bundle.name}`] = new TextEncoder().encode(vendor.bundle.text);
+    const index = { bundle: vendor.bundle.name, modules: vendor.modules };
+    files[`${pluginId}/vendor/index.json`] = new TextEncoder().encode(JSON.stringify(index, null, 2));
   }
 
   const zipped = zipSync(files, { level: 6 });
@@ -217,15 +218,46 @@ export async function packPlugin(srcDir: string, opts: PackOptions): Promise<Pac
     fs.rmSync(file);
     replaced.push(other);
   }
-  return { pluginId, outPath, files: Object.keys(files).length, bytes: zipped.length, replaced, warnings };
+  return {
+    pluginId,
+    outPath,
+    files: Object.keys(files).length,
+    bytes: zipped.length,
+    replaced,
+    vendor: { modules: vendor.modules, bytes: vendor.bundle?.text.length ?? 0 },
+    warnings,
+  };
+}
+
+/** The files of a plugin folder that go into its archive, by archive path. The manifest and the entry module are not in it. */
+export function collectFiles(srcDir: string, pluginId: string, outDir: string | null): Record<string, Uint8Array> {
+  const files: Record<string, Uint8Array> = {};
+  for (const sub of PACKED) {
+    const dir = path.join(srcDir, sub);
+    if (fs.existsSync(dir)) addDir(dir, `${pluginId}/${sub}`, files);
+  }
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || PACKED.includes(entry.name) || NOT_PACKED.has(entry.name)) continue;
+    // A plugin folder can also be a repository root, with .git and the output folder inside it.
+    if (entry.name.startsWith(".") || (outDir && path.resolve(srcDir, entry.name) === outDir)) continue;
+    addDir(path.join(srcDir, entry.name), `${pluginId}/${entry.name}`, files, OVERLAY_FILE);
+  }
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith(".vue")) files[`${pluginId}/${entry.name}`] = fs.readFileSync(path.join(srcDir, entry.name));
+  }
+  return files;
+}
+
+/** The files of `files` that the stage compiles, by their path in the plugin folder. */
+export function stageSources(files: Record<string, Uint8Array>, pluginId: string): StageSource[] {
+  const prefix = `${pluginId}/`;
+  return Object.entries(files)
+    .map(([name, data]) => ({ rel: name.slice(prefix.length), data }))
+    .filter(({ rel }) => isStageSource(rel))
+    .map(({ rel, data }) => ({ rel, text: strFromU8(data) }));
 }
 
 const BARE_IMPORT = /Could not resolve "([^"./][^"]*)"/g;
-
-function packageName(specifier: string): string {
-  const parts = specifier.split("/");
-  return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0]!;
-}
 
 function nearestPackageDir(dir: string): string | null {
   for (let d = path.resolve(dir); ; d = path.dirname(d)) {

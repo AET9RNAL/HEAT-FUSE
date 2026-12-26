@@ -5,7 +5,8 @@ import { parseArgs } from "node:util";
 import { manifestWarnings } from "../../../runtime/src/host/manifestCheck.js";
 import { watchPlugin } from "./dev.js";
 import { initPlugin } from "./init.js";
-import { checkPresets, entrySource, formatError, installHint, packPlugin, readManifest } from "./pack.js";
+import { checkPresets, collectFiles, entrySource, formatError, installHint, packPlugin, readManifest, stageSources } from "./pack.js";
+import { vendorModules } from "./vendor.js";
 
 const HELP = `Usage: fuse-plugin <command> [options]
 
@@ -14,7 +15,8 @@ Commands:
   dev [dir...]     Pack each plugin into the FUSE plugins folder, then pack
                    it again after each saved change. Turn on Plugin reload
                    in FUSE (Settings > Developer) to load each new archive.
-  check [dir...]   Check the manifest.json of each plugin.
+  check [dir...]   Check the manifest.json and the overlay imports of each
+                   plugin.
   init [dir]       Make a new plugin in dir.
 
 A dir that holds a manifest.json is one plugin. In a dir without one, each
@@ -81,6 +83,7 @@ async function packOne(dir: string, outDir: string, release?: boolean): Promise<
     const r = await packPlugin(dir, { outDir, sdkEntry: SDK_ENTRY, release });
     for (const w of r.warnings) console.warn(`warning ${label}: ${w}`);
     console.log(`packed ${r.pluginId} -> ${path.relative(process.cwd(), r.outPath) || r.outPath} (${r.files} files, ${r.bytes} bytes)`);
+    if (r.vendor.modules.length) console.log(`  npm modules for overlays: ${r.vendor.modules.join(", ")} (${r.vendor.bytes} bytes)`);
     for (const old of r.replaced) console.log(`  removed ${old}, another archive of ${r.pluginId}`);
     return true;
   } catch (e) {
@@ -120,7 +123,7 @@ Press Ctrl+C to stop.`);
   return 0;
 }
 
-function check(dirs: string[]): number {
+async function check(dirs: string[]): Promise<number> {
   let problems = 0;
   for (const dir of pluginDirs(dirs)) {
     const label = path.basename(dir);
@@ -130,8 +133,12 @@ function check(dirs: string[]): number {
       found.push(...manifestWarnings(manifest));
       if (manifest.override) checkPresets(manifest.override);
       entrySource(dir, manifest);
+      const pluginId = manifest.plugin_id ?? label;
+      // The bundle is built too, because only a build shows a package that is declared but not installed.
+      const vendor = await vendorModules(dir, manifest, pluginId, stageSources(collectFiles(dir, pluginId, null), pluginId));
+      found.push(...vendor.problems);
     } catch (e) {
-      found.push(formatError(e));
+      found.push(formatError(e) + installHint(e, dir));
     }
     for (const p of found) console.error(`${label}: ${p}`);
     if (!found.length) console.log(`ok ${label}`);

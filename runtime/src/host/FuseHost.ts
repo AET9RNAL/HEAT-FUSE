@@ -27,7 +27,7 @@ import { resolvePluginNode, type PluginNode } from "./pluginNode.js";
 import { DevWatcher } from "./devWatch.js";
 import { DevSources } from "./devSources.js";
 import { ArchiveWatcher } from "./archiveWatch.js";
-import { changedFiles, isStageCode, sameRuntime, withDependents } from "./pluginReload.js";
+import { changedFiles, isStageCode, isVendorFile, sameRuntime, withDependents } from "./pluginReload.js";
 import { GameProbe } from "./gameProbe.js";
 import { discover, pruneCacheFor, scanArchive, USER_PLUGINS_DIR } from "./discovery.js";
 import { OverrideHub } from "./OverrideHub.js";
@@ -1241,8 +1241,11 @@ export class FuseHost implements RuntimeBridge {
     // OverrideHub reads the preset files from the package root.
     if (spec.manifest.override) void this.overrides.sync([...this.discovered.values()]);
     if (!changed.length) return;
-    // Overlay live reload sent the source files already when it covers the plugin.
-    if (!this.devSources.dirFor(id)) this.server.broadcastOverlay({ type: "overlay:reload", rev: Date.now() });
+    // Overlay live reload sent the source files already when it covers the plugin. The npm modules come only
+    // from the archive: a view that imports a new module failed to compile before this archive arrived.
+    if (!this.devSources.dirFor(id) || changed.some(isVendorFile)) {
+      this.server.broadcastOverlay({ type: "overlay:reload", rev: Date.now() });
+    }
     logger.info(`plugin reload: ${id} v${spec.version}, ${changed.length} overlay file(s) changed, process kept`);
     this.notifyReloaded(spec, "Overlays updated.");
   }
@@ -1568,6 +1571,9 @@ export class FuseHost implements RuntimeBridge {
 
   overlayHydration(): Array<Record<string, unknown>> {
     return this.overlayHub.overlayHydration();
+  }
+  vendorHydration(): Record<string, unknown> {
+    return this.overlayHub.vendorHydration();
   }
   inspectorHydration(): Array<Record<string, unknown>> {
     return this.overlayHub.inspectorHydration();
