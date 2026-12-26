@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { unzipSync } from "fflate";
+import { unzipSync, zipSync } from "fflate";
 
 const PKG_DIR = fileURLToPath(new URL("..", import.meta.url));
 const BIN = path.join(PKG_DIR, "bin", "fuse-plugin.mjs");
@@ -105,13 +105,24 @@ test("a new archive replaces the other archives of the same plugin only", (t) =>
   assert.equal(run(["init", other], root).code, 0);
   assert.equal(run(["pack", other, "--out", out], root).code, 0);
 
+  // An archive comment can hold the bytes of the end record signature, and an entry can have a comment of its own.
+  const commented = zipSync({ "replace_me/manifest.json": [new Uint8Array(2), { comment: "entry note" }] });
+  const comment = Buffer.from("PK\x05\x06 in the comment");
+  const withComment = Buffer.concat([Buffer.from(commented), comment]);
+  withComment.writeUInt16LE(comment.length, commented.length - 2);
+  fs.writeFileSync(path.join(out, "Commented.fuse"), withComment);
+  // Kept: a zip with two top-level folders, and a file that is not a zip.
+  fs.writeFileSync(path.join(out, "Mixed.fuse"), zipSync({ "replace_me/a.txt": new Uint8Array(1), "other/b.txt": new Uint8Array(1) }));
+  fs.writeFileSync(path.join(out, "Broken.fuse"), "not a zip");
+
   const manifestFile = path.join(dir, "manifest.json");
   const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf-8"));
   fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, version: "0.2.0" }));
   const r = run(["pack", dir, "--out", out], root);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /removed ReplaceMe-0\.1\.0\.fuse, another archive of replace_me/);
-  assert.deepEqual(fs.readdirSync(out).sort(), ["Other-0.1.0.fuse", "ReplaceMe-0.2.0.fuse"]);
+  assert.match(r.out, /removed Commented\.fuse, another archive of replace_me/);
+  assert.deepEqual(fs.readdirSync(out).sort(), ["Broken.fuse", "Mixed.fuse", "Other-0.1.0.fuse", "ReplaceMe-0.2.0.fuse"]);
 });
 
 test("pack finds the plugins in the subfolders of a folder without a manifest", (t) => {
@@ -305,6 +316,16 @@ test("check names the overlay imports that the stage cannot load", (t) => {
   assert.match(r.out, /"min_host_version": "5\.5\.0"/);
   assert.doesNotMatch(r.out, /fuse_ui/);
   assert.doesNotMatch(r.out, /cjs-lib/);
+});
+
+test("an overlay file that does not parse is a problem of that file only", (t) => {
+  const dir = vendorPlugin(t, "one_broken");
+  write(path.join(dir, "Overlay.vue"), '<script setup>\nimport fs from "node:fs";\n</script>\n');
+  write(path.join(dir, "Broken.vue"), "<script setup>\nimport {\n</script>\n");
+  const r = run(["check"], dir);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Broken\.vue does not parse, so its imports are not checked: Broken\.vue:\d+:\d+: /);
+  assert.match(r.out, /Overlay\.vue imports 'node:fs'\. The stage is a browser page/);
 });
 
 test("a declared npm module that is not installed fails the pack with the install step", (t) => {

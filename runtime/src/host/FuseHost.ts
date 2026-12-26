@@ -1167,12 +1167,9 @@ export class FuseHost implements RuntimeBridge {
         const started = performance.now();
         const packed = await packPlugin(dir);
         if (this.quitting) return;
-        if (!packed.file) {
+        if (packed.file === null) {
           logger.error(`dev rebuild: ${pluginId} failed to pack\n${packed.output}`);
-          // esbuild puts the file, line and message of an error on the last line that holds "ERROR".
-          const lines = packed.output.split("\n").map((l) => l.trim()).filter(Boolean);
-          const reason = lines.findLast((l) => l.includes("ERROR")) ?? lines.at(-1) ?? "The App console gives the reason.";
-          this.notifyLoadError(`dev-${pluginId}`, `${pluginId} failed to build`, reason);
+          this.notifyLoadError(`dev-${pluginId}`, `${pluginId} failed to build`, packed.error);
           continue;
         }
         this.notificationHub.dismiss("host", `load-error-dev-${pluginId}`);

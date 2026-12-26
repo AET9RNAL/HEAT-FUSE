@@ -95,19 +95,73 @@ async function importsOf(code: string, loader: Loader, sourcefile: string): Prom
   return [...found];
 }
 
+interface ScriptBlock {
+  rel: string;
+  code: string;
+  loader: Loader;
+}
+
+interface ScannedBlock {
+  rel: string;
+  specifiers: string[];
+  error: { errors?: Message[] } | null;
+}
+
+/**
+ * The imports of all blocks from one build, because each build has a start cost and a plugin can have a hundred
+ * blocks. Null when a block does not parse: one build cannot tell which other blocks it read in full.
+ */
+async function importsOfAll(blocks: ScriptBlock[]): Promise<ScannedBlock[] | null> {
+  const found = blocks.map(() => new Set<string>());
+  const record: Plugin = {
+    name: "fuse-stage-imports",
+    setup(b) {
+      b.onResolve({ filter: /.*/ }, (args) => {
+        if (args.kind === "entry-point") return { path: args.path, namespace: "fuse-block" };
+        // Each import is external, so only the entry blocks load, and the importer is always a block index.
+        found[Number(args.importer)]!.add(args.path);
+        return { path: args.path, external: true };
+      });
+      b.onLoad({ filter: /.*/, namespace: "fuse-block" }, (args) => {
+        const block = blocks[Number(args.path)]!;
+        return { contents: block.code, loader: block.loader };
+      });
+    },
+  };
+  try {
+    await build({
+      entryPoints: blocks.map((_, i) => String(i)),
+      bundle: true,
+      write: false,
+      outdir: "fuse-stage-imports",
+      format: "esm",
+      platform: "browser",
+      logLevel: "silent",
+      tsconfigRaw: { compilerOptions: { verbatimModuleSyntax: true } },
+      plugins: [record],
+    });
+  } catch {
+    return null;
+  }
+  return blocks.map((b, i) => ({ rel: b.rel, specifiers: [...found[i]!], error: null }));
+}
+
 /** Each bare specifier in the stage sources, with the files that import it. A file that does not parse is a problem. */
 async function scanImports(sources: StageSource[], problems: string[]): Promise<Map<string, string[]>> {
-  const blocks = sources.flatMap((src) =>
+  const blocks: ScriptBlock[] = sources.flatMap((src) =>
     (src.rel.endsWith(".vue") ? scriptBlocks(src.text) : [{ code: src.text, loader: "js" as Loader }]).map((b) => ({ ...b, rel: src.rel })),
   );
-  const scanned = await Promise.all(
-    blocks.map((b) =>
-      importsOf(b.code, b.loader, b.rel).then(
-        (specifiers) => ({ rel: b.rel, specifiers, error: null }),
-        (e: unknown) => ({ rel: b.rel, specifiers: [] as string[], error: e as { errors?: Message[] } }),
+  const scanned =
+    (blocks.length ? await importsOfAll(blocks) : []) ??
+    (await Promise.all(
+      blocks.map(
+        (b): Promise<ScannedBlock> =>
+          importsOf(b.code, b.loader, b.rel).then(
+            (specifiers) => ({ rel: b.rel, specifiers, error: null }),
+            (e: unknown) => ({ rel: b.rel, specifiers: [], error: e as { errors?: Message[] } }),
+          ),
       ),
-    ),
-  );
+    ));
   const bySpecifier = new Map<string, string[]>();
   for (const { rel, specifiers, error } of scanned) {
     if (error) {
