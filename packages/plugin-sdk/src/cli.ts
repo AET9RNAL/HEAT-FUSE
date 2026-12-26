@@ -112,8 +112,10 @@ function init(dirs: string[], values: { id?: string; name?: string }): number {
   const r = initPlugin(dir, { id: values.id, name: values.name, sdkPackage: pkg.name, sdkVersion: pkg.version });
   console.log(`made ${r.pluginId} in ${dir}: ${r.written.join(", ")}`);
   if (r.kept.length) console.log(`kept the files that exist: ${r.kept.join(", ")}`);
+  const rel = path.relative(process.cwd(), dir);
+  const cd = rel ? `\n  cd ${/\s/.test(rel) ? `"${rel}"` : rel}` : "";
   console.log(`
-Next:
+Next:${cd}
   npm install
   npm run check     type-check the plugin and check its manifest
   npm run deploy    pack it into the FUSE plugins folder, then press Ctrl+R in FUSE`);

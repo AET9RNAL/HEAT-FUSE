@@ -47,7 +47,8 @@ test("init makes a plugin that packs into an archive the runtime can load", asyn
   const dir = path.join(root, "my_plugin");
   const init = run(["init", dir], root);
   assert.equal(init.code, 0, init.out);
-  const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8"));
+  assert.match(init.out, /Next:\n {2}cd my_plugin\n {2}npm install/);
+  const manifest =JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8"));
   assert.equal(manifest.plugin_id, "my_plugin");
   assert.equal(manifest.entry, "plugin:MyPlugin");
   assert.equal(manifest.min_host_version, JSON.parse(read("package.json")).version);
@@ -88,6 +89,7 @@ test("init keeps the files that exist and refuses a folder with a manifest", (t)
   assert.equal(first.code, 0, first.out);
   assert.equal(fs.readFileSync(path.join(dir, "package.json"), "utf-8"), '{ "name": "mine" }\n');
   assert.match(first.out, /kept the files that exist: package\.json/);
+  assert.match(first.out, /Next:\n {2}npm install/);
   const second = run(["init", "--id", "kept_plugin"], dir);
   assert.equal(second.code, 1);
   assert.match(second.out, /exists already/);
