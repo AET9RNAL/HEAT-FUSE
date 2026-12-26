@@ -1,0 +1,214 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/AET9RNAL/HEAT-FUSE/main/runtime/schema/manifest.schema.json",
+  "title": "FUSE plugin manifest",
+  "description": "The manifest.json at the root of a .fuse package. The runtime loads a manifest that breaks this schema when it can, and writes a warning to the log.",
+  "type": "object",
+  "required": ["plugin_id", "name", "version"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "plugin_id": {
+      "type": "string",
+      "description": "Identifier for config files, dependencies and enable/disable. Must match the archive's top-level folder. When they differ, the folder name wins."
+    },
+    "name": { "type": "string", "description": "Display name shown in UI and logs." },
+    "version": { "type": "string", "description": "Semver string, for example 1.2.0." },
+    "author": { "type": "string", "description": "Shown in the App's Plugins tab." },
+    "description": { "type": "string", "description": "Short summary." },
+    "homepage": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "entry": {
+      "type": "string",
+      "pattern": "^[^:]+:[A-Za-z_$][\\w$]*$",
+      "description": "\"module:ClassName\". The module is the bundled entry file. An override plugin has no entry."
+    },
+    "runtime": { "const": "node", "description": "Required with entry." },
+    "core": {
+      "type": "boolean",
+      "description": "Core plugins load before user plugins and get dangerous scopes without a prompt."
+    },
+    "min_host_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+(\\.\\d+)?$",
+      "description": "Lowest runtime version. The runtime skips an incompatible plugin. Required with override."
+    },
+    "game_versions": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(\\.\\d+)?$" },
+      "description": "The game versions the plugin fits. Required with override."
+    },
+    "dependencies": {
+      "description": "Required plugin ids: a list, or { \"id\": \">=1.0\" } with >=, <=, ==, >, < or *. Providers load before consumers.",
+      "oneOf": [
+        { "type": "array", "items": { "type": "string" } },
+        { "type": "object", "additionalProperties": { "type": "string" } }
+      ]
+    },
+    "optional_dependencies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Soft load-order hints. A missing plugin does not block loading."
+    },
+    "permissions": {
+      "type": "object",
+      "description": "Each scope the plugin uses, with a reason that the user sees. The runtime denies every scope that is not here.",
+      "propertyNames": {
+        "anyOf": [
+          {
+            "enum": [
+              "network",
+              "audio",
+              "storage",
+              "files",
+              "game_files",
+              "game_overrides",
+              "processes",
+              "secrets",
+              "language",
+              "game_config",
+              "game"
+            ]
+          },
+          { "pattern": "^[A-Za-z0-9_]+\\.[A-Za-z0-9_.]+$", "description": "A service scope: <service>.<scope>." }
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": { "reason": { "type": "string" } },
+        "additionalProperties": false
+      }
+    },
+    "provides": {
+      "type": "object",
+      "description": "Services that this plugin shares, and the scopes that guard them.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "description": { "type": "string" },
+          "scopes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string" },
+                "description": { "type": "string" },
+                "level": { "enum": ["normal", "dangerous"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^https://(\\*\\.)?[A-Za-z0-9.-]+$" },
+      "description": "https sites that its Vue overlays may show in an <iframe>: https://site.net or https://*.site.net."
+    },
+    "hotkeys": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "{ \"logical_name\": \"combo\" } defaults, read with ctx.hotkeyFor()."
+    },
+    "lifecycle": {
+      "enum": ["always", "app"],
+      "description": "\"always\": the process runs while the plugin is on. \"app\": the process runs only while one of its app windows is open."
+    },
+    "apps": {
+      "type": "array",
+      "description": "Windowed apps of the plugin. Needs entry.",
+      "items": { "$ref": "#/definitions/app" }
+    },
+    "default_config": { "type": "object", "description": "Default values for ctx.config." },
+    "override": {
+      "type": "object",
+      "description": "Prebuilt game file changes.",
+      "properties": {
+        "format": { "type": "integer" },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,48}$" },
+              "name": { "type": "string" }
+            },
+            "required": ["id"]
+          }
+        },
+        "presets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "dir": { "type": "string" },
+              "preview": { "type": "string" },
+              "kind": { "enum": ["hangar", "world", "prefab"] },
+              "default": { "type": "boolean" },
+              "group": { "type": "string" }
+            },
+            "required": ["id", "dir"]
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "size": {
+      "type": "object",
+      "properties": {
+        "w": { "type": "number", "minimum": 120, "maximum": 7680 },
+        "h": { "type": "number", "minimum": 120, "maximum": 7680 }
+      },
+      "required": ["w", "h"]
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "size": { "$ref": "#/definitions/size" },
+        "minSize": { "$ref": "#/definitions/size" },
+        "maxSize": { "$ref": "#/definitions/size" },
+        "resizable": { "type": "boolean" },
+        "frame": {
+          "type": "boolean",
+          "description": "No FUSE chrome. The window fills the main display, and only its fuse-hit parts take the mouse."
+        },
+        "titleBar": {
+          "type": "boolean",
+          "description": "false: no FUSE title bar. The view draws all of the window, and its fuse-drag parts move it."
+        },
+        "instances": { "enum": ["single", "multi"] }
+      }
+    },
+    "view": {
+      "type": "object",
+      "properties": {
+        "view": { "type": "string", "pattern": "\\.vue$", "description": "The Vue file, relative to the package root." },
+        "title": { "type": "string" },
+        "window": { "$ref": "#/definitions/window" }
+      },
+      "required": ["view"]
+    },
+    "app": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" },
+        "name": { "type": "string" },
+        "icon": { "type": "string", "pattern": "\\.(svg|png|webp|jpg|jpeg)$" },
+        "keywords": { "type": "array", "items": { "type": "string" }, "maxItems": 16 },
+        "view": { "type": "string", "pattern": "\\.vue$", "description": "The main view, relative to the package root." },
+        "title": { "type": "string" },
+        "window": { "$ref": "#/definitions/window" },
+        "views": {
+          "type": "object",
+          "description": "More views of the app. The key main is reserved.",
+          "propertyNames": { "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$", "not": { "const": "main" } },
+          "additionalProperties": { "$ref": "#/definitions/view" }
+        },
+        "hotkey": { "type": "string", "description": "The launch hotkey, for example ctrl+alt+s." }
+      },
+      "required": ["id", "view"]
+    }
+  }
+}
