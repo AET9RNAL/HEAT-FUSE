@@ -78,10 +78,14 @@ Get In Touch
 - [Discovery & Load Order](#discovery--load-order)
 - [Core APIs](#core-apis)
 - [Overlays](#overlays)
+- [App Windows](#app-windows)
 - [Host Lifecycle](#host-lifecycle)
 - [WebSocket Protocol](#websocket-protocol)
 - [accessors Service](#accessors-service)
 - [Developing Plugins](#developing-plugins)
+  - [Developer mode](#developer-mode)
+  - [Environment variables](#environment-variables)
+  - [A plugin in its own repository](#a-plugin-in-its-own-repository)
 - [Project Layout](#project-layout)
 
 ---
@@ -252,6 +256,11 @@ FUSE has four kinds of process:
 
 Plugins are TypeScript classes bundled into single-file `.fuse` archives. They declare overlays (Rive animations or Vue components), read game state through the `accessors` service, and keep their config as JSON.
 
+**Start here:**
+
+- To work on FUSE or on a plugin in `plugins-src`, read [Developing Plugins](#developing-plugins).
+- To make a plugin in its own repository, read [A plugin in its own repository](#a-plugin-in-its-own-repository) and the [SDK package README](packages/plugin-sdk/README.md).
+
 ## Architecture
 
 ```
@@ -386,7 +395,7 @@ The `$schema` line gives autocomplete and checks in editors that read JSON Schem
 | `name` | yes | Display name shown in UI and logs. |
 | `version` | yes | Semver string. |
 | `entry` | yes, without `override` | `"module:ClassName"`. The module is the bundled entry file. An override plugin has no entry. |
-| `override` | no | Prebuilt game file changes: `{ "format": 1, "presets": [{ "id", "name", "dir" }], "default": null }`. A plugin with `override` and `entry` is a hybrid plugin. |
+| `override` | no | Prebuilt game file changes: `{ "format": 1, "groups": [{ "id", "name" }], "presets": [{ "id", "name", "kind", "dir", "group", "default" }] }`. Each preset needs `kind`: `hangar`, `world` or `prefab`. `group` names a group from `groups`. At most one preset of each group has `"default": true`. A pack fails when the presets break these rules. A plugin with `override` and `entry` is a hybrid plugin. |
 | `runtime` | yes, with `entry` | `"node"`. |
 | `author` | no | Shown in the App's Plugins tab. |
 | `description` | no | Short summary. |
@@ -512,11 +521,21 @@ The runtime scans one folder for `.fuse` archives: `FUSE_USER_PLUGINS_DIR`. The 
 
 Each skipped or failed plugin shows an error notification with the reason.
 
+Keep one archive for each plugin in the folder. With two archives of one `plugin_id`, the runtime uses the archive whose file name sorts last by character code, so `canvas_ui-2.0.0.fuse` wins over `CanvasUI-2.0.1.fuse`. The packer and `fuse-plugin pack` remove the other archives of a plugin when they write a new one.
+
 Plugins start one at a time, in order, when the first client authenticates. For each plugin the queue:
 
 1. Shows the consent card for each dangerous scope that has no answer yet.
 2. Starts the process and runs `setup()`.
 3. Waits on a plugin with `requiresCalibration` until the user locks it.
+
+**Reload.** `Ctrl+R` stops every plugin and scans the folder again. With **Plugin reload** on in **Settings > Developer**, the runtime watches the folder and reloads one plugin at a time:
+
+- A new archive of a loaded plugin starts that plugin again, and each plugin that depends on it. The other plugins keep their processes.
+- When only overlay files changed in the archive, the plugin process keeps running, and the stage reloads the overlays.
+- An archive of a plugin that the runtime did not load before reloads all plugins, as `Ctrl+R` does.
+- A removed archive starts no reload. The plugin runs until the next full reload.
+- During the first-time plugin setup, a new archive waits until the setup ends.
 
 ---
 
@@ -1110,7 +1129,8 @@ A window with `titleBar: false` has no FUSE title bar, fill, border or bevel. Th
 3. **Tick loop** - `tick(dt)` goes to every plugin process every ~50 ms. Resource metrics go to the stage each second.
 4. **Enable / disable** - the App starts or stops one plugin process. An enabled plugin joins the current host state.
 5. **Hot reload** (`Ctrl+R`) - stops all plugins in reverse order with `teardown("restart")`. Reads the permission decisions again and discovers the archives again. Starts every plugin in the `locked` state.
-6. **Shutdown** (`Ctrl+P` or App exit) - `teardown("shutdown")` in reverse load order, then the runtime closes storage and exits.
+6. **One-plugin reload** (dev rebuild or **Plugin reload**) - stops one plugin and the plugins that depend on it with `teardown("restart")`. It starts the plugin from its new archive, then starts the dependents again. See [Discovery & Load Order](#discovery--load-order).
+7. **Shutdown** (`Ctrl+P` or App exit) - `teardown("shutdown")` in reverse load order, then the runtime closes storage and exits.
 
 The App can launch the runtime straight to `locked` (`FUSE_AUTO_LOCK=1`). That launch skips the calibration of each plugin.
 
@@ -1122,11 +1142,11 @@ Single WS endpoint at `ws://127.0.0.1:<port>/ws`. The first message must be `{ t
 
 | Direction | Messages |
 |---|---|
-| Runtime to control | `plugin:registered`, `plugin:status_changed`, `config:value_changed`, `hotkey:rebound`, `host:state_changed`, `host:hotkeys`, `stage:tour_done`, `app:list`, `launcher:settings`, `app:open_settings`, and `<plugin_id>.*` messages from `host.broadcast` |
-| Runtime to stage and view | `overlay:declared`, `overlay:data`, `overlay:transform`, `overlay:size`, `overlay:visibility`, `overlay:removed`, `overlay:reload`, `overlay:inspector`, `inspector:values`, `window:opened`, `window:data`, `window:state`, `window:order`, `window:closed`, `plugin:list`, `plugin:metrics`, `stage:notify`, `stage:dismiss`, `audio:master`, `audio:preload`, `audio:play`, `audio:stop`, `audio:stop_all`, `host:state_changed`, `host:hotkeys` |
+| Runtime to control | `plugin:registered`, `plugin:deregistered`, `plugin:status_changed`, `plugin:permissions`, `plugin:overrides`, `config:value_changed`, `hotkey:rebound`, `host:state_changed`, `host:hotkeys`, `stage:tour_done`, `app:list`, `launcher:settings`, `app:open_settings`, and `<plugin_id>.*` messages from `host.broadcast` |
+| Runtime to stage and view | `overlay:declared`, `overlay:data`, `overlay:transform`, `overlay:size`, `overlay:visibility`, `overlay:removed`, `overlay:reload`, `overlay:vendors`, `overlay:inspector`, `inspector:values`, `window:opened`, `window:data`, `window:state`, `window:order`, `window:closed`, `plugin:list`, `plugin:metrics`, `stage:notify`, `stage:dismiss`, `audio:master`, `audio:preload`, `audio:play`, `audio:stop`, `audio:stop_all`, `host:state_changed`, `host:hotkeys` |
 | Runtime to stage only | `stage:settings`, `stage:metrics`, `app:list`, `app:configure_result`, `launcher:settings`, `console:open`, `console:close`, `window:take_focus` |
 | Stage to runtime | `overlay:transform` (editor commits a rect), `overlay:action`, `inspector:set`, `inspector:action`, `stage:dismiss`, `host:request`, `stage:tour_done`, `permissions:review`, `app:launch`, `app:favorite`, `app:pin`, `app:configure`, `app:quit`, `app:open_settings`, `console:toggle`, `console:closed`, `hotkeys:capture`, `window:command`, `window:rect`, `window:action` |
-| Control to runtime (JSON-RPC 2.0) | `config.update`, `config.action`, `plugin.setEnabled`, `hotkey.rebind`, `overlay.setVisible`, `audio.setMaster`, `stage.setPerfWidget`, `stage.setTour`, `app.setLanguage`, `app.setGameConfig`, `app.list`, `app.launch`, `app.configure`, `app.favorite`, `app.pin`, `launcher.settings` |
+| Control to runtime (JSON-RPC 2.0) | `config.update`, `config.action`, `plugin.setEnabled`, `permissions.review`, `override.select`, `override.pick`, `override.removeAll`, `hotkey.rebind`, `overlay.setVisible`, `audio.setMaster`, `stage.setPerfWidget`, `stage.setTour`, `dev.setMode`, `app.setLanguage`, `app.setGameConfig`, `app.list`, `app.launch`, `app.configure`, `app.favorite`, `app.pin`, `launcher.settings` |
 
 The `view` role only receives.
 
@@ -1261,16 +1281,32 @@ Legacy aliases remain readable for old plugins: `multiplayer_vehicle_health`, `m
 ## Developing Plugins
 
 1. Run `npm install` in `frontend/fuse`.
-2. Run `npm run dev` in `frontend/fuse`. It builds the runtime, downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App. The first run also installs the packages of `runtime` and `plugins-src`.
-3. After a change to plugin code, save the file. Plugin code is `plugin.ts` and the modules that it imports, `manifest.json`, `locales/`, `js/` and `overrides/`. The runtime packs only that plugin into `plugins-dist/` and loads the new archive. That plugin and the plugins that depend on it start again, and the stage reloads the overlays. The other plugins keep their processes and their state. A build error shows on the stage, and the full esbuild output goes to the App's console.
-4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`, and the stage reloads the overlay.
+2. Run `npm run dev` in `frontend/fuse`. It builds the runtime, downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App. The first run also installs the packages of `runtime`, `plugins-src` and `packages/plugin-sdk`.
+3. After a change to plugin code, save the file. Plugin code is `plugin.ts` and the modules that it imports, `manifest.json`, `locales/`, `js/` and `overrides/`. The runtime packs only that plugin into `plugins-dist/` and loads the new archive. That plugin and the plugins that depend on it start again, and the stage reloads the overlays. The other plugins keep their processes and their state.
+4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`. The plugin process keeps running, and the stage reloads the overlay.
 5. Press `Ctrl+R` to reload all plugins, for example after `npm run pack:plugins` or after a change to the dependencies between plugins.
 
-A plugin in its own repository uses the SDK package and the App's **Settings > Developer** section. **Overlay live reload** serves the overlay files from a plugin source folder. **Plugin reload** loads each new archive that `fuse-plugin dev` writes to the plugins folder, and starts that plugin and its dependents again. See [packages/plugin-sdk/README.md](packages/plugin-sdk/README.md#developer-mode).
+**A new plugin.** The runtime watches only the plugins that it loaded. For a new folder in `plugins-src`, run `node runtime/scripts/pack-plugins.mjs <folder>` from the repository root. Then press `Ctrl+R`. With **Plugin reload** on, the new archive starts this reload itself.
 
-The overlay files of a plugin that the SDK package builds can import npm packages. See [npm packages in overlays](packages/plugin-sdk/README.md#npm-packages-in-overlays). `npm run pack:plugins` does not bundle npm packages, so the overlay files in `plugins-src` import only the host modules and the files of other plugins.
+**Build errors.** When a pack fails, the stage shows `<plugin_id> failed to build` with the file, the line and the esbuild message. The full pack output goes to the App's console. The plugin keeps running from its last good archive. The next good pack removes the error.
+
+**npm packages in overlays.** Overlay files in `plugins-src` can import npm packages. Add a package to `plugins-src/package.json` with `npm install <package> --prefix plugins-src`. The packer puts each package that an overlay file imports into `vendor/` in the archive. A plugin with a `vendor/` folder needs `"min_host_version": "5.5.0"`. The stage loads `vendor/` from the archive, also in dev. A save of an overlay file does not pack the plugin. Thus, after you add an import of a new package, save a plugin code file, or pack the plugin and press `Ctrl+R`. See [npm packages in overlays](packages/plugin-sdk/README.md#npm-packages-in-overlays).
 
 Logs from the runtime and from every plugin process go to the App's console.
+
+### Developer mode
+
+The App's **Settings > Developer** section has three settings. A plugin in `plugins-src` needs none of them, because `npm run dev` does the same work for the FUSE checkout.
+
+| Setting | Effect |
+|---|---|
+| **Overlay live reload** | Overlays load their files from the **Plugin source folder**, not from the archive. A saved file reloads them. |
+| **Plugin source folder** | A plugin folder, or a folder of plugin folders. FUSE finds each plugin by the `plugin_id` in its `manifest.json`. |
+| **Plugin reload** | A new archive in the plugins folder starts that plugin and its dependents again. The other plugins keep running. |
+
+When **Plugin reload** is on with `npm run dev`, the runtime still loads each new archive one time. See [Developer mode](packages/plugin-sdk/README.md#developer-mode) in the SDK README.
+
+### Environment variables
 
 | Variable | Read by | Effect |
 |---|---|---|
@@ -1282,6 +1318,12 @@ Logs from the runtime and from every plugin process go to the App's console.
 | `FUSE_LOG_LEVEL` | runtime, plugins | `debug`, `info` (default), `warning` or `error`. |
 | `FUSE_DATA_DIR` | runtime | The data folder. The App sets it. |
 | `FUSE_USER_PLUGINS_DIR` | runtime | The folder scanned for `.fuse` archives. The App sets it. |
+| `FUSE_REPO_ROOT` | runtime | The FUSE checkout. Default: the nearest parent folder of the runtime that holds `.git` or `backend`. |
+| `FUSE_PACK_SRC_DIR` | `pack-plugins.mjs` | The folder of plugin folders to pack. Default `<repo>/plugins-src`. The dev rebuild sets it. |
+| `FUSE_PACK_OUT_DIR` | `pack-plugins.mjs` | The folder for the archives. Default `<repo>/plugins-dist`. The dev rebuild sets it to the plugins folder. |
+| `RELEASE=true` | `pack-plugins.mjs` | Packs the archives without source maps. |
+
+The App also sets `FUSE_AUTO_LOCK`, `FUSE_STAGE_TOUR`, `FUSE_APP_LANGUAGE`, `FUSE_CDP_PORT`, `FUSE_GAME_DIRS` and `FUSE_PLUGIN_NODE` for the runtime. Do not set them by hand.
 
 ### A plugin in its own repository
 
@@ -1291,7 +1333,23 @@ The SDK is also an npm package, `@heat-fuse/plugin-sdk`, with the `fuse-plugin` 
 2. Run `npm run check`. It type-checks the plugin and checks its manifest.
 3. Run `npm run deploy`. It packs the plugin into the plugins folder of the installed FUSE. Then press `Ctrl+R` in FUSE.
 
-To load the plugin in the dev App, run `npx fuse-plugin pack --out <repo>/plugins-dist`. Then press `Ctrl+R`. The [package README](packages/plugin-sdk/README.md) has the full CLI.
+To work on the plugin in the dev App, turn on **Settings > Developer > Plugin reload**. Then run `npx fuse-plugin dev --out <repo>/plugins-dist` in the plugin repository. Each saved change packs the plugin again, and the App starts it again. For overlay work with no pack, also turn on **Overlay live reload** and set **Plugin source folder** to the plugin folder. The [package README](packages/plugin-sdk/README.md) has the full CLI.
+
+**Test the package before a release.** The package can publish its working copy to a local npm registry:
+
+```
+cd packages/plugin-sdk
+npm install
+npm run registry
+```
+
+`npm run registry` starts Verdaccio on `http://127.0.0.1:4873/`, publishes the package, and keeps the registry running. After a change to the package, run `npm run registry:publish` in a second terminal. In the terminal of the plugin repository, set the local registry:
+
+```
+export npm_config_userconfig="<repo>/packages/plugin-sdk/local-registry/storage/npmrc"
+```
+
+Then the `npx` and `npm install` commands above get the package from the local registry. Other terminals do not change.
 
 The package source is in `packages/plugin-sdk`. Its build takes the SDK from `runtime/src/sdk`, so the runtime and the package share one copy of the SDK. The package version must be the same as `HOST_VERSION`, and a runtime test checks this. To publish a version:
 
@@ -1314,10 +1372,11 @@ HEAT_SACLOS/
 │   ├── src/plugin-host/     # the plugin process entry and its FuseContext
 │   ├── src/sdk/             # @fuse/plugin-sdk: base class, types and helpers for plugins
 │   ├── src/server/          # WebSocket + HTTP server
-│   └── scripts/             # pack-plugins.mjs
+│   └── scripts/             # pack-plugins.mjs, which runs the pack code of packages/plugin-sdk
 ├── plugins-src/             # plugin sources, one folder for each plugin_id
 ├── plugins-dist/            # packed .fuse archives, the plugins folder in dev
 ├── packages/plugin-sdk/     # the SDK as an npm package, with the fuse-plugin CLI
+│   └── src/pack.ts          # the pack code for fuse-plugin and pack-plugins.mjs
 ├── frontend/fuse/           # Electron + Vue App
 │   ├── electron/            # main process: runtime spawn, stage window, consent, secrets, OBS server
 │   ├── src/                 # the App UI
