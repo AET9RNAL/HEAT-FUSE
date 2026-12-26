@@ -1,8 +1,4 @@
-import { app, BrowserWindow, Tray, Menu, nativeImage, safeStorage, powerMonitor, shell, dialog, protocol, net } from 'electron'
-import * as Sentry from '@sentry/electron/main'
-if (import.meta.env.VITE_SENTRY_DSN) {
-  Sentry.init({ dsn: import.meta.env.VITE_SENTRY_DSN as string })
-}
+import { app, BrowserWindow, Tray, Menu, nativeImage, safeStorage, powerMonitor, shell, dialog, net } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { spawn, execFile, type ChildProcess } from 'node:child_process'
 import os from 'node:os'
@@ -950,7 +946,6 @@ function createWindow() {
           " https://*.supabase.co wss://*.supabase.co" +
           " https://*.betterstackdata.com" +
           " https://us.i.posthog.com https://us-assets.i.posthog.com" +
-          " sentry-ipc:" +
           " https://unpkg.com;" +
           ` frame-src ${VITE_DEV_SERVER_URL ? 'http://localhost:*' : "'none'"};` +
           " object-src 'none';" +
@@ -1007,10 +1002,6 @@ app.on('activate', () => {
   }
 })
 
-
-protocol.registerSchemesAsPrivileged([
-  { scheme: 'sentry-ipc', privileges: { standard: true, secure: true, corsEnabled: true, supportFetchAPI: true } },
-])
 
 if (process.defaultApp) {
   if (process.argv.length >= 2) {
