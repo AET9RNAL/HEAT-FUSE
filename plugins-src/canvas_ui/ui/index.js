@@ -19,7 +19,6 @@ export { default as Displacement } from "./Displacement.vue";
 export { default as FlameWrap } from "./FlameWrap.vue";
 export { default as ForceField } from "./ForceField.vue";
 export { default as Glass } from "./Glass.vue";
-export { default as GlassObject } from "./GlassObject.vue";
 export { default as Glitch } from "./Glitch.vue";
 export { default as Laser } from "./Laser.vue";
 export { default as ParticleReveal } from "./ParticleReveal.vue";

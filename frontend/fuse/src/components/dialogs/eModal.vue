@@ -12,11 +12,14 @@ const props = withDefaults(defineProps<{
     width?: number
     /** Esc and a click on the backdrop emit close. */
     dismissible?: boolean
+    /** danger: a red strip, for an action that removes something. */
+    tone?: 'brand' | 'danger'
 }>(), {
     body: '',
     tag: '',
     width: 467,
     dismissible: true,
+    tone: 'brand',
 })
 
 const emit = defineEmits<{ close: [] }>()
@@ -123,7 +126,7 @@ onUnmounted(() => {
                     </div>
                 </motion.div>
 
-                <div class="modal-strip" aria-hidden="true">
+                <div class="modal-strip" :class="`modal-strip--${tone}`" aria-hidden="true">
                     <span class="modal-strip-dots" />
                     <span v-if="tag" class="modal-tag">{{ tag }}</span>
                 </div>
@@ -142,6 +145,7 @@ onUnmounted(() => {
     align-items: center;
     justify-content: center;
     background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
 }
 
 .e-modal {
@@ -175,14 +179,13 @@ onUnmounted(() => {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 38px;
-    padding: var(--space-3) var(--space-6) var(--space-3) var(--space-5);
 }
 
 .modal-content {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    padding: var(--space-3) var(--space-6) var(--space-5) var(--space-5);
 }
 
 .modal-head {
@@ -232,10 +235,15 @@ onUnmounted(() => {
     -webkit-user-select: none;
 }
 
+/* A band of its own, so the actions read as one group apart from the content. */
 .modal-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6) var(--space-3) var(--space-9);
+    background: var(--black-3-a);
+    border-top: 1px solid var(--base-600);
 }
 
 .modal-strip {
@@ -246,6 +254,10 @@ onUnmounted(() => {
     z-index: 2;
     width: 24px;
     background: #84ffb1;
+}
+
+.modal-strip--danger {
+    background: var(--error-base);
 }
 
 .modal-strip-dots {

@@ -96,6 +96,7 @@
     "discover": "Discover",
     "filtering": "Filtering",
     "refresh": "Refresh",
+    "updateAll": "Update All ({count})",
     "filters": {
       "all": "All",
       "active": "Active",
@@ -376,6 +377,8 @@
     },
     "notify": {
       "installed": "Installed. FUSE loads it at the next launch.",
+      "installedMany": "Installed. FUSE loads them at the next launch.",
+      "updatedTitle": "{count} plugins updated",
       "installedWithDeps": "Installed with {count} dependencies. FUSE loads them at the next launch.",
       "alreadyInstalled": "This version and its dependencies are installed."
     },
@@ -411,6 +414,7 @@
     "confirm": {
       "kicker": "Install",
       "title": "Install {name}?",
+      "titleMany": "Update {count} plugins?",
       "installs": "Installs",
       "alsoInstalls": "Also installs (required)",
       "kept": "Already installed",
@@ -1038,6 +1042,19 @@
       },
       "reloadWarningTitle": "Reload Required",
       "reloadWarningMessage": "Plugin changes may not apply until you reload with Ctrl+R or restart FUSE.",
+      "delete": {
+        "title": "Delete plugin",
+        "dependents": "Skipped at next start",
+        "via": "via {name}",
+        "alone": "No other plugin needs it",
+        "stops": "Active plugins stop when FUSE restarts",
+        "failed": "FUSE could not move the file.",
+        "count": "{count} plugins",
+        "countOne": "1 plugin",
+        "hold1": "HOLD",
+        "hold2": "KEEP HOLDING",
+        "hold3": "DELETING"
+      },
       "tabBlocked": "Not available until the plugin runs again.",
       "config": {
         "tab": "Config",

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import ePlugin from './ePlugin.vue'
+import ePluginDelete from './ePluginDelete.vue'
 import eCheckbox from '../inputs/eCheckbox.vue'
-import { configBlock, usePluginsStore } from '../../stores/plugins'
+import { configBlock, usePluginsStore, type PluginRecord } from '../../stores/plugins'
 import { useRegistryStore } from '../../stores/registry'
 import { useNavigationStore } from '../../stores/navigation'
 import type { MenuOption } from '../ui/eContextMenu.vue'
@@ -138,17 +139,16 @@ function menuOptionsFor(pluginId: string): MenuOption[] {
       icon: 'delete',
       iconSize: 'normal',
       shortcut: true,
-      action: async () => {
-        if (!plugin.filePath) return
-        const result = await window.pluginsAPI.deleteFile(plugin.filePath)
-        if (result.success) {
-          store.remove(pluginId)
-          await registry.refreshInstalled()
-        }
-      },
+      action: () => confirmDelete(plugin),
     },
   )
   return options
+}
+
+const deleting = ref<PluginRecord | null>(null)
+
+function confirmDelete(plugin: PluginRecord) {
+  if (plugin.filePath) deleting.value = plugin
 }
 
 onMounted(() => void registry.refreshInstalled())
@@ -194,6 +194,7 @@ onMounted(() => void registry.refreshInstalled())
       </div>
 
     </div>
+    <ePluginDelete :plugin="deleting" @close="deleting = null" />
   </div>
 </template>
 
