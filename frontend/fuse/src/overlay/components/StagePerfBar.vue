@@ -33,27 +33,38 @@ const stateTip = computed(() => {
   return `The overlays are locked and pass clicks to the game. ${lock} calibrates, ${inter} makes them interactive.`;
 });
 
-const fps = ref<number | null>(null);
-let frames = 0;
-let windowStart = 0;
-let raf = 0;
-
-function countFrame(now: number): void {
-  if (!windowStart) windowStart = now;
-  frames++;
-  if (now - windowStart >= 1000) {
-    fps.value = Math.round((frames * 1000) / (now - windowStart));
-    frames = 0;
-    windowStart = now;
-  }
-  raf = requestAnimationFrame(countFrame);
-}
+// A requestAnimationFrame loop asks for a frame on each vsync. The stage then draws while nothing changes,
+// which adds to the CPU and GPU figures next to it, and the count only shows the display refresh rate.
+// The browser reports each animation frame over 50 ms on its own, with no extra frame.
+const slowFrames = ref<number | null>(null);
+const slowestMs = ref(0);
+let seen = 0;
+let slowest = 0;
+let observer: PerformanceObserver | null = null;
+let timer = 0;
 
 onMounted(() => {
-  raf = requestAnimationFrame(countFrame);
+  if (!PerformanceObserver.supportedEntryTypes.includes("long-animation-frame")) return;
+  observer = new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      seen++;
+      slowest = Math.max(slowest, entry.duration);
+    }
+  });
+  observer.observe({ type: "long-animation-frame" });
+  slowFrames.value = 0;
+  timer = window.setInterval(() => {
+    slowFrames.value = seen;
+    slowestMs.value = Math.round(slowest);
+    seen = 0;
+    slowest = 0;
+  }, 1000);
 });
 
-onBeforeUnmount(() => cancelAnimationFrame(raf));
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  clearInterval(timer);
+});
 
 function formatPercent(value: number | null | undefined): string {
   if (value == null) return "—";
@@ -89,7 +100,12 @@ const gpuTip = computed(() =>
     : `GPU process, busiest engine (${gpuProcess.value.engine ?? "3D"}), as Task Manager counts it. The App window shares it.`,
 );
 
-const fpsTip = "Frames the stage draws each second, capped at your display's refresh rate. The stage shares the GPU with the game, so it draws fewer frames while the game runs without an FPS limit. A drop means the stage stutters, not the game.";
+const slowTip = computed(() =>
+  slowFrames.value === null
+    ? "Slow frames are not available on this system."
+    : `Stage frames that took more than 50 ms in the last second${slowFrames.value ? `. The slowest took ${slowestMs.value} ms` : ""}. ` +
+      "The stage draws only when an overlay changes, so 0 is the normal value. A number above 0 means the stage stutters, not the game.",
+);
 
 const style = computed(() => {
   const d = primaryDisplay.value;
@@ -118,8 +134,8 @@ const style = computed(() => {
         <Icons kind="monitor" size="small" color="var(--ico)" />
         <span class="seg-text">{{ formatPercent(gpuProcess?.gpu) }}</span>
       </span>
-      <span v-tip="fpsTip" class="seg seg--metric">
-        <span class="seg-text">{{ fps ?? "—" }} FPS</span>
+      <span v-tip="slowTip" class="seg seg--metric">
+        <span class="seg-text">{{ slowFrames ?? "—" }} SLOW</span>
       </span>
       <span v-tip="stateTip" class="seg seg--state" :class="`is-${hostState}`">
         <Icons :kind="stateIcon" size="small" color="var(--state-ico)" />
