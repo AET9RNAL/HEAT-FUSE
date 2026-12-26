@@ -16,6 +16,8 @@ import { logger } from "../log.js";
 import { PLUGINS_CACHE_DIR, REPO_ROOT } from "../utils/paths.js";
 import type { DiscoveredPlugin, Manifest } from "./types.js";
 import { parseApps, type ParsedApps } from "./appManifest.js";
+import { manifestWarnings } from "./manifestCheck.js";
+import { unsafeEntryName } from "./archivePaths.js";
 
 export const USER_PLUGINS_DIR: string = process.env.FUSE_USER_PLUGINS_DIR
   ? path.resolve(process.env.FUSE_USER_PLUGINS_DIR)
@@ -28,6 +30,13 @@ function sha256(buf: Buffer | Uint8Array): string {
   return createHash("sha256").update(buf).digest("hex");
 }
 
+/** A number keeps its text, so `"version": 2` still reads as "2". Other wrong types get the fallback. */
+function text(v: unknown, fallback: string): string {
+  if (typeof v === "string") return v;
+  if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  return fallback;
+}
+
 /** Extract `files` (from fflate) into `destRoot` if not already present. */
 const COMPLETE_MARKER = ".fuse-complete";
 
@@ -38,11 +47,14 @@ function extractOnce(destRoot: string, files: Record<string, Uint8Array>): void 
   // Clear any partial (marker-less) leftover so rename has a clean target.
   fs.rmSync(destRoot, RM_RETRY);
 
-  const tmp = `${destRoot}.tmp-${process.pid}-${Date.now()}`;
+  const tmp = path.resolve(`${destRoot}.tmp-${process.pid}-${Date.now()}`);
   fs.rmSync(tmp, RM_RETRY);
   for (const [name, data] of Object.entries(files)) {
     if (name.endsWith("/")) continue; // directory entry
-    const out = path.join(tmp, name);
+    const out = path.resolve(tmp, name);
+    // scanFuseArchive refuses unsafe names first. This check stops a write outside the
+    // folder if a name passes that check by mistake.
+    if (!out.startsWith(tmp + path.sep)) throw new Error(`entry '${name}' resolves outside the package folder`);
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, data);
   }
@@ -155,6 +167,12 @@ async function scanFuseArchive(fusePath: string, keep: Set<string>, onError?: Di
     return fail("Not a valid .fuse archive.");
   }
 
+  const unsafe = Object.keys(files).find(unsafeEntryName);
+  if (unsafe !== undefined) {
+    logger.warning(`Skipping ${path.basename(fusePath)}: unsafe entry path '${unsafe}'`);
+    return fail("The archive has a file path that points outside its folder.");
+  }
+
   const topDirs = new Set<string>();
   for (const name of Object.keys(files)) {
     const slash = name.indexOf("/");
@@ -180,8 +198,14 @@ async function scanFuseArchive(fusePath: string, keep: Set<string>, onError?: Di
     logger.error(`Bad manifest inside ${path.basename(fusePath)}: ${String(e)}`);
     return fail("manifest.json isn't valid JSON.");
   }
+  // `null` or a list would throw at the first field read and stop the scan of every other archive.
+  if (manifest === null || typeof manifest !== "object" || Array.isArray(manifest)) {
+    logger.error(`Bad manifest inside ${path.basename(fusePath)}: not a JSON object`);
+    return fail("manifest.json must hold a JSON object.");
+  }
+  for (const warning of manifestWarnings(manifest)) logger.warning(`${pluginId}: ${warning}`);
 
-  const declaredId = (manifest.plugin_id as string) ?? pluginId;
+  const declaredId = typeof manifest.plugin_id === "string" ? manifest.plugin_id : pluginId;
   if (declaredId !== pluginId) {
     logger.warning(
       `${path.basename(fusePath)}: manifest plugin_id='${declaredId}' differs from archive root dir='${pluginId}' — using archive root`,
@@ -211,18 +235,18 @@ async function scanFuseArchive(fusePath: string, keep: Set<string>, onError?: Di
   }
   for (const warning of parsed.warnings) logger.warning(`${pluginId}: ${warning}`);
 
-  const version = (manifest.version as string) ?? "0.0";
-  const name = (manifest.name as string) ?? pluginId;
+  const version = text(manifest.version, "0.0");
+  const name = text(manifest.name, pluginId);
 
   logger.info(`Discovered plugin (.fuse): ${name} [${pluginId}] v${version}`);
   return {
     pluginId,
     name,
     version,
-    description: (manifest.description as string) ?? "",
-    author: (manifest.author as string) ?? "",
-    homepage: (manifest.homepage as string) ?? "",
-    tags: (manifest.tags as string[]) ?? [],
+    description: text(manifest.description, ""),
+    author: text(manifest.author, ""),
+    homepage: text(manifest.homepage, ""),
+    tags: Array.isArray(manifest.tags) ? manifest.tags.filter((t): t is string => typeof t === "string") : [],
     isCore: Boolean(manifest.core),
     archivePath: fusePath,
     packageRoot,

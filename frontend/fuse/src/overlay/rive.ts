@@ -43,6 +43,7 @@ export class RiveOverlayController {
   private pending: Record<string, OverlayInput> = {};
   /** Set by destroy() or by a failed load: every wasm call after this would fault. */
   private dead = false;
+  private rendering = true;
 
   constructor(canvas: HTMLCanvasElement, opts: RiveOverlayOptions) {
     this.canvas = canvas;
@@ -75,6 +76,11 @@ export class RiveOverlayController {
           const p = this.pending;
           this.pending = {};
           this.apply(p);
+          // Rive starts its loop after this callback returns, also for an overlay that is hidden at the time.
+          // A microtask runs after that start, so the stop holds.
+          queueMicrotask(() => {
+            if (!this.dead && !this.rendering) this.rive.stopRendering();
+          });
           opts.onReady?.();
         } catch (e) {
           this.fail(errText(e), opts.onError);
@@ -111,6 +117,19 @@ export class RiveOverlayController {
     }
   }
 
+  // Each lookup splits the path, walks the view model in wasm and makes a new wrapper object.
+  // The instance does not change after the load, so a handle stays valid for the life of the overlay.
+  // Only found handles go in, so paths that the .riv does not have cannot grow the map.
+  private handles = new Map<string, object>();
+  private handle<T extends object>(type: string, path: string, look: () => T | null): T | null {
+    const key = `${type}\u0000${path}`;
+    const hit = this.handles.get(key) as T | undefined;
+    if (hit) return hit;
+    const h = look();
+    if (h) this.handles.set(key, h);
+    return h;
+  }
+
   private set(path: string, input: OverlayInput): void {
     const inst = this.inst;
     if (!inst || this.dead) return;
@@ -119,36 +138,49 @@ export class RiveOverlayController {
         // NaN or Infinity reaches the wasm heap as a raw double and can fault it.
         const v = Number(input.v);
         if (!Number.isFinite(v)) break;
-        const h = inst.number(path);
+        const h = this.handle("number", path, () => inst.number(path));
         if (h) h.value = v;
         break;
       }
       case "bool": {
-        const h = inst.boolean(path);
+        const h = this.handle("bool", path, () => inst.boolean(path));
         if (h) h.value = Boolean(input.v);
         break;
       }
       case "string": {
-        const h = inst.string(path);
+        const h = this.handle("string", path, () => inst.string(path));
         if (h) h.value = String(input.v);
         break;
       }
       case "enum": {
-        const h = inst.enum(path);
+        const h = this.handle("enum", path, () => inst.enum(path));
         if (h) h.value = String(input.v);
         break;
       }
       case "color": {
         const argb = Number(input.v) >>> 0;
-        const h = inst.color(path);
+        const h = this.handle("color", path, () => inst.color(path));
         if (h) h.argb((argb >>> 24) & 0xff, (argb >>> 16) & 0xff, (argb >>> 8) & 0xff, argb & 0xff);
         break;
       }
       case "trigger": {
-        inst.trigger(path)?.trigger();
+        this.handle("trigger", path, () => inst.trigger(path))?.trigger();
         break;
       }
     }
+  }
+
+  /**
+   * Rive pauses its loop by itself only when the page goes hidden, and the stage page never does. So a hidden
+   * overlay (display:none) still advances and draws each frame. When the loop starts again, Rive advances by
+   * the time that passed, and animations continue from where they would be if they had never stopped.
+   */
+  setRendering(on: boolean): void {
+    if (this.rendering === on) return;
+    this.rendering = on;
+    if (!this.ready || this.dead) return;
+    if (on) this.rive.startRendering();
+    else this.rive.stopRendering();
   }
 
   /** True once the canvas has a CSS box. A hidden overlay (display:none) has none. */

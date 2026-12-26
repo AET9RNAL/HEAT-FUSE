@@ -1,0 +1,29 @@
+name = "fuse-registry-processor"
+main = "src/index.ts"
+compatibility_date = "2025-10-01"
+
+# Uploads land in the private staging bucket. Approved files and images go to the public CDN bucket.
+[[r2_buckets]]
+binding = "STAGING"
+bucket_name = "fuse-staging"
+
+[[r2_buckets]]
+binding = "CDN"
+bucket_name = "fuse-cdn"
+
+# Fed by: wrangler r2 bucket notification create fuse-staging --event-type object-create --queue fuse-staging-events
+[[queues.consumers]]
+queue = "fuse-staging-events"
+max_batch_size = 4
+max_retries = 5
+dead_letter_queue = "fuse-staging-events-dlq"
+
+# Deletes expired and rejected staging objects.
+[triggers]
+crons = ["*/30 * * * *"]
+
+# Hashing a 1 GB package needs seconds of CPU (Workers Paid plan).
+[limits]
+cpu_ms = 300000
+
+# Secrets (wrangler secret put): SUPABASE_URL, SUPABASE_SERVICE_KEY

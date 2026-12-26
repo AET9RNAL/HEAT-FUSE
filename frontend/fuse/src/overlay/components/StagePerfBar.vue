@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import Icons, { type IconKind } from "../../components/ui/Icons.vue";
 import { vTip } from "../inspector/tooltip";
 import { calibStage, formatCombo, hostHotkeys, hostState, primaryDisplay, stageMetrics } from "../overlayClient";
+import { formatBytes } from "../formatBytes";
 
 const MARGIN = 16;
 
@@ -53,11 +54,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => cancelAnimationFrame(raf));
-
-function formatBytes(bytes: number): string {
-  const mb = bytes / (1024 * 1024);
-  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
-}
 
 function formatPercent(value: number | null | undefined): string {
   if (value == null) return "—";

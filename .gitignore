@@ -27,4 +27,7 @@ heat_stats_backend
 tools/
 docs/
 
-workers
+# Registry worker: installed tools, local wrangler state and local secrets
+workers/*/node_modules/
+workers/*/.wrangler/
+workers/*/.dev.vars*

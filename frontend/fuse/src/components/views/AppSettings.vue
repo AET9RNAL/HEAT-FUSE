@@ -14,6 +14,7 @@ import { useAppStore, type AppLanguage } from '../../stores/app'
 import { eventBus } from '../../events/eventBus'
 import { useI18n } from '../../composables/useI18n'
 import { useSettingAttention } from '../../composables/useSettingAttention'
+import { logger } from '../../utils/logger'
 
 const store = useAppStore()
 const { t } = useI18n()
@@ -65,7 +66,10 @@ const consoleCombo = computed(() => hotkeyOverrides.value[CONSOLE_ACTION] ?? 'ct
 /** Saved for the next start, and applied now when FUSE runs. */
 function setConsoleCombo(combo: string): void {
     setCombo(CONSOLE_ACTION, combo)
-    if (fuseRunning.value) void useFuseConnection().rebindHotkey('host', CONSOLE_ACTION, combo).catch(() => {})
+    if (!fuseRunning.value) return
+    useFuseConnection().rebindHotkey('host', CONSOLE_ACTION, combo).catch((e: unknown) => {
+        logger.warn('FUSE: hotkey.rebind failed', { action: CONSOLE_ACTION, error: e instanceof Error ? e.message : String(e) })
+    })
 }
 
 const edgeOptions = computed<SelectOption[]>(() => [
