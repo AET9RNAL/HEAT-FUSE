@@ -46,7 +46,7 @@ import type { PluginHydration, RuntimeBridge, WsServer } from "../server/WsServe
  * 5.1.0: manifest `apps` and `lifecycle`, `ctx.apps`. 5.4.0: apply.json project ops `put`, `add` and `drop`.
  * 5.5.0: developer mode, with overlay live reload from a source folder and the reload of one plugin.
  */
-export const HOST_VERSION = "5.5.0";
+export const HOST_VERSION = "5.5.1";
 const HOST_CONFIG_FILENAME = "fuse_host.json";
 /** Who asked for a one-plugin reload: Plugin reload saw the archive, or a dev rebuild in the checkout packed it. */
 type ArchiveSource = "watch" | "rebuild";
