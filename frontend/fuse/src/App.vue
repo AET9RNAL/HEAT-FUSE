@@ -41,7 +41,10 @@ const legal = useLegalStore()
 const pluginsStore = usePluginsStore()
 const navStore = useNavigationStore()
 const { t } = useI18n()
-watch(() => appStore.appLanguage, setI18nLocale, { immediate: true })
+watch(() => appStore.appLanguage, (language) => {
+    setI18nLocale(language)
+    window.appAPI?.setLanguage(language, { show: t('tray.show'), quit: t('tray.quit') })
+}, { immediate: true })
 
 // Register deep-link listener early (before any component mounts)
 // Handles second-instance deep links while app is running

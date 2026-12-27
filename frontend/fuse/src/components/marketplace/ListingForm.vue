@@ -188,7 +188,7 @@ const hasIcon = computed(() => !!props.icon || !!props.iconKey)
         <div class="lf-side">
             <HudFrame :head="BAND" :ticks="false" :delay="0.06">
                 <div class="mp-band">
-                    <span class="mp-band-title">{{ t('registry.listing.previewKicker') }}</span>
+                    <span v-truncate-title class="mp-band-title">{{ t('registry.listing.previewKicker') }}</span>
                     <span class="mp-band-code">{{ t('registry.listing.previewHint') }}</span>
                 </div>
                 <div class="mp-frame-body">

@@ -16,7 +16,8 @@ import { getStageWindow, initOverlayStage, setFrameSources, setSavedDisplays, st
 import { handleIpc, onIpc, onceIpc, trustSurface } from './ipcGuard'
 import { PermissionStore } from './permissionStore'
 import { SecretStore } from './secretStore'
-import { initConsent, requestConsent, resetConsent, stageOpened, type ConsentRequest } from './consentView'
+import { getConsentContents, initConsent, requestConsent, resetConsent, stageOpened, type ConsentRequest } from './consentView'
+import { initUiLanguage, type TrayLabels } from './uiLanguage'
 import { startObsServer, stopObsServer, setObsParams, obsUrl, obsParamsUrl, listObsDisplays } from './obsServer'
 import { OverrideApplier, type WantedState } from './overrideApplier'
 
@@ -308,6 +309,7 @@ let splash: BrowserWindow | null = null
 let mainReady: Promise<void> = Promise.resolve()
 let startHidden = false
 let tray: Tray | null = null
+let trayLabels: TrayLabels = { show: 'Show', quit: 'Quit' }
 let isQuitting = false
 let minimizeToTrayOnStart = false
 let minimizeToTrayOnClose = false
@@ -784,12 +786,16 @@ function createTray() {
   const icon = nativeImage.createFromPath(PATHS.trayIcon)
   tray = new Tray(icon)
   tray.setToolTip('FUSE')
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Show', click: () => { win?.show(); win?.focus() } },
-    { type: 'separator' },
-    { label: 'Quit', click: () => { isQuitting = true; app.quit() } },
-  ]))
+  setTrayMenu()
   tray.on('click', () => { win?.show(); win?.focus() })
+}
+
+function setTrayMenu() {
+  tray?.setContextMenu(Menu.buildFromTemplate([
+    { label: trayLabels.show, click: () => { win?.show(); win?.focus() } },
+    { type: 'separator' },
+    { label: trayLabels.quit, click: () => { isQuitting = true; app.quit() } },
+  ]))
 }
 
 function destroyTray() {
@@ -881,7 +887,7 @@ function createWindow() {
       contextIsolation: true,
       devTools: !__RELEASE__,
       preload: PATHS.preload,
-      additionalArguments: ['--fuse-surface=app'],
+      additionalArguments: ['--fuse-surface=app', `--fuse-languages=${app.getPreferredSystemLanguages().join(',')}`],
     },
   })
 
@@ -1088,6 +1094,15 @@ app.whenReady().then(() => {
       if (fuseProcess?.connected) {
         fuseProcess.send({ type: 'permissions:decision', requestId: req.requestId, pluginId: req.plugin.id, grants })
       }
+    },
+  })
+
+  initUiLanguage({
+    stage: () => getStageWindow()?.webContents ?? null,
+    consent: getConsentContents,
+    onTrayLabels: (labels) => {
+      trayLabels = labels
+      setTrayMenu()
     },
   })
 

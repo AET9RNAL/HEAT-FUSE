@@ -13,6 +13,7 @@ import type { eSwitchOption } from '../inputs/eSwitch.vue'
 import { useAppStore, type AppLanguage } from '../../stores/app'
 import { eventBus } from '../../events/eventBus'
 import { useI18n } from '../../composables/useI18n'
+import { useGamePathTip } from '../../composables/useGamePathTip'
 import { useSettingAttention } from '../../composables/useSettingAttention'
 import { logger } from '../../utils/logger'
 
@@ -20,6 +21,7 @@ const store = useAppStore()
 const { t } = useI18n()
 
 interface FuseHotkey {
+    /** The id of the hotkey in the host config, so it is not translated. */
     action: string
     label: string
     description: string
@@ -27,10 +29,10 @@ interface FuseHotkey {
 }
 
 const FUSE_HOTKEYS = computed<FuseHotkey[]>(() => [
-    { action: 'Hot-Reload Plugins',    label: 'Hot-Reload Plugins',    description: t('appsettings.hotkeys.reloadDesc'),     defaultCombo: 'ctrl+r' },
-    { action: 'Quit FUSE',             label: 'Quit FUSE',             description: t('appsettings.hotkeys.quitDesc'),       defaultCombo: 'ctrl+p' },
-    { action: 'Toggle Calibrate/Lock', label: 'Toggle Calibrate/Lock', description: t('appsettings.hotkeys.calibrateDesc'),  defaultCombo: 'ctrl+l' },
-    { action: 'Toggle Interactive',    label: 'Toggle Interactive',    description: t('appsettings.hotkeys.interactiveDesc'), defaultCombo: 'ctrl+i' },
+    { action: 'Hot-Reload Plugins',    label: t('hotkeys.reload'),      description: t('appsettings.hotkeys.reloadDesc'),      defaultCombo: 'ctrl+r' },
+    { action: 'Quit FUSE',             label: t('hotkeys.quit'),        description: t('appsettings.hotkeys.quitDesc'),        defaultCombo: 'ctrl+p' },
+    { action: 'Toggle Calibrate/Lock', label: t('hotkeys.calibrate'),   description: t('appsettings.hotkeys.calibrateDesc'),   defaultCombo: 'ctrl+l' },
+    { action: 'Toggle Interactive',    label: t('hotkeys.interactive'), description: t('appsettings.hotkeys.interactiveDesc'), defaultCombo: 'ctrl+i' },
 ])
 
 const hotkeyOverrides = ref<Record<string, string>>({})
@@ -95,14 +97,24 @@ const platformOptions: eSwitchOption[] = [
 const languageOptions: SelectOption[] = [
     { label: 'English', value: 'en' },
     { label: 'Français', value: 'fr' },
+    { label: 'Deutsch', value: 'de' },
+    { label: 'Español', value: 'es' },
+    { label: 'Italiano', value: 'it' },
+    { label: 'Português (Brasil)', value: 'br' },
+    { label: 'Polski', value: 'pl' },
     { label: 'Русский', value: 'ru' },
     { label: 'Українська', value: 'ua' },
+    { label: '日本語', value: 'ja' },
+    { label: '简体中文', value: 'zh-cn' },
+    { label: '繁體中文', value: 'zh-tw' },
 ]
 
 const gameDirPath = computed({
     get: () => store.gameDirPaths[store.gamePlatform] ?? '',
     set: (val) => store.setGameDirPath(store.gamePlatform, val),
 })
+
+const pathTip = useGamePathTip()
 
 // null = no path, or a file the check could not read.
 const debuggerEnabled = computed(() => store.gameConfigEnabled)
@@ -230,6 +242,7 @@ const portDescription = computed(() =>
                         :status="gameDirStatus"
                         :attention="attention.gameDir"
                         :value="gameDirPath"
+                        :tip="pathTip"
                         @update:value="gameDirPath = $event as string"
                     />
                     <eSetting

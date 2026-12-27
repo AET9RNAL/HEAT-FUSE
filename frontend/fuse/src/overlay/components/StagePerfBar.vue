@@ -4,6 +4,9 @@ import Icons, { type IconKind } from "../../components/ui/Icons.vue";
 import { vTip } from "../inspector/tooltip";
 import { calibStage, formatCombo, hostHotkeys, hostState, primaryDisplay, stageMetrics } from "../overlayClient";
 import { formatBytes } from "../formatBytes";
+import { useI18n } from "../../composables/useI18n";
+
+const { t } = useI18n();
 
 const MARGIN = 16;
 
@@ -17,20 +20,20 @@ const STATE_ICON: Record<string, IconKind> = {
 const stateIcon = computed(() => STATE_ICON[hostState.value] ?? "lock");
 
 const stateLabel = computed(() => {
-  if (hostState.value === "calibrate") return `CALIBRATE ${calibStage.value}`;
-  return hostState.value === "interactive" ? "INTERACTIVE" : "LOCKED";
+  if (hostState.value === "calibrate") return t("stageui.state.calibrate", { n: calibStage.value });
+  return t(hostState.value === "interactive" ? "stageui.state.interactive" : "stageui.state.locked");
 });
 
 const stateTip = computed(() => {
   const lock = formatCombo(hostHotkeys.lock);
-  const inter = formatCombo(hostHotkeys.interactive);
+  const interactive = formatCombo(hostHotkeys.interactive);
   if (hostState.value === "calibrate") {
-    return `Calibration stage ${calibStage.value}. Move and resize the overlays. ${lock} advances, then locks.`;
+    return t("stageui.perf.calibrateTip", { n: calibStage.value, combo: lock });
   }
   if (hostState.value === "interactive") {
-    return `The overlays take clicks and input. ${inter} returns to locked.`;
+    return t("stageui.perf.interactiveTip", { combo: interactive });
   }
-  return `The overlays are locked and pass clicks to the game. ${lock} calibrates, ${inter} makes them interactive.`;
+  return t("stageui.perf.lockedTip", { lock, interactive });
 });
 
 const fps = ref<number | null>(null);
@@ -72,24 +75,25 @@ const ramText = computed(() =>
   renderer.value || gpuProcess.value ? formatBytes((renderer.value?.ram ?? 0) + (gpuProcess.value?.ram ?? 0)) : "—",
 );
 
-const cpuTip = computed(
-  () =>
-    `Share of all CPU cores. Stage renderer ${formatPercent(renderer.value?.cpu)}, GPU process ${formatPercent(gpuProcess.value?.cpu)}.`,
+const cpuTip = computed(() =>
+  t("stageui.perf.cpuTip", {
+    renderer: formatPercent(renderer.value?.cpu),
+    gpu: formatPercent(gpuProcess.value?.cpu),
+  }),
 );
 
-const ramTip = computed(() => {
-  const r = renderer.value ? formatBytes(renderer.value.ram) : "—";
-  const g = gpuProcess.value ? formatBytes(gpuProcess.value.ram) : "—";
-  return `Private memory. Stage renderer ${r}, GPU process ${g}. The App window shares the GPU process.`;
-});
+const ramTip = computed(() =>
+  t("stageui.perf.ramTip", {
+    renderer: renderer.value ? formatBytes(renderer.value.ram) : "—",
+    gpu: gpuProcess.value ? formatBytes(gpuProcess.value.ram) : "—",
+  }),
+);
 
 const gpuTip = computed(() =>
   gpuProcess.value?.gpu == null
-    ? "GPU load isn't available on this system."
-    : `GPU process, busiest engine (${gpuProcess.value.engine ?? "3D"}), as Task Manager counts it. The App window shares it.`,
+    ? t("stageui.perf.gpuUnavailable")
+    : t("stageui.perf.gpuTip", { engine: gpuProcess.value.engine ?? "3D" }),
 );
-
-const fpsTip = "Frames the stage draws each second, capped at your display's refresh rate. The stage shares the GPU with the game, so it draws fewer frames while the game runs without an FPS limit. A drop means the stage stutters, not the game.";
 
 const style = computed(() => {
   const d = primaryDisplay.value;
@@ -104,7 +108,7 @@ const style = computed(() => {
     <div class="info-tab">
       <span class="seg seg--name">
         <Icons kind="app-icon" size="small" color="var(--ico)" />
-        <span class="name">Stage</span>
+        <span class="name">{{ t("stageui.perf.name") }}</span>
       </span>
       <span v-tip="cpuTip" class="seg seg--metric">
         <Icons kind="cpu" size="small" color="var(--ico)" />
@@ -118,7 +122,7 @@ const style = computed(() => {
         <Icons kind="monitor" size="small" color="var(--ico)" />
         <span class="seg-text">{{ formatPercent(gpuProcess?.gpu) }}</span>
       </span>
-      <span v-tip="fpsTip" class="seg seg--metric">
+      <span v-tip="t('stageui.perf.fpsTip')" class="seg seg--metric">
         <span class="seg-text">{{ fps ?? "—" }} FPS</span>
       </span>
       <span v-tip="stateTip" class="seg seg--state" :class="`is-${hostState}`">

@@ -9,6 +9,9 @@ import { motion } from "motion-v";
 import Icons, { type IconKind } from "../../components/ui/Icons.vue";
 import { vTip } from "../inspector/tooltip";
 import type { StageNotification, StageNotificationType } from "../notifications";
+import { useI18n } from "../../composables/useI18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{ notification: StageNotification }>();
 const emit = defineEmits<{ close: [] }>();
@@ -107,7 +110,7 @@ onBeforeUnmount(stopTimer);
         <span class="notice-title">{{ notification.title }}</span>
       </div>
       <motion.button
-        v-tip="'Dismiss'"
+        v-tip="t('components.notification.dismiss')"
         type="button"
         class="notice-close"
         :while-press="{ scale: 0.88 }"

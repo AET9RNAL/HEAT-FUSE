@@ -3,7 +3,7 @@
  * stage window. Plugin Vue overlays run inside the stage page, so the card can't
  * live there: they could press Allow themselves.
  */
-import { BrowserWindow, WebContentsView, screen, session } from 'electron'
+import { BrowserWindow, WebContentsView, screen, session, type WebContents } from 'electron'
 import path from 'node:path'
 import { handleIpc, onIpc, trustSurface } from './ipcGuard'
 import { getStageWindow, mainStageDisplay, setStageInputOverride } from './overlayStage'
@@ -102,6 +102,10 @@ export function initConsent(next: ConsentEnv): void {
   screen.on('display-added', placeView)
   screen.on('display-removed', placeView)
   screen.on('display-metrics-changed', placeView)
+}
+
+export function getConsentContents(): WebContents | null {
+  return view && !view.webContents.isDestroyed() ? view.webContents : null
 }
 
 export function requestConsent(req: ConsentRequest): void {

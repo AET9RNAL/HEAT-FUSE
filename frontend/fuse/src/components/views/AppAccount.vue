@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import { useExtendedAuthStore } from '../../stores/extendedauth'
 import { useCreatorStore } from '../../stores/creator'
@@ -12,7 +12,7 @@ import { eventBus } from '../../events/eventBus'
 
 const auth = useAuthStore()
 const exStore = useExtendedAuthStore()
-const { t } = useI18n()
+const { t, formatLocale } = useI18n()
 
 // The username belongs to the creator profile, which Discover > My Plugins edits.
 const creator = useCreatorStore()
@@ -23,17 +23,17 @@ const copiedEmail = ref(false)
 const confirmingDelete = ref(false)
 const deletingAccount = ref(false)
 
-const createdFormatted = ref('')
+const createdFormatted = computed(() => {
+    if (!exStore.userCreatedAt) return ''
+    return new Intl.DateTimeFormat(formatLocale.value, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    }).format(new Date(exStore.userCreatedAt))
+})
 
 onMounted(async () => {
     await exStore.fetchAllDevices()
-    if (exStore.userCreatedAt) {
-        createdFormatted.value = new Intl.DateTimeFormat(undefined, {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-        }).format(new Date(exStore.userCreatedAt))
-    }
     // fetchApiKeys()
 })
 
@@ -42,8 +42,8 @@ async function handleRevoke(fingerprint: string) {
     const result = await exStore.revokeDevice(fingerprint)
     if (!result.success) {
         eventBus.emit('notification', {
-            title: 'Error',
-            message: result.error ?? 'Failed to remove device',
+            title: t('components.status.error'),
+            message: t('autherror.removeDevice'),
             type: 'error',
         })
     }
@@ -55,7 +55,7 @@ async function handleChangePassword() {
     if (result.success) {
         eventBus.emit('notification', {
             title: t('appaccount.changePassword'),
-            message: 'Reset link sent to your email.',
+            message: t('appauth.forgotPasswordSentSubtext'),
             type: 'success',
         })
     }
@@ -70,8 +70,8 @@ async function handleDeleteAccount() {
     const result = await auth.deleteAccount()
     if (!result.success) {
         eventBus.emit('notification', {
-            title: 'Error',
-            message: result.error ?? 'Failed to delete account',
+            title: t('components.status.error'),
+            message: result.error ?? t('autherror.deleteAccount'),
             type: 'error',
         })
         confirmingDelete.value = false
@@ -272,7 +272,7 @@ function copyEmail() {
                         <span class="key-prefix">{{ key.key_prefix }}…</span>
                         <span class="key-label">{{ key.label }}</span>
                     </div>
-                    <span class="key-date">{{ new Date(key.created_at).toLocaleDateString() }}</span>
+                    <span class="key-date">{{ new Date(key.created_at).toLocaleDateString(formatLocale) }}</span>
                     <eButton
                         size="slim"
                         icon="delete"
@@ -303,7 +303,7 @@ function copyEmail() {
                     @revoke="handleRevoke"
                 />
                 <div v-if="exStore.allDevices.length === 0" class="devices-empty">
-                    <span>No devices found.</span>
+                    <span>{{ t('autherror.noDevices') }}</span>
                 </div>
             </div>
         </section>

@@ -6,8 +6,10 @@ import { useAuthStore } from './auth'
 import { useAppStore } from './app'
 import { logger } from '../utils/logger'
 import { debounce } from '../utils/debounce'
+import { useI18n } from '../composables/useI18n'
 
 export const useExtendedAuthStore = defineStore('extendedauth', () => {
+    const { t } = useI18n()
 
     const deviceFingerprint = ref<string | null>(null)
     const deviceName = ref<string | null>(null)
@@ -180,7 +182,7 @@ export const useExtendedAuthStore = defineStore('extendedauth', () => {
                     if (insertError) {
                         if (insertError.message?.includes('device_limit_reached')) {
                             const auth = useAuthStore()
-                            auth.setError('Device limit reached. Please remove another device first.')
+                            auth.setError(t('autherror.deviceLimit'))
                         }
                         logger.error('Failed to init extended auth:', {
                             message: insertError.message,

@@ -12,9 +12,11 @@ const CHANNEL_SURFACE: Record<string, Surface> = {
   'overlay:select-displays': 'stage',
   'stage:take-focus': 'stage',
   'stage:release-focus': 'stage',
+  'stage:language': 'stage',
   'consent:decide': 'consent',
   'consent:closed': 'consent',
   'consent:card-rect': 'consent',
+  'consent:language': 'consent',
 }
 
 const surfaces = new Map<number, Surface>()

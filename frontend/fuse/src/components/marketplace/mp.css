@@ -8,13 +8,28 @@
     flex-shrink: 0;
 }
 
+/* The title has priority: a code that does not fit beside it wraps to a second line, which the band clips. */
+.mp-band:has(> .mp-band-code) {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow: hidden;
+}
+
+.mp-band:has(> .mp-band-code) > .mp-band-title,
+.mp-band > .mp-band-code {
+    line-height: 34px;
+}
+
 .mp-band-title {
     font-family: var(--font-primary);
     font-size: var(--main-font-size-3);
     font-weight: var(--font-weight-2);
     text-transform: uppercase;
     color: var(--text-main);
+    min-width: 0;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     user-select: none;
     -webkit-user-select: none;
 }
@@ -41,6 +56,37 @@
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4) var(--space-4);
     min-height: 0;
+}
+
+/*
+ * A table: .mp-table holds the columns, and each header, scroller and row is a .mp-sub that takes them over.
+ * Each column fits its widest content, because the length of a label changes with the language.
+ * .mp-table-box is the container for the narrow layout, which puts two cells above each other in one column.
+ */
+.mp-table-box {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.mp-table {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+    flex: 1;
+    min-height: 0;
+}
+
+.mp-sub {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+}
+
+.mp-col-icon {
+    display: none;
 }
 
 .mp-divider {
@@ -153,7 +199,9 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    max-width: 100%;
     padding: 1px 6px;
+    box-sizing: border-box;
     font-family: var(--font-microcopy);
     font-size: 11px;
     line-height: 16px;
@@ -164,6 +212,12 @@
     border-radius: 2px;
     user-select: none;
     -webkit-user-select: none;
+}
+
+.mp-chip-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .mp-chip--live {

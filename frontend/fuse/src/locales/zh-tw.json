@@ -1,0 +1,1668 @@
+{
+  "common": {
+    "cancel": "取消",
+    "confirm": "確認",
+    "ok": "確定",
+    "brandName": "FUSE",
+    "launcherName": "啟動器",
+    "gameName": "WoT:HEAT",
+    "close": "關閉"
+  },
+  "apptitlebar": {
+    "close": "關閉",
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "windowControls": "視窗控制項",
+    "updateAvailable": "有可用的更新 - 點擊即可下載"
+  },
+  "appnav": {
+    "home": "首頁",
+    "discover": "探索",
+    "settings": "設定",
+    "plugins": "插件",
+    "about": "關於",
+    "account": "帳號"
+  },
+  "apphome": {
+    "gameChanges": {
+      "title": "遊戲變更",
+      "desc": "開啟插件即可選擇預設集。FUSE 會保留原始檔案，因此「全部移除」會將其還原。",
+      "choosePreset": "選擇預設集",
+      "presetCount": "{count} 個預設集",
+      "presetIndex": "{index} / {count}",
+      "plugins": "插件",
+      "source": "來源",
+      "gameFiles": "遊戲檔案",
+      "withPresets": "{count} 個有預設集",
+      "inUse": "{count} 個使用中",
+      "summary": "共 {total} 個，{used} 個使用中",
+      "packLine": "{file} · {count} 個預設集",
+      "editsLine": "{file} · {count} 處修改",
+      "moreFiles": "還有 {count} 個檔案",
+      "gameRunning": "遊戲執行中",
+      "gameClosed": "遊戲已關閉",
+      "writesOnClose": "遊戲關閉時寫入",
+      "fileState": {
+        "waits": "已鎖定",
+        "changed": "已變更",
+        "original": "原始",
+        "error": "有問題"
+      },
+      "arrange": "排列",
+      "fit": "符合檢視",
+      "empty": "還沒有附預設集的插件。請到「探索」尋找。",
+      "linkTip": "拖曳到 HEAT 可將預設集放入遊戲",
+      "unlinkTip": "拖曳到另一個插件可移動連結，拖曳到空白處可取出預設集",
+      "linkSourceTip": "拖曳到「插件」可將預設集放入遊戲",
+      "sourcePortTip": "拖曳到插件可將其預設集放入遊戲",
+      "outputPortTip": "拖曳到插件可將其預設集放入遊戲",
+      "back": "返回",
+      "picked": "已選擇",
+      "plugin": "插件",
+      "kinds": "類型",
+      "byAuthor": "作者：{author}",
+      "all": "全部",
+      "noPreset": "無預設集",
+      "originalFiles": "原始檔案",
+      "default": "預設",
+      "kind": {
+        "hangar": "機庫",
+        "world": "世界",
+        "prefab": "預製件"
+      },
+      "removeAll": "全部移除",
+      "removedTitle": "已移除遊戲變更",
+      "removedMessage": "FUSE 會還原遊戲的原始檔案。",
+      "removedWaitMessage": "遊戲關閉時，FUSE 會還原遊戲的原始檔案。",
+      "removeFailedTitle": "移除失敗",
+      "groups": "群組",
+      "pickedOf": "已選擇 {picked} / {count}",
+      "groupRule": "每個群組只能選一個預設集。新的選擇會取代舊的選擇。",
+      "allGroups": "所有群組",
+      "pickedCount": "已選擇 {count} 個",
+      "otherGroup": "其他預設集",
+      "searchPlaceholder": "搜尋預設集和群組",
+      "clearSearch": "清除搜尋",
+      "hitsOf": "{hits} / {count}",
+      "sectionHits": "{hits} / {count}",
+      "noMatch": "沒有符合「{query}」的預設集。",
+      "removingBadge": "正在移除",
+      "blockedBadge": "已封鎖",
+      "swapBadge": "替換",
+      "replaces": "將取代 {preset}",
+      "groupsOf": "{picked} / {count} 個群組",
+      "presetsPicked": "已選擇 {count} 個預設集"
+    },
+    "searchPlaceholder": "搜尋插件...",
+    "discover": "探索",
+    "filtering": "篩選",
+    "refresh": "重新整理",
+    "updateAll": "全部更新 ({count})",
+    "filters": {
+      "all": "全部",
+      "active": "已啟用",
+      "disabled": "已停用"
+    }
+  },
+  "applaunch": {
+    "launch": "啟動",
+    "stop": "停止",
+    "showInExplorer": "在檔案總管中顯示",
+    "versionFallback": "m.m.p",
+    "calibratePrompt": "校準",
+    "calibrateHint": "按 {combo} 鎖定",
+    "lockedPrompt": "已鎖定",
+    "copyObsUrl": "複製 OBS 瀏覽器來源網址",
+    "copyObsUrlFor": "複製此螢幕的網址 ({w}x{h})",
+    "obsUrlCopied": "已將 OBS 瀏覽器來源網址複製到剪貼簿",
+    "autoLockOn": "啟動時鎖定疊加層。點擊可改為啟動時校準",
+    "autoLockOff": "啟動時疊加層會等待校準。點擊可改為自動鎖定",
+    "launchTip": "啟動 FUSE 並載入已啟用的插件",
+    "stopTip": "停止 FUSE 並從記憶體卸載所有插件",
+    "notifications": {
+      "fuseDisabledTitle": "遊戲組態不完整",
+      "fuseDisabledMessage": "尚未套用 FUSE 組態",
+      "noGamePathTitle": "需要遊戲路徑",
+      "noGamePathMessage": "啟動前請選擇有效的遊戲目錄。",
+      "portMismatchTitle": "遊戲偵錯工具連接埠錯誤",
+      "portMismatchMessage": "遊戲使用連接埠 {filePort}，但 FUSE 需要 {appPort}。請重新套用遊戲組態。",
+      "crashedTitle": "FUSE 已停止",
+      "crashedMessage": "FUSE 已停止，結束代碼為 {code}。請在主控台查看記錄，然後重新啟動 FUSE。",
+      "stalledTitle": "與 FUSE 的連線已中斷",
+      "stalledMessage": "應用程式無法重新連線到 FUSE。請停止 FUSE，然後重新啟動。"
+    }
+  },
+  "appsettings": {
+    "core": {
+      "title": "核心功能",
+      "platform": "平台",
+      "platformDesc": "你的遊戲用戶端",
+      "gameDir": "遊戲用戶端路徑",
+      "gameDirDesc": "你的遊戲在哪裡？",
+      "gameConfig": "設定遊戲組態",
+      "gameConfigDesc": "套用 {brandName} 組態"
+    },
+    "sections": {
+      "general": "一般",
+      "qol": "便利功能",
+      "audio": "音效",
+      "advanced": "進階",
+      "privacy": "隱私權與遙測",
+      "language": "語言",
+      "keybinds": "{brandName} 按鍵綁定",
+      "apps": "應用程式"
+    },
+    "apps": {
+      "edge": "工作列位置",
+      "edgeDesc": "工作列位於主要舞台螢幕的這一側邊緣",
+      "edgeBottom": "底部",
+      "edgeTop": "頂端",
+      "edgeLeft": "左側",
+      "edgeRight": "右側",
+      "autoHide": "隱藏工作列",
+      "autoHideDesc": "隱藏的工作列只會在主控台開啟時顯示。未隱藏時，游標離開後工作列會變暗，最大化的視窗會為它留出空間",
+      "offline": "啟動 {brandName} 後才能變更工作列"
+    },
+    "language": {
+      "label": "應用程式語言",
+      "desc": "支援此功能的插件也會使用這個語言"
+    },
+    "advanced": {
+      "cdpPort": "遊戲 CDP 連接埠",
+      "cdpPortDesc": "{brandName} 用來與遊戲互動的連接埠。只有在其他程式佔用時才需要變更。",
+      "cdpPortMismatch": "遊戲組態中的連接埠仍是 {port}。請先關閉再開啟遊戲組態，以套用此連接埠。"
+    },
+    "gameConfig": {
+      "changedTitle": "遊戲組態已變更",
+      "nowEnabled": "遊戲 CDP 已開啟。",
+      "nowDisabled": "遊戲 CDP 已關閉。",
+      "portNow": "遊戲現在使用連接埠 {port}。"
+    },
+    "hotkeys": {
+      "reloadDesc": "重新載入所有已啟用的插件",
+      "quitDesc": "關閉 {brandName}",
+      "calibrateDesc": "在校準與鎖定之間切換",
+      "interactiveDesc": "切換疊加層的互動狀態",
+      "consoleDesc": "開啟應用程式主控台"
+    },
+    "gameInstallation": {
+      "title": "遊戲安裝",
+      "platform": "平台",
+      "gameDirectory": "遊戲目錄路徑"
+    },
+    "masterSwitch": {
+      "title": "總開關",
+      "enableFuse": "啟用 {brandName}",
+      "enable": "啟用",
+      "disable": "停用"
+    },
+    "general": {
+      "title": "一般",
+      "launchAtStartup": "系統啟動時開啟應用程式",
+      "startMinimized": "啟動時最小化到系統匣",
+      "closeMinimizes": "關閉按鈕最小化到系統匣",
+      "checkUpdates": "啟動時檢查更新",
+      "discordRpc": "在 Discord 上顯示活動狀態",
+      "fileAssoc": "註冊 .fuse 檔案類型"
+    },
+    "qol": {
+      "title": "便利功能",
+      "startWithGame": "隨遊戲啟動 FUSE",
+      "hideOnFocusLoss": "遊戲不在前景時隱藏疊加層",
+      "stagePerfWidget": "在舞台上顯示舞台效能"
+    },
+    "audio": {
+      "title": "音效",
+      "volume": "插件音量",
+      "muted": "將插件靜音"
+    },
+    "notifications": {
+      "gameConfigChangedTitle": "遊戲組態已變更",
+      "gameConfigChangedMessage": "重新啟動遊戲後，變更才會生效。",
+      "invalidPathTitle": "遊戲目錄無效",
+      "invalidPathMessage": "選取的資料夾不是有效的遊戲安裝目錄。"
+    },
+    "keybindings": {
+      "title": "FUSE 按鍵綁定",
+      "columnAction": "動作",
+      "columnBinding": "按鍵",
+      "rebind": "重新綁定",
+      "latinOnlyTitle": "按鍵無效",
+      "latinOnly": "僅允許使用拉丁字母按鍵",
+      "invalidCombo": "請使用字母鍵、數字鍵或功能鍵，可單獨使用，也可搭配輔助按鍵",
+      "latinLayoutHint": "僅支援拉丁字母鍵盤配置"
+    },
+    "privacy": {
+      "title": "隱私權與遙測",
+      "analyticsConsent": "協助為所有人改進 FUSE",
+      "diagnosticsConsent": "傳送診斷報告",
+      "allowApiAccess": "允許第三方透過 API 存取我的戰鬥資料"
+    },
+    "developer": {
+      "title": "開發人員",
+      "overlayReload": "疊加層即時重新載入",
+      "overlayReloadDesc": "疊加層會從插件原始碼資料夾載入檔案。儲存檔案後會重新載入疊加層。",
+      "sourceDir": "插件原始碼資料夾",
+      "sourceDirDesc": "一個插件資料夾，或包含多個插件資料夾的資料夾。FUSE 會透過 manifest.json 找到每個插件。",
+      "pluginReload": "插件重新載入",
+      "pluginReloadDesc": "插件資料夾中出現新的封存檔時，會重新啟動該插件。請搭配 npm run dev 使用。",
+      "overlayDevtools": "開啟疊加層 DevTools"
+    }
+  },
+  "appabout": {
+    "wip": "開發中",
+    "launcherVersion": "啟動器版本",
+    "whatsNew": "最新消息",
+    "tours": "導覽",
+    "tourLauncher": "啟動器",
+    "tourLauncherTip": "立即顯示啟動器導覽。",
+    "tourStage": "舞台",
+    "tourStageTip": "舞台下次進入校準模式時顯示舞台導覽。",
+    "disclaimer": "Heat Fuse 是非官方的社群專案，與 Wargaming 沒有關聯，也未獲得 Wargaming 的認可或贊助。",
+    "supportLinks": "支援與連結",
+    "linkGithub": "專案 GitHub",
+    "linkCoffee": "BuyMeACoffee",
+    "linkDiscord": "Discord（私訊）",
+    "linkBehance": "我的 Behance",
+    "legal": "法律資訊",
+    "linkTerms": "條款與條件",
+    "statsTitle": "有趣的統計資料",
+    "statComponents": "VUE 元件",
+    "statLines": "程式碼行數",
+    "statDays": "誕生至今天數",
+    "statPlugins": "已發布的插件",
+    "statDownloads": "插件市集下載次數",
+    "builtWith": "使用技術",
+    "credits": "UI/UX、品牌設計與開發：AETERNAL",
+    "communityCredits": "社群致謝",
+    "creditTesting": "功能測試",
+    "creditTranslation": "翻譯",
+    "creditPlugins": "插件開發",
+    "creditFeedback": "意見回饋與錯誤回報",
+    "creditRequests": "功能建議與想法",
+    "creditInspirations": "靈感與想法",
+    "creditSpecial": "特別感謝"
+  },
+  "appdiscover": {
+    "browse": "瀏覽",
+    "myPlugins": "我的插件",
+    "creation": "準備好向世界展示你的作品了嗎？",
+    "searchPlaceholder": "搜尋插件...",
+    "noResults": "找不到插件",
+    "allTags": "全部",
+    "sorting": "排序",
+    "sort": {
+      "views": "瀏覽次數",
+      "downloads": "下載次數",
+      "updated": "最近更新",
+      "name": "名稱"
+    },
+    "install": "安裝",
+    "installing": "正在安裝...",
+    "installed": "已安裝",
+    "installError": "安裝失敗",
+    "update": "更新",
+    "swap": "替換",
+    "signInToInstall": "登入後即可安裝",
+    "viewDetails": "詳細資料",
+    "back": "返回",
+    "by": "作者：",
+    "versions": "版本",
+    "noVersions": "尚未發布任何版本。",
+    "dependencies": "相依項目",
+    "changelog": "更新日誌",
+    "compatibility": "相容性",
+    "gameVersions": "遊戲版本",
+    "fuseVersions": "FUSE 版本",
+    "optional": "選用",
+    "downloads": "次下載",
+    "views": "次瀏覽",
+    "publish": "發布",
+    "unpublish": "取消發布",
+    "createProject": "新增插件",
+    "editProject": "編輯",
+    "editProjectTip": "編輯專案詳細資料",
+    "deleteProject": "刪除專案",
+    "editVersion": "編輯版本",
+    "deleteVersion": "刪除版本",
+    "uploadVersion": "新版本",
+    "myPluginsEmpty": "你還沒有已發布的插件。",
+    "confirmDelete": "要刪除嗎？",
+    "deleteConfirm": "是，刪除",
+    "versionType": {
+      "alpha": "Alpha 版",
+      "beta": "Beta 版",
+      "release": "正式版"
+    },
+    "form": {
+      "name": "插件名稱",
+      "summary": "簡短摘要",
+      "description": "說明 (markdown)",
+      "versionNumber": "版本號碼",
+      "versionType": "發行類型",
+      "changelog": "更新日誌",
+      "gameVersions": "相容的遊戲版本",
+      "fuseVersions": "相容的 FUSE 版本",
+      "tagsLabel": "標籤",
+      "cancel": "取消",
+      "save": "儲存",
+      "upload": "上傳檔案",
+      "noFileSelected": "未選取檔案",
+      "iconLabel": "圖示"
+    },
+    "notify": {
+      "projectCreated": "已建立插件專案。",
+      "projectUpdated": "已更新插件。",
+      "versionCreated": "已建立版本。請上傳你的 .fuse 檔案。",
+      "versionFinalized": "已發布版本。",
+      "publishedOn": "插件現已公開。",
+      "publishedOff": "插件現已隱藏。"
+    }
+  },
+  "registry": {
+    "pluginId": "插件 ID",
+    "copyTip": "複製",
+    "copied": "已複製 {value}",
+    "updateTo": "更新至 {version}",
+    "installFailed": "安裝失敗",
+    "account": {
+      "noUsername": "未設定",
+      "usernameTip": "使用者名稱是你的創作者個人檔案的一部分。請在「探索」>「我的插件」中選取你的名稱進行編輯。"
+    },
+    "card": {
+      "by": "作者：{name}",
+      "untitled": "插件名稱",
+      "noSummary": "用一行文字介紹插件",
+      "new": "新"
+    },
+    "install": {
+      "install": "安裝",
+      "downloading": "正在安裝...",
+      "installed": "已安裝",
+      "update": "更新",
+      "replace": "取代",
+      "retry": "重試"
+    },
+    "notify": {
+      "installed": "已安裝。FUSE 會在下次啟動時載入。",
+      "installedMany": "已安裝。FUSE 會在下次啟動時載入這些插件。",
+      "updatedTitle": "已更新 {count} 個插件",
+      "installedWithDeps": "已安裝，包含 {count} 個相依項目。FUSE 會在下次啟動時載入。",
+      "alreadyInstalled": "此版本及其相依項目均已安裝。"
+    },
+    "gate": {
+      "title": {
+        "install": "停止 FUSE 以進行安裝",
+        "update": "停止 FUSE 以進行更新"
+      },
+      "busyTitle": {
+        "install": "正在安裝",
+        "update": "正在更新"
+      },
+      "step": {
+        "stop": "停止",
+        "install": "安裝",
+        "update": "更新",
+        "launch": "啟動"
+      },
+      "body": "FUSE 只會在啟動時讀取插件。\n請在 FUSE 關閉時安裝和更新插件。",
+      "stoppingBody": "FUSE 正在停止。FUSE 關閉後會開始下載。",
+      "installingBody": "FUSE 已關閉。正在下載。\nFUSE 會在下次啟動時載入該插件。",
+      "cancel": "取消",
+      "action": {
+        "install": "停止並安裝",
+        "update": "停止並更新"
+      },
+      "stopping": "正在停止 FUSE",
+      "progress": {
+        "install": "正在安裝 {share}%",
+        "update": "正在更新 {share}%"
+      }
+    },
+    "confirm": {
+      "kicker": "安裝",
+      "title": "安裝 {name}？",
+      "titleMany": "更新 {count} 個插件？",
+      "installs": "將安裝",
+      "alsoInstalls": "還會安裝（必要）",
+      "kept": "已安裝",
+      "worksWith": "可搭配使用（選用，不會安裝）",
+      "blocked": "安裝遭到封鎖",
+      "gameWarning": "部分檔案未標示支援遊戲版本 {version}，但仍可能正常運作。",
+      "total": "{count} 個檔案 · {size}",
+      "install": "全部安裝",
+      "reason": {
+        "incompatible": "不相容。請先將其移除。",
+        "file_unavailable": "無法使用該檔案。",
+        "dependency_unavailable": "此相依項目沒有已發布的檔案。",
+        "pin_conflict": "兩個插件需要不同的版本。",
+        "error": "錯誤"
+      }
+    },
+    "stat": {
+      "downloads": "下載次數",
+      "views": "瀏覽次數",
+      "versions": "版本",
+      "latest": "最新",
+      "updated": "更新時間",
+      "projects": "專案",
+      "joined": "加入時間",
+      "plugins": "插件",
+      "live": "已上線",
+      "awaiting": "等待你處理"
+    },
+    "page": {
+      "noDescription": "創作者沒有新增說明。",
+      "requires": "需要",
+      "noRequirements": "沒有相依項目。",
+      "worksWith": "可搭配使用",
+      "incompatible": "不相容",
+      "usedBy": "被下列插件使用 · {count}"
+    },
+    "col": {
+      "plugin": "插件",
+      "status": "狀態",
+      "latest": "最新",
+      "version": "版本",
+      "channel": "頻道",
+      "game": "遊戲",
+      "fuse": "FUSE",
+      "size": "大小",
+      "downloads": "下載次數",
+      "views": "瀏覽次數",
+      "updated": "更新時間",
+      "released": "發布時間"
+    },
+    "channel": {
+      "release": "正式版",
+      "beta": "Beta 版",
+      "alpha": "Alpha 版"
+    },
+    "channelHint": {
+      "release": "適合所有人的穩定版本。",
+      "beta": "功能已完整，但仍可能有錯誤。",
+      "alpha": "供測試人員使用的早期版本。可能出現不相容的變更。"
+    },
+    "pluginType": {
+      "runtime": "Runtime",
+      "override": "Override",
+      "hybrid": "混合（Runtime 與 Override 功能）"
+    },
+    "pluginTypeHint": {
+      "runtime": "Runtime 類 FUSE 插件",
+      "override": "Override 類 FUSE 插件",
+      "hybrid": "混合類 FUSE 插件"
+    },
+    "relation": {
+      "required": "必要",
+      "optional": "選用",
+      "incompatible": "不相容"
+    },
+    "status": {
+      "live": "已上線",
+      "hidden": "已隱藏",
+      "review": "審核中",
+      "changes": "需要修改",
+      "draft": "草稿",
+      "withdrawn": "已撤回",
+      "checking": "檢查中",
+      "invalid": "無效"
+    },
+    "compat": {
+      "gameTip": "標示支援的遊戲版本：{list}",
+      "gameNone": "未標示支援的遊戲版本",
+      "fuseTip": "需要 FUSE {version} 或更新版本",
+      "fuseNone": "沒有 FUSE 最低版本需求",
+      "gameUnknown": "未標示支援你的遊戲版本 {version}，但仍可能正常運作",
+      "gameIncompatible": "遊戲檔案已變更：該插件需要作者更新",
+      "fuseIncompatible": "需要 FUSE {version} 或更新版本。你的版本是 {current}",
+      "type": {
+        "runtime": "Runtime",
+        "override": "Override",
+        "hybrid": "混合"
+      },
+      "typeTip": {
+        "runtime": "在 FUSE 中執行",
+        "override": "覆寫遊戲資源",
+        "hybrid": "在 FUSE 中執行並覆寫遊戲資源"
+      }
+    },
+    "creator": {
+      "kicker": "創作者",
+      "empty": "這位創作者沒有刊登中的插件。"
+    },
+    "slug": {
+      "ok": "可使用",
+      "format": "a-z、0-9 和連字號，3 到 64 個字元",
+      "reserved": "保留字",
+      "taken": "已被使用",
+      "checking": "正在檢查..."
+    },
+    "md": {
+      "write": "撰寫",
+      "preview": "預覽",
+      "bold": "粗體",
+      "italic": "斜體",
+      "code": "程式碼",
+      "list": "清單",
+      "color": "顏色。點擊後輸入十六進位值。",
+      "underline": "底線",
+      "strike": "刪除線",
+      "center": "置中",
+      "image": "圖片或短片（.webm、.mp4）。放在同一行可並排顯示。每個新行會另起一排。短片會靜音循環播放。"
+    },
+    "gameVersions": {
+      "add": "新增版本",
+      "hint": "建議的版本。接受任何 X.Y.Z 或 X.Y.Z.W 格式的值。",
+      "yours": "你的遊戲版本"
+    },
+    "icon": {
+      "title": "圖示",
+      "none": "沒有圖示。「探索」會顯示名稱的第一個字元。",
+      "set": "「探索」會顯示此圖示。",
+      "rules": "PNG、JPG、GIF 或 WebP · 最大 2 MB · 最大 2048 × 2048",
+      "upload": "上傳圖示",
+      "replace": "取代圖示",
+      "remove": "移除圖示"
+    },
+    "listing": {
+      "name": "名稱",
+      "nameHint": "請勿加入遊戲名稱，或 plugin、mod 之類的字詞",
+      "slug": "Slug",
+      "slugHint": "根據名稱產生 · a-z、0-9 和連字號",
+      "summary": "摘要",
+      "summaryHint": "一行文字。「探索」會將其顯示在名稱下方。",
+      "description": "說明",
+      "tags": "標籤",
+      "tagsCount": "{count} / 3",
+      "previewKicker": "預覽 · 「探索」卡片",
+      "previewHint": "會隨著你的輸入更新。",
+      "saved": "已儲存刊登資訊。"
+    },
+    "build": {
+      "package": "套件",
+      "drop": "將 .fuse 檔案拖放到此處，或點擊選取",
+      "dropRules": ".fuse 套件 · 受你的檔案大小上限限制",
+      "inspecting": "正在讀取",
+      "uploading": "正在上傳",
+      "checking": "正在檢查",
+      "verified": "已驗證",
+      "invalid": "無效",
+      "failed": "失敗",
+      "replace": "取代檔案",
+      "fromManifest": "從資訊清單讀取",
+      "requires": "需要",
+      "gameVersions": "遊戲版本",
+      "changelog": "更新日誌",
+      "channel": "頻道",
+      "pluginType": "插件類型",
+      "typeFromManifest": "資訊清單",
+      "typeDiffers": "資訊清單宣告了另一種類型。請檢查你的選擇。",
+      "typeLocked": "檔案進入審核後，類型將會鎖定。"
+    },
+    "dep": {
+      "title": "相依項目",
+      "rows": "{count} 列",
+      "empty": "沒有相依項目。請新增此插件所需的插件。",
+      "anyVersion": "任何版本",
+      "add": "新增相依項目",
+      "addTitle": "新增相依項目",
+      "fromManifest": "從資訊清單新增",
+      "remove": "移除",
+      "project": "專案",
+      "projectHint": "專案 ID、slug 或名稱",
+      "projectSub": "該列儲存的是專案 ID。名稱僅供顯示。",
+      "version": "版本",
+      "relation": "關係",
+      "duplicate": "此專案已在清單中。",
+      "uncovered": "資訊清單需要 {ids}，但沒有「必要」列指向它。",
+      "relationHint": {
+        "required": "隨此插件一起安裝。執行階段需要它。",
+        "optional": "可與此插件搭配使用。玩家可自行決定是否安裝。",
+        "incompatible": "已安裝那個插件時，會封鎖此插件的安裝。"
+      }
+    },
+    "wizard": {
+      "step": {
+        "listing": "刊登資訊",
+        "build": "組建版本",
+        "review": "核對"
+      },
+      "stepHint": {
+        "listing": "名稱、摘要、圖示、標籤",
+        "build": "上傳 .fuse 套件",
+        "review": "檢查並提交"
+      },
+      "stepOf": "第 {n} 步，共 {total} 步",
+      "ready": "可以提交",
+      "next": "下一步：{step}",
+      "saveDraft": "儲存草稿",
+      "submit": "提交審核",
+      "draftSaved": "已儲存草稿。",
+      "submitted": "已提交審核。",
+      "errorTitle": "未儲存",
+      "previewAfter": "核准後，玩家會看到這樣的內容。",
+      "version": "版本 {version}",
+      "file": "檔案",
+      "checksum": "總和檢查碼",
+      "beforeSubmit": "提交之前",
+      "required": "必要",
+      "optional": "選用",
+      "setUsername": "設定使用者名稱",
+      "whatNext": "接下來會發生什麼",
+      "next1": "審核員會檢查插件。",
+      "next2": "「我的插件」中的狀態會變為「已上線」或「需要修改」。",
+      "next3": "準備好後，你可以在「探索」中開啟「已刊登」。",
+      "check": {
+        "listing": "名稱和摘要",
+        "tags": "至少一個標籤",
+        "icon": "圖示",
+        "package": "套件已驗證",
+        "dependencies": "資訊清單中的相依項目都有「必要」列",
+        "changelog": "更新日誌",
+        "username": "創作者使用者名稱"
+      }
+    },
+    "overview": {
+      "noUsername": "沒有使用者名稱",
+      "editProfile": "編輯個人檔案",
+      "newPlugin": "新增插件",
+      "console": "創作者主控台",
+      "projects": "專案",
+      "shown": "{shown} / {total}",
+      "usernameBanner": "發布前請設定使用者名稱。玩家會在你的插件上看到它。",
+      "search": "搜尋你的插件",
+      "reviewNote": "審核備註",
+      "noReason": "審核員沒有提供理由。",
+      "emptyTitle": "還沒有插件",
+      "emptyBody": "建立刊登資訊，上傳 .fuse 套件，然後提交審核。",
+      "filter": {
+        "all": "全部",
+        "live": "已上線",
+        "hidden": "已隱藏",
+        "review": "審核中",
+        "draft": "草稿",
+        "changes": "需要修改"
+      },
+      "sort": {
+        "action": "需要處理",
+        "updated": "更新時間",
+        "downloads": "下載次數",
+        "name": "名稱"
+      }
+    },
+    "action": {
+      "fix": "修正問題",
+      "submit": "提交審核",
+      "resubmit": "重新提交",
+      "publish": "發布",
+      "version": "新版本",
+      "upload": "上傳組建版本",
+      "queued": "排隊中 · {date}"
+    },
+    "menu": {
+      "open": "開啟",
+      "listing": "編輯刊登資訊",
+      "copyId": "複製專案 ID",
+      "copyRef": "複製參照",
+      "discover": "在「探索」中查看",
+      "hide": "在「探索」中隱藏",
+      "publish": "在「探索」中顯示",
+      "delete": "刪除專案",
+      "edit": "編輯版本",
+      "withdraw": "撤回",
+      "cancelReview": "取消審核",
+      "deleteFile": "刪除檔案",
+      "deleteFileConfirm": "刪除版本 {version}？"
+    },
+    "deleteProject": {
+      "title": "刪除專案",
+      "body": "這會刪除 {name} 及其草稿。此動作無法復原",
+      "prompt": "輸入 slug 以確認",
+      "hold": "按住以刪除",
+      "hold1": "按住",
+      "hold2": "繼續按住",
+      "hold3": "正在刪除",
+      "deleted": "已刪除 {name}。",
+      "failed": "未刪除"
+    },
+    "project": {
+      "vis": {
+        "label": "探索",
+        "listed": "已刊登",
+        "hidden": "已隱藏",
+        "locked": "未核准",
+        "tip": {
+          "listed": "已刊登在「探索」中。點擊可隱藏。連結和安裝仍然有效。",
+          "hidden": "已在「探索」中隱藏。點擊可刊登。",
+          "locked": "插件首次獲得核准後，你才能刊登它。"
+        }
+      },
+      "viewInDiscover": "在「探索」中查看",
+      "listingTab": "刊登資訊",
+      "upload": "上傳版本",
+      "latest": "最新",
+      "noFiles": "還沒有版本。請上傳 .fuse 套件。"
+    },
+    "version": {
+      "saved": "已儲存版本。"
+    },
+    "profile": {
+      "title": "個人檔案",
+      "kicker": "公開個人檔案",
+      "picture": "大頭貼照",
+      "upload": "上傳",
+      "remove": "移除",
+      "rules": "PNG、JPG 或 GIF · 最大 2 MB · 最大 2048 × 2048",
+      "imageBusy": "正在檢查圖片...",
+      "username": "使用者名稱",
+      "usernameHint": "不可重複，不區分大小寫 · 字母、數字和 _",
+      "bio": "自我介紹",
+      "bioHint": "向玩家介紹你的一段簡短文字。",
+      "public": "玩家可以在「探索」中以及透過 FUSE API 看到此個人檔案。",
+      "limits": "上傳限制",
+      "maxFile": "檔案大小上限",
+      "storage": "儲存空間",
+      "storageOf": "{used} / {quota}",
+      "limitsNote": "審核員可以提高這些限制。已撤回的檔案仍會計入，因為它們的連結依然有效。",
+      "previewCreator": "創作者頁面",
+      "previewLine": "{projects} 個專案 · {downloads} 次下載 · 加入於 {joined}",
+      "unsaved": "有未儲存的變更",
+      "allSaved": "已儲存所有變更",
+      "discard": "捨棄",
+      "save": "儲存變更",
+      "saved": "已儲存個人檔案。",
+      "name": {
+        "ok": "可使用",
+        "format": "3 到 24 個字母、數字或 _",
+        "taken": "已被使用",
+        "checking": "正在檢查..."
+      }
+    },
+    "error": {
+      "not_authenticated": "請先登入。",
+      "banned": "你的帳號無法上傳。",
+      "rate_limited": "要求過多。請等待一分鐘。",
+      "not_found": "找不到。",
+      "forbidden": "你不是此專案的擁有者。",
+      "slug_taken": "另一個專案正在使用此 slug。",
+      "slug_format": "slug 只能使用 a-z、0-9 和連字號，長度為 3 到 64 個字元。",
+      "slug_reserved": "此 slug 是保留字。",
+      "plugin_id_locked": "核准後就無法變更插件 ID。",
+      "file_locked": "已核准的檔案無法變更。",
+      "username_format": "使用者名稱須為 3 到 24 個字母、數字或 _。",
+      "username_taken": "另一位創作者正在使用此使用者名稱。",
+      "username_required": "請先在個人檔案中設定使用者名稱。",
+      "bio_length": "自我介紹超過 160 個字元。",
+      "name_length": "名稱長度必須為 2 到 64 個字元。",
+      "summary_length": "摘要超過 120 個字元。",
+      "summary_required": "請新增摘要。",
+      "tags_required": "請至少新增一個標籤。",
+      "too_many_tags": "最多使用 3 個標籤。",
+      "game_version_format": "遊戲版本須使用 X.Y.Z 或 X.Y.Z.W 格式。",
+      "dependency_unpublished": "有一個相依項目沒有已發布的檔案。",
+      "dependency_not_found": "有一個相依項目的專案不存在。",
+      "dependency_file_invalid": "固定的檔案不是該專案的已發布檔案。",
+      "dependency_cycle": "「必要」相依項目形成循環，又回到此插件。",
+      "self_dependency": "插件不能相依於自身。",
+      "duplicate_dependency": "有一個專案在清單中出現兩次。",
+      "too_many_dependencies": "最多使用 32 個相依項目。",
+      "file_not_ready": "套件檢查尚未完成。",
+      "file_unavailable": "無法使用該檔案。",
+      "file_too_large": "檔案超過你的檔案大小上限。",
+      "quota_exceeded": "此次上傳超過你的儲存空間配額。",
+      "duplicate_file": "登錄庫中已有完全相同的檔案。",
+      "duplicate_file_own": "{project}（版本 {version}）中已有完全相同的檔案。請在該處刪除，或上傳其他組建版本。",
+      "upload_expired": "上傳連結已過期。請重新上傳檔案。",
+      "project_published": "已發布的專案無法刪除。請改為隱藏。",
+      "project_in_use": "其他插件相依於此專案。",
+      "file_in_use": "其他插件固定使用此檔案。",
+      "hash_mismatch": "上傳的位元組與總和檢查碼不符。",
+      "package_invalid": "該檔案不是有效的 .fuse 套件。",
+      "plugin_id_invalid": "資訊清單中的 plugin_id 遺漏或無效。",
+      "plugin_id_mismatch": "資訊清單中的 plugin_id 與此專案不同。",
+      "plugin_id_taken": "此 plugin_id 屬於另一個專案。",
+      "version_invalid": "資訊清單中的版本遺漏或無效。",
+      "version_exists": "此專案已有這個版本。",
+      "path_unsafe": "套件中含有不安全的檔案路徑。",
+      "entry_encrypted": "套件中含有加密的項目。",
+      "zip_bomb": "套件解壓縮後的大小不安全。",
+      "manifest_missing": "套件中沒有 manifest.json。",
+      "manifest_ambiguous": "套件中有多個 manifest.json。",
+      "manifest_too_large": "manifest.json 過大。",
+      "manifest_invalid": "manifest.json 不是有效的 JSON。",
+      "entry_missing": "資訊清單中既沒有 entry，也沒有 override 部分。",
+      "plugin_type_invalid": "插件類型無效。",
+      "plugin_type_locked": "檔案進入審核後，就無法變更插件類型。",
+      "plugin_type_mismatch": "該套件會變更遊戲檔案。請選擇「Override」或「混合」作為類型。",
+      "game_versions_required": "會變更遊戲檔案的插件至少需要一個遊戲版本。",
+      "min_host_version_invalid": "資訊清單中的 min_host_version 無效。",
+      "min_host_version_missing": "Override 或混合類型的資訊清單需要 min_host_version。",
+      "game_versions_missing": "Override 或混合類型的資訊清單需要 game_versions。",
+      "game_versions_invalid": "資訊清單中的 game_versions 必須是 X.Y.Z 或 X.Y.Z.W 格式的版本清單。",
+      "preset_kind_invalid": "每個 override 預設集都需要 kind：hangar、world 或 prefab。",
+      "preset_default_ambiguous": "每個群組中只能有一個 override 預設集設定 \"default\": true。",
+      "preset_group_unknown": "每個 override 預設集的群組都必須在 override.groups 中，並具有唯一的 id。",
+      "compression_unsupported": "套件使用了不支援的壓縮方式。",
+      "processing_timeout": "檢查時間過長。請稍後開啟該版本查看結果。",
+      "image_type": "請使用 PNG、JPG、GIF 或 WebP。",
+      "image_size": "圖片超過 2 MB。",
+      "image_unreadable": "無法讀取該圖片。",
+      "image_type_mismatch": "檔案類型與其內容不符。",
+      "image_dimensions": "圖片超過 2048 × 2048。",
+      "image_timeout": "圖片檢查時間過長。請再試一次。",
+      "not_a_package": "請選取 .fuse 檔案。",
+      "checksum_mismatch": "下載的檔案與總和檢查碼不符。未安裝任何內容。",
+      "size_mismatch": "下載的檔案大小不正確。未安裝任何內容。",
+      "download_failed": "下載失敗。請檢查網路連線。",
+      "upload_failed": "上傳失敗。請檢查網路連線。",
+      "dependency_unavailable": "有一個相依項目沒有已發布的檔案。",
+      "pin_conflict": "兩個插件需要同一個相依項目的不同版本。"
+    }
+  },
+  "appwelcome": {
+    "tagline": "",
+    "getStarted": "開始使用"
+  },
+  "appauth": {
+    "signIn": "登入",
+    "signUp": "註冊",
+    "welcomeBack": "歡迎回來",
+    "signUpPrompt": "建立帳號",
+    "email": "電子郵件",
+    "password": "密碼",
+    "forgotPassword": "忘記密碼？",
+    "passwordMustInclude": "密碼必須包含：",
+    "passwordMinLength": "至少 6 個字元",
+    "passwordUppercase": "至少一個大寫字母",
+    "passwordNumber": "至少一個數字",
+    "passwordSpecial": "至少一個特殊字元",
+    "otpTitle": "查看你的電子郵件",
+    "otpSubtext1": "我們已將 6 位數驗證碼傳送到你的電子郵件。",
+    "otpSubtext2": "請在下方輸入，以驗證你的帳號。",
+    "otpSending": "正在傳送電子郵件...",
+    "otpSent": "已傳送電子郵件",
+    "otpDelivered": "電子郵件已送達",
+    "otpBounced": "電子郵件遭退回",
+    "resendCode": "重新傳送驗證碼",
+    "forgotPasswordTitle": "重設密碼",
+    "forgotPasswordSubtext": "輸入你的電子郵件，我們會傳送重設連結。",
+    "forgotPasswordSend": "傳送重設連結",
+    "forgotPasswordSentTitle": "查看你的收件匣",
+    "forgotPasswordSentSubtext": "我們已將密碼重設連結傳送到你的電子郵件。",
+    "logIn": "登入",
+    "skipForNow": "暫時略過",
+    "noAccount": "還沒有帳號嗎？",
+    "createOne": "建立帳號",
+    "haveAccount": "已經有 FUSE 帳號了嗎？",
+    "logInLink": "登入",
+    "signInWithGoogle": "使用 Google 登入",
+    "signInWithWargaming": "使用 Wargaming 登入",
+    "signUpWithGoogle": "使用 Google 註冊",
+    "signUpWithWargaming": "使用 Wargaming 註冊",
+    "providerUnavailable": "敬請期待",
+    "or": "或",
+    "emailLabel": "電子郵件",
+    "passwordLabel": "密碼",
+    "edit": "編輯",
+    "forgot": "忘記了？",
+    "back": "返回",
+    "backToLogIn": "返回登入",
+    "backToSignUp": "返回註冊",
+    "welcomeToFuse": "歡迎使用 FUSE",
+    "createAccount": "建立你的帳號",
+    "recoveryTitleLine1": "媽媽總是說",
+    "recoveryTitleLine2": "我是特別的",
+    "recoveryBody": "輸入你註冊時使用的電子郵件地址，我們會傳送一次性密碼給你",
+    "verifyEmail": "驗證電子郵件",
+    "telemetryConsent": "協助為所有人改進 FUSE",
+    "diagnosticsConsent": "傳送診斷報告",
+    "legalSignIn": "<tos>服務條款</tos>和<privacy>隱私權政策</privacy>。",
+    "legalSignUp": "建立帳號即表示你同意我們的\n<tos>服務條款</tos>和<privacy>隱私權政策</privacy>。",
+    "termsOfService": "服務條款",
+    "privacyPolicy": "隱私權政策",
+    "legalDeclined": "若要使用你的帳號，請接受服務條款。你現在已登出。",
+    "legalSaveFailed": "FUSE 無法儲存你的答覆。請檢查網路連線，然後再試一次。",
+    "emailRequired": "請輸入電子郵件地址以繼續",
+    "recoveryUnknownEmail": "我們找不到使用該地址的帳號"
+  },
+  "resetPassword": {
+    "title": "設定新密碼",
+    "subtitle": "為你的帳號選擇高強度密碼。",
+    "newPassword": "新密碼",
+    "confirmPassword": "確認密碼",
+    "passwordMismatch": "密碼不一致",
+    "submit": "更新密碼",
+    "cancel": "取消"
+  },
+  "appaccount": {
+    "title": "帳號",
+    "account": "帳號",
+    "profileInfo": "個人檔案",
+    "profileInfoDesc": "你的帳號資訊。",
+    "emailAddress": "電子郵件地址",
+    "creationDate": "註冊時間",
+    "deviceManagement": "裝置",
+    "deviceManagementDesc": "管理已登入你帳號的裝置。",
+    "authSecurity": "安全性",
+    "authSecurityDesc": "管理你的帳號安全性設定。",
+    "changePassword": "變更密碼",
+    "signOutAll": "登出所有裝置",
+    "signOutAllHeader": "登出所有裝置？",
+    "signOutAllDesc": "所有裝置上的所有工作階段都會終止。",
+    "currentDevice": "此裝置",
+    "lastActive": "上次活動",
+    "unknown": "未知",
+    "revoke": "移除",
+    "copied": "已複製！",
+    "copy": "複製",
+    "username": "使用者名稱",
+    "usernamePlaceholder": "設定使用者名稱",
+    "usernameUnsaved": "使用者名稱變更尚未儲存",
+    "usernameSave": "儲存",
+    "dangerZone": "危險區域",
+    "dangerZoneDesc": "永久且無法復原的動作。",
+    "deleteAccount": "刪除帳號",
+    "deleteAccountDesc": "永久刪除你的帳號及所有相關資料。",
+    "deleteAccountConfirmTitle": "此動作無法復原。",
+    "deleteAccountConfirmDesc": "你的帳號、裝置和所有資料都會永久刪除。",
+    "deleteAccountConfirm": "刪除我的帳號",
+    "deleteAccountCancel": "取消",
+    "apiAccess": "API 存取",
+    "apiAccessDesc": "管理第三方透過 API 對你的戰鬥資料的存取。",
+    "apiAccessOptIn": "允許 API 存取",
+    "apiAccessOptInDesc": "啟用後，外部應用程式可以透過 API 查詢你的戰鬥工作階段和取樣資料。",
+    "apiKeyLabel": "金鑰名稱",
+    "apiKeyLabelPlaceholder": "例如：我的 Discord 機器人",
+    "apiKeyMint": "建立金鑰",
+    "apiKeyCreated": "已建立 API 金鑰",
+    "apiKeyCreatedDesc": "請立即複製此金鑰。之後將無法再次取得。",
+    "apiKeyRevoke": "撤銷",
+    "apiKeyRevokeTip": "撤銷此 API 金鑰",
+    "signOutAllTip": "在每部裝置上登出"
+  },
+  "components": {
+    "loading": "正在載入...",
+    "error": "發生錯誤",
+    "button": {
+      "processing": "處理中",
+      "success": "完成",
+      "error": "失敗",
+      "confirm": "確認？"
+    },
+    "status": {
+      "none": "無",
+      "initializing": "正在初始化",
+      "connecting": "正在連線",
+      "running": "執行中",
+      "error": "錯誤"
+    },
+    "notification": {
+      "defaultTitle": "通知",
+      "dependencyErrorTitle": "相依項目錯誤",
+      "dependencyErrorMessage": "已略過 \"{plugin}\" - 它需要 \"{dependency}\"。請安裝缺少的相依項目，然後重新啟動 FUSE。",
+      "dismiss": "關閉"
+    },
+    "dirSelector": {
+      "placeholder": "選取目錄..."
+    },
+    "select": {
+      "search": "搜尋",
+      "noMatches": "沒有相符項目"
+    },
+    "pluginList": {
+      "columnPlugin": "插件",
+      "columnVersion": "版本",
+      "columnStatus": "狀態",
+      "columnActions": "動作",
+      "emptyNoPlugins": "未發現插件",
+      "emptyNoMatch": "沒有相符的插件"
+    },
+    "plugin": {
+      "by": "作者：",
+      "status": {
+        "active": "已啟用",
+        "error": "錯誤",
+        "pending": "排隊中",
+        "loading": "正在載入",
+        "skipped": "已略過",
+        "disabled": "已停用",
+        "idle": "隨其應用程式啟動"
+      },
+      "menu": {
+        "settings": "設定",
+        "settingsBlocked": {
+          "fuseOff": "開啟 FUSE 後才能變更設定。",
+          "disabled": "開啟該插件後才能變更其設定。",
+          "starting": "插件正在啟動。執行後即可開啟其設定。",
+          "error": "插件因錯誤而停止。再次執行後即可開啟其設定。",
+          "skipped": "FUSE 沒有啟動此插件，因此無法使用其設定。",
+          "idle": "開啟該插件的應用程式後才能變更其設定。",
+          "noSettings": "此插件沒有設定。"
+        },
+        "keybinds": "按鍵綁定",
+        "gameChanges": "遊戲變更",
+        "permissions": "權限",
+        "permissionsBlocked": {
+          "fuseOff": "開啟 FUSE 後才能變更權限。",
+          "none": "此插件不會要求任何權限。"
+        },
+        "showInExplorer": "在檔案總管中顯示",
+        "delete": "刪除"
+      },
+      "reloadWarningTitle": "需要重新載入",
+      "reloadWarningMessage": "在你按 Ctrl+R 重新載入或重新啟動 FUSE 之前，插件變更可能不會生效。",
+      "delete": {
+        "title": "刪除插件",
+        "dependents": "下次啟動時略過",
+        "via": "透過 {name}",
+        "alone": "沒有其他插件需要它",
+        "stops": "FUSE 重新啟動時，已啟用的插件會停止",
+        "failed": "FUSE 無法移動該檔案。",
+        "count": "{count} 個插件",
+        "countOne": "1 個插件",
+        "hold1": "按住",
+        "hold2": "繼續按住",
+        "hold3": "正在刪除"
+      },
+      "tabBlocked": "插件再次執行之前無法使用。",
+      "config": {
+        "tab": "組態",
+        "empty": "此插件沒有設定。",
+        "footer": "儲存後會將變更傳送給執行中的插件",
+        "count": "{count} 項設定",
+        "countOne": "1 項設定"
+      },
+      "keybinds": {
+        "tab": "按鍵綁定",
+        "empty": "此插件沒有按鍵綁定。",
+        "press": "請按下新按鍵",
+        "notSet": "未設定",
+        "hold": "按住按鍵。單獨一個輔助按鍵也可以。",
+        "footer": "點擊一列可設定其按鍵 · 儲存後會傳送給插件",
+        "capturing": "請按下新按鍵 · 按 Esc 停止",
+        "count": "{count} 個按鍵綁定",
+        "countOne": "1 個按鍵綁定"
+      },
+      "permissions": {
+        "tab": "權限",
+        "change": "點擊即可變更。",
+        "changeShort": "變更",
+        "coreOnly": "只有核心插件才能取得此權限。你無法變更它。",
+        "startFuse": "開啟 FUSE 後才能變更權限。",
+        "waiting": "請在舞台上的卡片中作答 · FUSE 只會儲存卡片中的答覆",
+        "waitingShort": "等待中",
+        "footer": "點擊一列可在舞台上開啟其卡片 · 只能透過卡片變更",
+        "says": "{plugin} 的說明",
+        "denied": "已拒絕 {count} 項",
+        "allowed": "已允許 {count}/{total}",
+        "group": {
+          "dangerous": "需要同意",
+          "normal": "預設開啟",
+          "core": "僅限 FUSE"
+        },
+        "state": {
+          "granted": "已允許",
+          "denied": "已拒絕",
+          "prompt": "未答覆",
+          "undeclared": "無法使用"
+        }
+      },
+      "overrides": {
+        "tab": "遊戲變更",
+        "presets": "預設集",
+        "footer": "每個群組一個預設集 · 遊戲關閉時，FUSE 會寫入所選內容",
+        "footerSingle": "一次只能選一個預設集 · 遊戲關閉時，FUSE 會寫入所選內容",
+        "startFuse": "開啟 FUSE 後才能選擇預設集。",
+        "waitingConsent": "請在舞台上的權限卡片中作答以繼續。",
+        "pickFailed": "FUSE 未選擇該預設集：{reason}",
+        "notifyApplyTitle": "重新啟動遊戲以套用",
+        "notifyRemoveTitle": "重新啟動遊戲以移除",
+        "notifyMessage": "遊戲關閉時，FUSE 會為 {plugins} 變更遊戲檔案。下次啟動遊戲時你會看到變更。",
+        "short": {
+          "unknown": "FUSE 已關閉",
+          "none": "無預設集",
+          "pluginOff": "插件已關閉",
+          "waitGame": "請重新啟動遊戲",
+          "applying": "正在套用",
+          "applied": "已套用",
+          "inGame": "已在遊戲中",
+          "removeWait": "請重新啟動遊戲",
+          "removing": "正在移除",
+          "outdated": "需要更新",
+          "failed": "未套用"
+        },
+        "text": {
+          "unknown": "開啟 FUSE 後才能查看和變更遊戲檔案的狀態。",
+          "none": "遊戲使用自己的檔案。",
+          "pluginOff": "開啟該插件，即可將 {preset} 放入遊戲。",
+          "waitGame": "遊戲關閉時，FUSE 會將 {preset} 寫入遊戲檔案。下次啟動遊戲時你會看到它。",
+          "applying": "FUSE 正在將 {preset} 寫入遊戲檔案。",
+          "applied": "{preset} 已在遊戲檔案中。啟動遊戲後你會看到它。",
+          "inGame": "{preset} 已在遊戲中。",
+          "removeWait": "遊戲關閉時，FUSE 會從遊戲檔案中移除自己的變更。下次啟動遊戲時你會看到原始檔案。",
+          "removing": "FUSE 正在從遊戲檔案中移除自己的變更。",
+          "outdated": "遊戲檔案已變更，因此 {preset} 需要作者更新。",
+          "failed": "FUSE 無法將 {preset} 放入遊戲。"
+        }
+      }
+    },
+    "updateProgress": {
+      "updating": "正在更新",
+      "installing": "正在安裝插件",
+      "installingMany": "正在安裝 {count} 個檔案",
+      "notifFoundTitle": "找到更新",
+      "notifFoundMessage": "v{version} 可以下載了",
+      "notifDownloadingTitle": "正在下載更新",
+      "notifDownloadingMessage": "正在祈禱什麼都別當掉...",
+      "notifReadyTitle": "更新已就緒",
+      "notifReadyMessage": "正在重新啟動以套用更新...",
+      "notifErrorTitle": "更新失敗"
+    },
+    "releaseNotes": {
+      "title": "版本資訊",
+      "version": "v{version}",
+      "loading": "正在載入版本資訊...",
+      "empty": "此版本沒有版本資訊。",
+      "viewOnline": "查看版本資訊",
+      "close": "關閉"
+    },
+    "contextMenu": {
+      "more": "更多選項"
+    },
+    "console": {
+      "searchPlaceholder": "搜尋記錄...",
+      "clear": "清除",
+      "copy": "複製",
+      "copied": "已複製",
+      "copyTip": "複製顯示的行",
+      "copiedMessage": "已將 {count} 行記錄複製到剪貼簿。",
+      "empty": "啟動執行階段後即可接收記錄",
+      "filters": {
+        "all": "全部",
+        "error": "錯誤",
+        "warn": "警告",
+        "info": "資訊"
+      }
+    }
+  },
+  "apponboarding": {
+    "titleStage1": "讓我們開始吧",
+    "titleStage2": "就快好了",
+    "titleStage3": "一切就緒！",
+    "subtitle": "FUSE 組態",
+    "platformTitle": "平台",
+    "platformDescription": "你的遊戲用戶端",
+    "pathTitle": "遊戲用戶端路徑",
+    "pathDescription": "你的遊戲在哪裡？",
+    "pathPlaceholder": "選取資料夾",
+    "pathTipSteam": "1. 在 Steam 收藏庫中以滑鼠右鍵點擊 HEAT。\n2. 選擇**管理 > 瀏覽本機檔案**。\n3. 從網址列複製路徑。\n4. 點擊此設定，然後在開啟的視窗中貼上路徑。",
+    "pathTipWgc": "1. 在 Wargaming Game Center 中開啟 HEAT。\n2. 選擇**遊戲設定 > 在資料夾中顯示**。\n3. 從網址列複製路徑。\n4. 點擊此設定，然後在開啟的視窗中貼上路徑。",
+    "goBack": "返回",
+    "next": "下一步",
+    "finish": "完成",
+    "success": "組態設定成功",
+    "pathInvalid": "該資料夾看起來不像 HEAT 的安裝目錄",
+    "configTitle": "遊戲組態",
+    "configDescription": "為 FUSE 準備 HEAT",
+    "applying": "正在套用組態...",
+    "applyFailed": "無法套用組態",
+    "retry": "重試",
+    "skipForNow": "暫時略過"
+  },
+  "ftue": {
+    "skip": "略過",
+    "start": "開始",
+    "back": "返回",
+    "next": "下一步",
+    "done": "完成",
+    "skipHold1": "按住",
+    "skipHold2": "確定嗎？",
+    "skipHold3": "好吧",
+    "sample": "DEMO"
+  },
+  "apptour": {
+    "welcome": {
+      "title": "歡迎使用 FUSE",
+      "body": "FUSE 是 WoT:HEAT 的模組執行環境。模組在這裡稱為**插件**：它們可以改變 HUD、新增疊加層，並為你提供新工具。\n*本導覽會用大約兩分鐘介紹啟動器的主要部分。*"
+    },
+    "nav": {
+      "title": "導覽列",
+      "body": "使用側邊欄前往**首頁**、**探索**、**設定**和**關於**。\n你的帳號在底部。"
+    },
+    "plugins": {
+      "title": "你的插件",
+      "body": "每個插件都是一段獨立的程式碼，擁有自己的檔案和設定。\n你可以在這裡開啟或關閉插件。若要在 FUSE 執行時變更插件設定，請開啟它的選單*（三個點的圖示）*並選擇**設定**。"
+    },
+    "pluginTypes": {
+      "title": "插件類型",
+      "body": "插件可以新增疊加層、改變遊戲內 UI，或為你提供工具和資料。\n**程式庫**為其他插件提供共用程式碼，因此那些插件相依於程式庫。*例如，HEATStats 需要 Accessors、FUSE UI 和 Canvas UI。*\n如果某個相依項目未安裝，FUSE 會略過該插件並通知你。"
+    },
+    "search": {
+      "title": "尋找插件",
+      "body": "依名稱搜尋已安裝的插件。\n**探索**會開啟插件市集，你可以在那裡取得新插件。"
+    },
+    "views": {
+      "title": "檢視",
+      "body": "在你的**插件**、**FUSE 檔案**和即時**主控台**記錄之間切換。"
+    },
+    "discover": {
+      "title": "插件市集",
+      "body": "FUSE 是一個社群專案：市集中的插件由社群成員製作，每位作者維護自己的插件。\n**瀏覽**會顯示所有已發布的專案。"
+    },
+    "discoverTools": {
+      "title": "搜尋插件市集",
+      "body": "依名稱搜尋，並套用搜尋標籤和排序篩選。\n開啟專案頁面可查看詳細資料、版本和作者的說明。*如果插件需要相依項目，說明中通常會列出。*"
+    },
+    "account": {
+      "title": "帳號",
+      "body": "在這裡登入或建立帳號。\n有了帳號，你可以在「探索」的**我的插件**分頁中發布自己的插件，並編輯創作者個人檔案。*安裝插件不需要帳號。*"
+    },
+    "settings": {
+      "title": "核心設定",
+      "body": "這是設定過程中最重要的部分。\nFUSE 需要這**三項設定**才能在遊戲中執行。"
+    },
+    "platform": {
+      "title": "平台",
+      "body": "選擇你玩遊戲所用的用戶端：**Steam** 或 **Wargaming Game Center**。"
+    },
+    "gameDir": {
+      "title": "遊戲資料夾",
+      "body": "選取安裝遊戲的資料夾。\nFUSE 會讀取遊戲檔案，並在此資料夾中套用其組態。"
+    },
+    "gameConfig": {
+      "title": "遊戲組態",
+      "body": "將 FUSE 組態套用到遊戲。\n遊戲更新通常會重設此組態，因此**每次遊戲更新後都要重新套用**。缺少組態時，狀態會有顯示。"
+    },
+    "keybinds": {
+      "title": "{brandName} 按鍵綁定",
+      "body": "這些按鍵在 FUSE 執行時有效。下方是預設按鍵，你可以在這裡變更任何按鍵。\n`Ctrl+L`：在**校準**（移動疊加層並調整大小）和**鎖定**（將其固定在原位）之間切換。\n`Ctrl+I`：**互動**模式，疊加層會接收你的點擊和按鍵。\n`Ctrl+R`：重新載入已啟用的插件。`Ctrl+P`：關閉 FUSE。"
+    },
+    "launch": {
+      "title": "啟動",
+      "body": "設定完成後，點擊**啟動**會啟動 FUSE 並載入已啟用的插件。\n面板也會顯示 FUSE、啟動器和遊戲的版本。"
+    },
+    "about": {
+      "title": "關於",
+      "body": "查看啟動器版本和最新消息。\n你可以隨時從這裡重新開始本導覽。"
+    }
+  },
+  "stagetour": {
+    "unlock": {
+      "title": "舞台導覽",
+      "body": "FUSE 已鎖定你的疊加層，因此你的點擊會傳給遊戲。\n按 `{lock}` 開啟**校準模式**並開始導覽。之後若要略過導覽，請按住 `Esc`。"
+    },
+    "welcome": {
+      "title": "歡迎來到 FUSE 舞台",
+      "body": "FUSE 在這裡繪製疊加層，顯示在遊戲畫面之上。\n你現在處於**校準模式**：將每個疊加層放到螢幕上你想要的位置。*本導覽使用一個 DEMO 疊加層，結束時 FUSE 會將其移除。*"
+    },
+    "overlay": {
+      "title": "疊加層",
+      "body": "每個外框就是一個疊加層。\n拖曳 **DEMO** 外框可移動它。拉動角落可變更其大小。\n外框之間會互相貼齊。拖曳時按住 `Alt` 可停止貼齊。"
+    },
+    "info": {
+      "title": "資訊標籤",
+      "body": "每個外框上方的標籤會顯示插件名稱及其校準階段。\n每個插件都在自己的處理程序中執行，因此 FUSE 可以測量並顯示其 RAM、GPU 和 CPU 使用量。**互動** 徽章表示該疊加層支援互動模式。"
+    },
+    "perms": {
+      "title": "FUSE 權限模型",
+      "body": "**權限保障你的安全，並讓你掌握控制權。**插件只能取得它所宣告的存取權，任何有風險的事都由你決定。\n每個插件都會列出其權限以及需要這些權限的原因。一般權限預設為開啟。危險權限（例如網路存取）會先透過卡片徵求你的答覆。點擊鎖頭圖示可查看它們。\n*在真正的插件中，點擊某項權限可變更你的答覆。缺少某項權限時，插件可能會失去部分功能。*"
+    },
+    "inspector": {
+      "title": "檢查器",
+      "body": "在這裡設定所選外框的精確位置、大小、旋轉和不透明度。\n在這些選項下方，插件可以加入自己的設定：*與應用程式中的設定相同。*"
+    },
+    "toolbar": {
+      "title": "工具列",
+      "body": "顯示**格線**並設定其間距。選擇外框的**貼齊**方式：貼齊其他外框、貼齊格線，或不貼齊。\n使用 `Ctrl+Z` 和 `Ctrl+Y` 復原和重做。調暗遊戲畫面可以更清楚地看到外框。"
+    },
+    "plugins": {
+      "title": "舞台上的插件",
+      "body": "此清單顯示每個插件、其狀態及其疊加層。\n點擊清單中的疊加層可選取其外框：外框會亮起，並開啟對應的**檢查器**。"
+    },
+    "done": {
+      "title": "鎖定疊加層",
+      "body": "**完成** 或 `{lock}` 會鎖定疊加層並關閉校準模式。鎖定的疊加層不會接收點擊。\n有些插件需要多個校準階段：此時該按鈕會顯示 **下一步**，直到最後一個階段。"
+    },
+    "interactive": {
+      "title": "互動模式",
+      "body": "有些疊加層帶有按鈕或欄位。在**互動模式**下，外框會接收你的點擊。\n現在按 `{interactive}` 試試看。"
+    },
+    "click": {
+      "title": "試試看",
+      "body": "點擊 **DEMO** 外框中的按鈕。疊加層會接收到點擊。"
+    },
+    "apps": {
+      "title": "應用程式",
+      "body": "有些插件是**應用程式**：它們是在視窗中開啟的工具，無需互動模式即可接收你的點擊。\n**工作列**會顯示已釘選和已開啟的應用程式，其第一個按鈕會開啟主控台。游標離開後，工作列會變暗，並讓你的點擊傳給遊戲。\n按 `{console}` 可在任何位置開啟主控台。"
+    },
+    "leave": {
+      "title": "返回遊戲",
+      "body": "按 `{interactive}` 離開互動模式。接著疊加層會鎖定，點擊會穿透它們。\n按 `{lock}` 回到校準模式並完成導覽。"
+    },
+    "help": {
+      "title": "導覽",
+      "body": "點擊這裡可隨時再次查看本導覽。",
+      "setupBody": "點擊這裡可隨時再次查看本導覽。\n**接下來：設定插件。**導覽結束後，FUSE 會逐一啟動你的插件。插件可能會先透過卡片要求權限。\n如果插件需要決定疊加層的位置，它會在校準模式下開啟。移動疊加層，然後按 `{lock}`。"
+    },
+    "demo": {
+      "name": "DEMO",
+      "count": "計數：{n}",
+      "networkReason": "取得示範用的範例資料。",
+      "storageReason": "保存點擊次數。"
+    }
+  },
+  "stageapps": {
+    "window": {
+      "minimize": "最小化",
+      "maximize": "最大化",
+      "restore": "還原",
+      "close": "關閉",
+      "loading": "正在載入",
+      "starting": "正在啟動",
+      "stoppedTitle": "應用程式已停止",
+      "stoppedNote": "{plugin} 已結束。視窗會保留原來的位置。",
+      "restart": "重新啟動",
+      "loadError": "檢視未能載入：{error}"
+    },
+    "taskbar": {
+      "startTip": "開啟主控台 ({combo})",
+      "showDesktop": "顯示桌面",
+      "open": "開啟",
+      "show": "顯示",
+      "newWindow": "開啟新視窗",
+      "pin": "釘選到工作列",
+      "unpin": "從工作列取消釘選",
+      "closeAll": "關閉所有視窗",
+      "quit": "結束應用程式"
+    },
+    "console": {
+      "placeholder": "搜尋應用程式",
+      "favorites": "我的最愛",
+      "suggestions": "建議",
+      "all": "所有應用程式",
+      "results": "結果 · {n}",
+      "type": "應用程式",
+      "noMatchTitle": "沒有符合「{query}」的應用程式",
+      "noMatchNote": "搜尋範圍包括名稱、別名、插件 ID 和關鍵字。",
+      "noAppsTitle": "還沒有應用程式",
+      "noAppsNote": "附有應用程式的插件會將其加入這裡。請到插件市集尋找。",
+      "hint": "↑↓ 選取   ESC 關閉",
+      "openApp": "開啟應用程式",
+      "actions": "動作"
+    },
+    "actions": {
+      "open": "開啟應用程式",
+      "newWindow": "開啟新視窗",
+      "addFavorite": "加入我的最愛",
+      "removeFavorite": "從我的最愛移除",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "pin": "釘選到工作列",
+      "unpin": "從工作列取消釘選",
+      "closeAll": "關閉所有視窗",
+      "quit": "結束應用程式",
+      "configure": "設定命令…",
+      "filter": "搜尋動作"
+    },
+    "configure": {
+      "title": "設定命令",
+      "settings": "開啟命令設定",
+      "setHotkey": "設定快速鍵…",
+      "setAlias": "設定別名…",
+      "record": "請按下按鍵組合",
+      "recordHint": "BACKSPACE 移除 · ESC 取消",
+      "aliasPlaceholder": "別名",
+      "aliasHint": "1–24 個英文字母、數字或 -  ·  ENTER 儲存",
+      "hotkeyTaken": "{owner} 正在使用",
+      "hotkeyInvalid": "不是有效的按鍵組合",
+      "aliasTaken": "{owner} 已使用此別名",
+      "aliasInvalid": "請使用 1–24 個英文字母、數字或 -"
+    }
+  },
+  "appfiles": {
+    "modified": "修改時間",
+    "empty": "資料夾是空的",
+    "unavailable": "檔案瀏覽器無法使用",
+    "binary": "二進位檔案，無法預覽"
+  },
+  "applegal": {
+    "accept": "接受",
+    "reject": "拒絕",
+    "effective": "{date}起生效",
+    "licenseKicker": "授權 + 公平競技規則",
+    "tosKicker": "帳號 + 插件市集",
+    "privacyKicker": "FUSE 如何處理你的資料"
+  },
+  "tray": {
+    "show": "顯示",
+    "quit": "結束"
+  },
+  "controls": {
+    "unsaved": "你有未儲存的變更",
+    "reset": "重設",
+    "resetDefault": "還原為預設值",
+    "pickColor": "從螢幕取色",
+    "unbound": "未設定"
+  },
+  "hotkeys": {
+    "reload": "熱重新載入插件",
+    "quit": "結束 FUSE",
+    "calibrate": "切換校準/鎖定",
+    "interactive": "切換互動模式"
+  },
+  "connection": {
+    "fuseOff": "FUSE 已關閉",
+    "runtimeError": "執行階段傳回了錯誤"
+  },
+  "autherror": {
+    "unknown": "未知的錯誤",
+    "credentials": "登入憑證無效",
+    "emailNotConfirmed": "電子郵件尚未驗證",
+    "emailTaken": "使用此電子郵件的帳號已存在",
+    "emailInvalid": "此電子郵件地址無效",
+    "weakPassword": "此密碼強度太弱",
+    "samePassword": "新密碼必須與舊密碼不同",
+    "expired": "驗證碼或連結已過期或無效",
+    "rateLimit": "請求過多。請稍後再試。",
+    "offline": "FUSE 無法連線到伺服器。請檢查網路連線後再試一次。",
+    "sendReset": "無法傳送重設郵件",
+    "recoveryInvalid": "復原連結無效。請再試一次。",
+    "recoveryFailed": "無法處理復原連結。請再試一次。",
+    "deleteAccount": "無法刪除帳號",
+    "updatePassword": "無法更新密碼",
+    "invalidCode": "驗證碼無效",
+    "resendCode": "無法重新傳送驗證碼",
+    "restore": "無法還原工作階段",
+    "deviceLimit": "已達裝置數量上限。請先移除其他裝置。",
+    "removeDevice": "無法移除裝置",
+    "noDevices": "找不到裝置。"
+  },
+  "consent": {
+    "request": "請求",
+    "wants": "請求使用以下權限：",
+    "changeLead": "變更此插件可以使用的項目。",
+    "why": "{author} 請求權限的原因",
+    "whyUnknown": "作者請求權限的原因",
+    "deny": "拒絕",
+    "allow": "允許",
+    "cardLabel": "{name} 的權限"
+  },
+  "permissionscopes": {
+    "network": {
+      "label": "網路",
+      "description": "連線到網際網路和這台電腦上的本機服務。"
+    },
+    "audio": {
+      "label": "音效",
+      "description": "播放其自身檔案中的聲音。"
+    },
+    "storage": {
+      "label": "本機儲存空間",
+      "description": "在這台電腦上保存其自身的資料。"
+    },
+    "files": {
+      "label": "自有檔案",
+      "description": "在這台電腦的一個資料夾中保存其自身的檔案。"
+    },
+    "game_files": {
+      "label": "遊戲檔案",
+      "description": "讀取這台電腦上的遊戲檔案和重播。"
+    },
+    "game_overrides": {
+      "label": "變更遊戲檔案",
+      "description": "變更這台電腦上的遊戲檔案。FUSE 會在遊戲關閉時寫入變更。當你關閉該插件時，FUSE 會復原這些變更。"
+    },
+    "processes": {
+      "label": "啟動程式",
+      "description": "在這台電腦上啟動程式和背景執行緒。由它啟動的程式或執行緒可能不受 FUSE 的限制。"
+    },
+    "secrets": {
+      "label": "機密資料",
+      "description": "保存加密的值，例如登入權杖。"
+    },
+    "language": {
+      "label": "應用程式語言",
+      "description": "查看 FUSE 應用程式設定的語言。"
+    },
+    "game_config": {
+      "label": "遊戲連線",
+      "description": "查看遊戲的偵錯工具連接埠，以及遊戲是否已為 FUSE 完成設定。"
+    },
+    "game": {
+      "label": "遊戲介面",
+      "description": "在遊戲介面中執行指令碼。"
+    }
+  },
+  "stageui": {
+    "info": {
+      "interactive": "互動",
+      "stageTip": "校準階段 {current}/{total}。{combo} 進入下一個階段，最後一個階段之後鎖定。",
+      "interactiveTip": "在 FUSE 互動模式（{combo}）下接收點擊和輸入。",
+      "storageTip": "此插件在這台電腦磁碟上佔用的空間。解除安裝後會釋放該空間。",
+      "storageLimitTip": "此插件在這台電腦磁碟上佔用的空間，每個插件最多可佔用 {limit}。解除安裝後會釋放該空間。",
+      "ramTip": "此插件的處理程序使用的私人記憶體。繪製其疊加層的記憶體計入舞台。",
+      "ramSelfTip": "此插件的處理程序自行回報的記憶體。繪製其疊加層的記憶體計入舞台。",
+      "cpuTip": "此插件的處理程序佔用所有 CPU 核心的比例。它回應 FUSE 需要 {ping} 毫秒。",
+      "cpuSelfTip": "此插件的處理程序自行回報的佔用所有 CPU 核心的比例。它回應 FUSE 需要 {ping} 毫秒。",
+      "permsTip": "已允許 {allowed} 項權限，共 {total} 項。",
+      "undeclared": "未宣告",
+      "coreOnly": "僅限核心插件。無法變更。",
+      "allow": "點擊以允許。"
+    },
+    "state": {
+      "calibrate": "校準 {n}",
+      "interactive": "互動",
+      "locked": "已鎖定"
+    },
+    "perf": {
+      "name": "舞台",
+      "calibrateTip": "校準階段 {n}。移動疊加層並調整其大小。{combo} 進入下一個階段，最後一個階段之後鎖定。",
+      "interactiveTip": "疊加層會接收點擊和輸入。{combo} 恢復鎖定。",
+      "lockedTip": "疊加層已鎖定，點擊會傳給遊戲。{lock} 進入校準，{interactive} 使疊加層可互動。",
+      "cpuTip": "佔用所有 CPU 核心的比例。舞台轉譯器 {renderer}，GPU 處理程序 {gpu}。",
+      "ramTip": "私人記憶體。舞台轉譯器 {renderer}，GPU 處理程序 {gpu}。應用程式視窗共用該 GPU 處理程序。",
+      "gpuTip": "GPU 處理程序中最忙碌的引擎（{engine}），計算方式與工作管理員相同。應用程式視窗共用該處理程序。",
+      "gpuUnavailable": "此系統無法提供 GPU 負載。",
+      "fpsTip": "舞台每秒繪製的影格數，上限為螢幕的更新率。舞台與遊戲共用 GPU，因此當遊戲在沒有 FPS 限制的情況下執行時，舞台繪製的影格數會減少。數值下降表示舞台卡頓，而不是遊戲卡頓。"
+    },
+    "toolbar": {
+      "grid": "顯示對齊格線",
+      "gridStep": "格線間距",
+      "snap": "貼齊：{mode}",
+      "snapTip": "貼齊模式",
+      "smart": "智慧",
+      "smartTip": "貼齊其他疊加層的邊緣和中心",
+      "gridMode": "格線",
+      "gridModeTip": "貼齊格線間距",
+      "off": "關閉",
+      "offTip": "不貼齊（按住 Alt 可暫時略過貼齊）",
+      "undo": "復原上一次變形 (Ctrl+Z)",
+      "redo": "重做 (Ctrl+Y)",
+      "dim": "校準時調暗疊加層後方的遊戲畫面",
+      "readout": "{canvas} · {count} 個元素 · 已選 {selected}",
+      "tour": "顯示舞台導覽",
+      "plugins": "此舞台上的插件",
+      "nextCount": "下一步 · {current}/{total}",
+      "nextTip": "進入下一個校準階段 ({combo})",
+      "done": "完成",
+      "doneTip": "鎖定疊加層並離開校準 ({combo})"
+    },
+    "displays": {
+      "button": "舞台覆蓋的螢幕",
+      "title": "舞台螢幕",
+      "hint": "點擊螢幕可新增或移除",
+      "main": "主要",
+      "name": "螢幕 {n}",
+      "covers": "舞台是一個完整的矩形，因此也會覆蓋螢幕 {list}。",
+      "coversOne": "舞台是一個完整的矩形，因此也會覆蓋螢幕 {list}。",
+      "outside": "{count} 個疊加層位於舞台之外的螢幕上。",
+      "outsideOne": "1 個疊加層位於舞台之外的螢幕上。",
+      "note": "每增加一個螢幕都可能降低舞台 FPS。舞台最大 FPS = 主要螢幕的更新率。所選螢幕不得由不同的 GPU 轉譯。否則會導致無法預測的行為，並且很可能出現效能問題。",
+      "locked": "{name}。舞台至少需要一個螢幕。",
+      "picked": "{name}。已在舞台上。點擊可移除。",
+      "covered": "{name}。已被覆蓋，因為舞台是一個完整的矩形。點擊可新增。",
+      "add": "{name}。點擊可新增到舞台。"
+    },
+    "plugins": {
+      "filter": "篩選",
+      "stageTip": "校準階段",
+      "noStageTip": "無需校準",
+      "stages": "{count} 個階段",
+      "stagesOne": "1 個階段",
+      "offStage": "舞台外",
+      "offStageTip": "位於舞台之外的螢幕 {n} 上。使用工具列中的螢幕選擇器新增該螢幕，或選取疊加層並使用對齊按鈕。",
+      "offStageAnyTip": "位於舞台之外的螢幕上。使用工具列中的螢幕選擇器新增該螢幕，或選取疊加層並使用對齊按鈕。",
+      "noOverlays": "無疊加層",
+      "empty": "未載入任何內容",
+      "state": {
+        "setup": "準備中",
+        "calibrate": "校準",
+        "locked": "已鎖定",
+        "interactive": "互動",
+        "active": "使用中",
+        "pending": "等待中",
+        "loading": "載入中",
+        "idle": "閒置",
+        "skipped": "已略過",
+        "disabled": "已停用",
+        "error": "錯誤"
+      }
+    },
+    "inspector": {
+      "frame": "外框",
+      "deselect": "取消選取 (Esc)",
+      "position": "位置",
+      "alignLeft": "靠左對齊",
+      "alignCenterH": "水平置中",
+      "alignRight": "靠右對齊",
+      "alignTop": "靠上對齊",
+      "alignCenterV": "垂直置中",
+      "alignBottom": "靠下對齊",
+      "rotation": "旋轉",
+      "rotationTip": "以疊加層中心為軸順時針旋轉的角度",
+      "rotate90": "順時針旋轉 90°",
+      "flipH": "水平翻轉",
+      "flipV": "垂直翻轉",
+      "layout": "版面配置",
+      "riveSizeTip": "Rive 疊加層會自行決定畫布大小",
+      "lockAspect": "鎖定長寬比",
+      "appearance": "外觀",
+      "opacity": "不透明度",
+      "opacityTip": "按兩下滑軌可恢復為 100%"
+    },
+    "notices": {
+      "more": "還有 {n} 則",
+      "hiddenTitle": "舞台之外的疊加層",
+      "hidden": "{count} 個疊加層位於舞台未覆蓋的螢幕上。按 {combo}，然後在工具列中新增該螢幕。",
+      "hiddenOne": "1 個疊加層位於舞台未覆蓋的螢幕上。按 {combo}，然後在工具列中新增該螢幕。"
+    },
+    "overlay": {
+      "loading": "正在載入疊加層...",
+      "loadError": "疊加層載入錯誤：{error}",
+      "riveStopped": "Rive 疊加層已停止：{error}",
+      "unsupported": "不支援的疊加層類型：{kind}",
+      "webglLost": "WebGL 上下文遺失。舞台上的 WebGL 檢視過多，或者 GPU 已重設。重新載入插件即可再次繪製。"
+    }
+  }
+}

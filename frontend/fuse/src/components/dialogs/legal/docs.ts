@@ -4,8 +4,9 @@ import LicenseTerms from './LicenseTerms.vue'
 import TermsOfService from './TermsOfService.vue'
 import PrivacyPolicy from './PrivacyPolicy.vue'
 
-export const LEGAL_DOCS: Record<LegalDocKind, { title: string; kicker: string; body: Component }> = {
-    license: { title: 'Terms & Conditions', kicker: 'License + Fair Play Rules', body: LicenseTerms },
-    tos:     { title: 'Terms of Service',   kicker: 'Accounts + Marketplace',    body: TermsOfService },
-    privacy: { title: 'Privacy Policy',     kicker: 'How FUSE handles your data', body: PrivacyPolicy },
+/** The titles follow the App language. The bodies stay in English, because the user accepts that text. */
+export const LEGAL_DOCS: Record<LegalDocKind, { titleKey: string; kickerKey: string; body: Component }> = {
+    license: { titleKey: 'appabout.linkTerms',     kickerKey: 'applegal.licenseKicker', body: LicenseTerms },
+    tos:     { titleKey: 'appauth.termsOfService', kickerKey: 'applegal.tosKicker',     body: TermsOfService },
+    privacy: { titleKey: 'appauth.privacyPolicy',  kickerKey: 'applegal.privacyKicker', body: PrivacyPolicy },
 }

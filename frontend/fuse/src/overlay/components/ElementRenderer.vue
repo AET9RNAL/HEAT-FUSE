@@ -3,6 +3,9 @@ import RiveOverlay from "./RiveOverlay.vue";
 import VueOverlay from "./VueOverlay.vue";
 import DemoOverlay from "./DemoOverlay.vue";
 import type { OverlayDescriptor } from "../types";
+import { useI18n } from "../../composables/useI18n";
+
+const { t } = useI18n();
 
 defineProps<{ descriptor: OverlayDescriptor }>();
 </script>
@@ -11,7 +14,7 @@ defineProps<{ descriptor: OverlayDescriptor }>();
   <RiveOverlay v-if="descriptor.kind === 'rive'" :descriptor="descriptor" />
   <VueOverlay v-else-if="descriptor.kind === 'vue'" :descriptor="descriptor" />
   <DemoOverlay v-else-if="descriptor.kind === 'demo'" />
-  <div v-else class="unsupported">unsupported overlay kind: {{ descriptor.kind }}</div>
+  <div v-else class="unsupported">{{ t("stageui.overlay.unsupported", { kind: descriptor.kind }) }}</div>
 </template>
 
 <style scoped>

@@ -4,6 +4,9 @@ import { overlayBus, assetBase, hostState, sendAction } from "../overlayClient";
 import { useSfcComponent, withRev } from "../composables/useSfcComponent";
 import type { OverlayDescriptor } from "../types";
 import type { OverlayInput } from "../rive";
+import { useI18n } from "../../composables/useI18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{ descriptor: OverlayDescriptor }>();
 
@@ -74,8 +77,8 @@ onBeforeUnmount(() => {
     :emit-action="emitAction"
     :asset-base="assetBaseUrl"
   />
-  <div v-else-if="loadError" class="load-error">overlay load error: {{ loadError }}</div>
-  <div v-else class="loading">loading overlay...</div>
+  <div v-else-if="loadError" class="load-error">{{ t("stageui.overlay.loadError", { error: loadError }) }}</div>
+  <div v-else class="loading">{{ t("stageui.overlay.loading") }}</div>
 </template>
 
 <style scoped>

@@ -4,6 +4,9 @@ import { motion } from "motion-v";
 import Icons from "../../../components/ui/Icons.vue";
 import type { ButtonMode } from "../../../components/inputs/eButton.vue";
 import { Dynamics } from "../../../composables/useMotion";
+import { useI18n } from "../../../composables/useI18n";
+
+const { t } = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -110,7 +113,7 @@ const toggleOn = computed(() => activeMode.value === "toggle" && props.modelValu
 const toggleOffDanger = computed(() => activeMode.value === "toggle" && !props.modelValue && props.offTone === "danger");
 
 const label = computed(() => {
-  if (armed.value) return props.confirm || "Confirm";
+  if (armed.value) return props.confirm || t("common.confirm");
   if (toggleOn.value) return props.activeText || props.text;
   return props.text;
 });

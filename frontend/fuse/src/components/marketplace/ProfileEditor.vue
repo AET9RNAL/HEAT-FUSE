@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useCreatorStore } from '../../stores/creator'
 import { useI18n } from '../../composables/useI18n'
 import { eventBus } from '../../events/eventBus'
-import { errorText, formatBytes, formatDate } from '../../utils/registry-api'
+import { errorText, formatBytes, formatDate, formatNumber } from '../../utils/registry-api'
 import ProjectIcon from './ProjectIcon.vue'
 import HudFrame from './HudFrame.vue'
 import eButton from '../inputs/eButton.vue'
@@ -191,7 +191,7 @@ const usedShare = computed(() => {
 
                 <HudFrame :head="BAND" :ticks="false" :delay="0.12">
                     <div class="mp-band">
-                        <span class="mp-band-title">{{ t('registry.listing.previewKicker') }}</span>
+                        <span v-truncate-title class="mp-band-title">{{ t('registry.listing.previewKicker') }}</span>
                         <span class="mp-band-code">{{ t('registry.profile.previewCreator') }}</span>
                     </div>
                     <div class="mp-frame-body">
@@ -200,7 +200,7 @@ const usedShare = computed(() => {
                             <div>
                                 <div class="pf-preview-name">{{ username || '—' }}</div>
                                 <span class="mp-label">
-                                    {{ t('registry.profile.previewLine', { projects: creator.overview?.live ?? 0, downloads: (creator.overview?.downloads ?? 0).toLocaleString(), joined: formatDate(creator.profile?.created_at) }) }}
+                                    {{ t('registry.profile.previewLine', { projects: creator.overview?.live ?? 0, downloads: formatNumber(creator.overview?.downloads ?? 0), joined: formatDate(creator.profile?.created_at) }) }}
                                 </span>
                             </div>
                         </div>

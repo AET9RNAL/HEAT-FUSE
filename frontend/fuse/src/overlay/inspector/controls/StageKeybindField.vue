@@ -3,6 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { motion } from "motion-v";
 import eKey from "../../../components/ui/eKey.vue";
 import { Dynamics } from "../../../composables/useMotion";
+import { useI18n } from "../../../composables/useI18n";
+
+const { t } = useI18n();
 
 const STANDALONE = new Set<string>([
   ...Array.from({ length: 24 }, (_, i) => `f${i + 1}`),
@@ -187,7 +190,7 @@ onBeforeUnmount(() => {
       @mouseleave="hovered = false"
       @click="onClick"
     >
-      <span v-if="!parts.length && !capturing" class="unbound">Unbound</span>
+      <span v-if="!parts.length && !capturing" class="unbound">{{ t("controls.unbound") }}</span>
       <template v-for="(part, i) in parts" :key="part.label + i">
         <span v-if="i > 0" class="plus">+</span>
         <eKey :label="part.label" :variant="part.variant" size="mini" />

@@ -918,8 +918,8 @@
     "verifyEmail": "Verify Email",
     "telemetryConsent": "Help improve FUSE for everyone",
     "diagnosticsConsent": "Send diagnostic reports",
-    "legalSignIn": "Terms of Service and Privacy Policy.",
-    "legalSignUp": "Creating an account means you're okay with our Terms of Service and Privacy Policy.",
+    "legalSignIn": "<tos>Terms of Service</tos> and <privacy>Privacy Policy</privacy>.",
+    "legalSignUp": "Creating an account means you're okay with our\n<tos>Terms of Service</tos> and <privacy>Privacy Policy</privacy>.",
     "termsOfService": "Terms of Service",
     "privacyPolicy": "Privacy Policy",
     "legalDeclined": "To use your account, accept the Terms of Service. You are now signed out.",
@@ -1197,6 +1197,8 @@
     "pathTitle": "Path To Game Client",
     "pathDescription": "Where Is Your Game?",
     "pathPlaceholder": "Select a folder",
+    "pathTipSteam": "1. Right-click HEAT in your Steam library.\n2. Select **Manage > Browse local files**.\n3. Copy the path from the address bar.\n4. Click this setting and paste the path in the window that opens.",
+    "pathTipWgc": "1. Open HEAT in Wargaming Game Center.\n2. Select **Game Settings > Show in folder**.\n3. Copy the path from the address bar.\n4. Click this setting and paste the path in the window that opens.",
     "goBack": "Go Back",
     "next": "Next",
     "finish": "Finish",
@@ -1417,6 +1419,251 @@
       "hotkeyInvalid": "NOT A KEY COMBINATION",
       "aliasTaken": "{owner} USES THIS ALIAS",
       "aliasInvalid": "USE 1–24 LETTERS, DIGITS OR -"
+    }
+  },
+  "appfiles": {
+    "modified": "Modified",
+    "empty": "Directory is empty",
+    "unavailable": "File browser unavailable",
+    "binary": "Binary file — cannot preview"
+  },
+  "applegal": {
+    "accept": "Accept",
+    "reject": "Reject",
+    "effective": "Effective {date}",
+    "licenseKicker": "License + Fair Play Rules",
+    "tosKicker": "Accounts + Marketplace",
+    "privacyKicker": "How FUSE handles your data"
+  },
+  "tray": {
+    "show": "Show",
+    "quit": "Quit"
+  },
+  "controls": {
+    "unsaved": "You have unsaved changes",
+    "reset": "Reset",
+    "resetDefault": "Reset to default",
+    "pickColor": "Pick from screen",
+    "unbound": "Unbound"
+  },
+  "hotkeys": {
+    "reload": "Hot-Reload Plugins",
+    "quit": "Quit FUSE",
+    "calibrate": "Toggle Calibrate/Lock",
+    "interactive": "Toggle Interactive"
+  },
+  "connection": {
+    "fuseOff": "FUSE is off",
+    "runtimeError": "the runtime gave an error"
+  },
+  "autherror": {
+    "unknown": "Unknown error",
+    "credentials": "Invalid login credentials",
+    "emailNotConfirmed": "Email not confirmed",
+    "emailTaken": "An account with this email already exists",
+    "emailInvalid": "This email address is not valid",
+    "weakPassword": "This password is too weak",
+    "samePassword": "New password should be different from the old password",
+    "expired": "The code or link has expired or is not valid",
+    "rateLimit": "Too many requests. Try again later.",
+    "offline": "FUSE cannot reach the server. Check your connection and try again.",
+    "sendReset": "Failed to send reset email",
+    "recoveryInvalid": "Invalid recovery link. Please try again.",
+    "recoveryFailed": "Failed to process recovery link. Please try again.",
+    "deleteAccount": "Failed to delete account",
+    "updatePassword": "Failed to update password",
+    "invalidCode": "Invalid code",
+    "resendCode": "Failed to resend code",
+    "restore": "Session restoration failed",
+    "deviceLimit": "Device limit reached. Please remove another device first.",
+    "removeDevice": "Failed to remove device",
+    "noDevices": "No devices found."
+  },
+  "consent": {
+    "request": "Request",
+    "wants": "Wants permission to use:",
+    "changeLead": "Change what this plugin can use.",
+    "why": "Why {author} asks",
+    "whyUnknown": "Why the author asks",
+    "deny": "Deny",
+    "allow": "Allow",
+    "cardLabel": "{name} permissions"
+  },
+  "permissionscopes": {
+    "network": {
+      "label": "Networking",
+      "description": "Connect to the internet and to local services on this PC."
+    },
+    "audio": {
+      "label": "Sound",
+      "description": "Play sounds from its own files."
+    },
+    "storage": {
+      "label": "Local storage",
+      "description": "Keep its own data on this PC."
+    },
+    "files": {
+      "label": "Own files",
+      "description": "Keep its own files in a folder on this PC."
+    },
+    "game_files": {
+      "label": "Game files",
+      "description": "Read the game's files and replays on this PC."
+    },
+    "game_overrides": {
+      "label": "Game file changes",
+      "description": "Change the game files on this PC. FUSE writes the changes when the game is closed. It takes them back when you turn the plugin off."
+    },
+    "processes": {
+      "label": "Start programs",
+      "description": "Start programs and background threads on this PC. A program or thread it starts can run outside FUSE's limits."
+    },
+    "secrets": {
+      "label": "Secrets",
+      "description": "Keep encrypted values such as sign-in tokens."
+    },
+    "language": {
+      "label": "App language",
+      "description": "See which language the FUSE App is set to."
+    },
+    "game_config": {
+      "label": "Game connection",
+      "description": "See the game's debugger port and whether the game is set up for FUSE."
+    },
+    "game": {
+      "label": "Game interface",
+      "description": "Run scripts inside the game's interface."
+    }
+  },
+  "stageui": {
+    "info": {
+      "interactive": "INTERACTIVE",
+      "stageTip": "Calibration stage {current} of {total}. {combo} advances, then locks.",
+      "interactiveTip": "Takes clicks and input in FUSE interactive mode ({combo}).",
+      "storageTip": "Space this plugin occupies on disk of this PC. Uninstalling it removes them.",
+      "storageLimitTip": "Space this plugin occupies on disk of this PC of the {limit} a plugin may keep. Uninstalling it removes them.",
+      "ramTip": "Private memory this plugin's process uses. Drawing its overlays counts toward the stage instead.",
+      "ramSelfTip": "Memory this plugin's process reports for itself. Drawing its overlays counts toward the stage instead.",
+      "cpuTip": "Share of all CPU cores this plugin's process uses. It answers FUSE in {ping} ms.",
+      "cpuSelfTip": "Share of all CPU cores this plugin's process uses, as it reports. It answers FUSE in {ping} ms.",
+      "permsTip": "{allowed} of {total} permissions allowed.",
+      "undeclared": "Undeclared",
+      "coreOnly": "Core plugins only. Can't be changed.",
+      "allow": "Click to allow."
+    },
+    "state": {
+      "calibrate": "CALIBRATE {n}",
+      "interactive": "INTERACTIVE",
+      "locked": "LOCKED"
+    },
+    "perf": {
+      "name": "Stage",
+      "calibrateTip": "Calibration stage {n}. Move and resize the overlays. {combo} advances, then locks.",
+      "interactiveTip": "The overlays take clicks and input. {combo} returns to locked.",
+      "lockedTip": "The overlays are locked and pass clicks to the game. {lock} calibrates, {interactive} makes them interactive.",
+      "cpuTip": "Share of all CPU cores. Stage renderer {renderer}, GPU process {gpu}.",
+      "ramTip": "Private memory. Stage renderer {renderer}, GPU process {gpu}. The App window shares the GPU process.",
+      "gpuTip": "GPU process, busiest engine ({engine}), as Task Manager counts it. The App window shares it.",
+      "gpuUnavailable": "GPU load isn't available on this system.",
+      "fpsTip": "Frames the stage draws each second, capped at your display's refresh rate. The stage shares the GPU with the game, so it draws fewer frames while the game runs without an FPS limit. A drop means the stage stutters, not the game."
+    },
+    "toolbar": {
+      "grid": "Show the alignment grid",
+      "gridStep": "Grid step",
+      "snap": "Snap: {mode}",
+      "snapTip": "Snap mode",
+      "smart": "Smart",
+      "smartTip": "Snap to other overlays' edges and centres",
+      "gridMode": "Grid",
+      "gridModeTip": "Snap to the grid step",
+      "off": "Off",
+      "offTip": "No snapping (hold Alt to bypass temporarily)",
+      "undo": "Undo the last transform (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Y)",
+      "dim": "Dim the game behind the overlays while calibrating",
+      "readout": "{canvas} · {count} el · {selected} sel",
+      "tour": "Show the stage tour",
+      "plugins": "Plugins on this stage",
+      "nextCount": "Next · {current}/{total}",
+      "nextTip": "Advance to the next calibration stage ({combo})",
+      "done": "Done",
+      "doneTip": "Lock the overlays and leave calibration ({combo})"
+    },
+    "displays": {
+      "button": "Displays the stage covers",
+      "title": "Stage displays",
+      "hint": "Click a display to add or remove it",
+      "main": "Main",
+      "name": "Display {n}",
+      "covers": "The stage is one rectangle, so it also covers displays {list}.",
+      "coversOne": "The stage is one rectangle, so it also covers display {list}.",
+      "outside": "{count} overlays are on a display outside the stage.",
+      "outsideOne": "1 overlay is on a display outside the stage.",
+      "note": "Each extra display can lower the stage FPS. Max stage FPS = primary display refresh rate. Selection must not include displays that are rendered by different GPUs. This will lead to unpredictable behavior and most likely performance issues.",
+      "locked": "{name}. The stage needs at least one display.",
+      "picked": "{name}. On the stage. Click to remove it.",
+      "covered": "{name}. Covered, because the stage is one rectangle. Click to add it.",
+      "add": "{name}. Click to add it to the stage."
+    },
+    "plugins": {
+      "filter": "Filter",
+      "stageTip": "Calibration stage",
+      "noStageTip": "No calibration",
+      "stages": "{count} stages",
+      "stagesOne": "1 stage",
+      "offStage": "Off stage",
+      "offStageTip": "On display {n}, outside the stage. Add the display with the toolbar's display picker, or select the overlay and use Align.",
+      "offStageAnyTip": "On a display, outside the stage. Add the display with the toolbar's display picker, or select the overlay and use Align.",
+      "noOverlays": "No overlays",
+      "empty": "Nothing loaded",
+      "state": {
+        "setup": "setup",
+        "calibrate": "calibrate",
+        "locked": "locked",
+        "interactive": "interactive",
+        "active": "active",
+        "pending": "pending",
+        "loading": "loading",
+        "idle": "idle",
+        "skipped": "skipped",
+        "disabled": "disabled",
+        "error": "error"
+      }
+    },
+    "inspector": {
+      "frame": "Frame",
+      "deselect": "Deselect (Esc)",
+      "position": "Position",
+      "alignLeft": "Align left",
+      "alignCenterH": "Align horizontal centre",
+      "alignRight": "Align right",
+      "alignTop": "Align top",
+      "alignCenterV": "Align vertical centre",
+      "alignBottom": "Align bottom",
+      "rotation": "Rotation",
+      "rotationTip": "Clockwise degrees about the overlay's centre",
+      "rotate90": "Rotate 90° clockwise",
+      "flipH": "Flip horizontal",
+      "flipV": "Flip vertical",
+      "layout": "Layout",
+      "riveSizeTip": "Rive overlays size their own canvas",
+      "lockAspect": "Lock aspect",
+      "appearance": "Appearance",
+      "opacity": "Opacity",
+      "opacityTip": "Double-click the track to reset to 100%"
+    },
+    "notices": {
+      "more": "+{n} more",
+      "hiddenTitle": "Overlays outside the stage",
+      "hidden": "{count} overlays are on a display that the stage does not cover. Press {combo}, then add the display in the toolbar.",
+      "hiddenOne": "1 overlay is on a display that the stage does not cover. Press {combo}, then add the display in the toolbar."
+    },
+    "overlay": {
+      "loading": "loading overlay...",
+      "loadError": "overlay load error: {error}",
+      "riveStopped": "rive overlay stopped: {error}",
+      "unsupported": "unsupported overlay kind: {kind}",
+      "webglLost": "WebGL context lost. The stage has too many WebGL views, or the GPU reset. Reload the plugins to draw it again."
     }
   }
 }

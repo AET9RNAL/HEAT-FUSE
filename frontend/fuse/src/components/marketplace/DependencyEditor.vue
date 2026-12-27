@@ -208,9 +208,14 @@ async function addFromManifest() {
 }
 
 .dep-edit {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
+}
+
+.dep-edit > * {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .dep-info {

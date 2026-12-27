@@ -6,7 +6,7 @@ import eButton from '../inputs/eButton.vue'
 import { renderMarkdown } from '../../composables/useMarkdown'
 import { useI18n } from '../../composables/useI18n'
 
-const { t } = useI18n()
+const { t, formatLocale } = useI18n()
 
 interface Props {
     version: string
@@ -101,7 +101,7 @@ const formattedDate = computed(() => {
     if (!props.releaseDate) return ''
     const date = new Date(props.releaseDate)
     if (Number.isNaN(date.getTime())) return ''
-    return date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()
+    return date.toLocaleDateString(formatLocale.value, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()
 })
 
 

@@ -6,6 +6,7 @@ import eToggle from '../inputs/eToggle.vue'
 import eCheckbox from '../inputs/eCheckbox.vue'
 import eSwitch, { type eSwitchOption } from '../inputs/eSwitch.vue'
 import eDirSelector from '../inputs/eDirSelector.vue'
+import type { TipValue } from '../../directives/vTip'
 
 export type SettingVariant = 'primary' | 'secondary'
 export type SettingControl = 'toggle' | 'checkbox' | 'switch' | 'dir'
@@ -34,6 +35,8 @@ const props = withDefaults(defineProps<{
     status?: SettingStatus
     /** Bump to replay the notch ripple - draws the eye when this setting blocked something. */
     attention?: number
+    /** Hover help for the whole row. A secondary row without it shows its description. */
+    tip?: TipValue
 }>(), {
     iconColor: '',
     iconSize: 'large',
@@ -46,6 +49,7 @@ const props = withDefaults(defineProps<{
     disabled: false,
     status: 'none',
     attention: 0,
+    tip: undefined,
 })
 
 const emit = defineEmits<{ 'update:value': [value: boolean | string] }>()
@@ -104,7 +108,7 @@ onUnmounted(() => {
             isSecondary ? 'secondary' : 'primary',
             { hovered, disabled },
         ]"
-        v-tip="isSecondary && description ? description : undefined"
+        v-tip="tip ?? (isSecondary ? description : undefined)"
         @mouseenter="hovered = !disabled"
         @mouseleave="hovered = false"
         @click="onRowClick"

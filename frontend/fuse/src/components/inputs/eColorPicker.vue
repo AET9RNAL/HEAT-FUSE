@@ -2,6 +2,9 @@
 import { ref, computed, watch, onUnmounted } from 'vue'
 import Icons from '../ui/Icons.vue'
 import eDropdown from './eDropdown.vue'
+import { useI18n } from '../../composables/useI18n'
+
+const { t } = useI18n()
 
 const props = withDefaults(defineProps<{
   modelValue: string
@@ -242,7 +245,7 @@ async function pickEyedropper() {
     </div>
 
     <div class="cp-sliders">
-      <button v-if="hasEyeDropper" v-tip="'Pick from screen'" class="cp-eyedrop" @click="pickEyedropper">
+      <button v-if="hasEyeDropper" v-tip="t('controls.pickColor')" class="cp-eyedrop" @click="pickEyedropper">
         <Icons kind="eyedropper" size="small" />
       </button>
       <div class="cp-slider-col">

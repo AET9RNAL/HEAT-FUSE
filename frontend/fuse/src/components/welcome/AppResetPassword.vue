@@ -230,6 +230,7 @@ async function handleSubmit() {
 
 .card-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     justify-content: flex-end;
 }

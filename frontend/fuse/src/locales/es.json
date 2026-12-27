@@ -1,0 +1,1668 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "ok": "OK",
+    "brandName": "FUSE",
+    "launcherName": "Launcher",
+    "gameName": "WoT:HEAT",
+    "close": "Cerrar"
+  },
+  "apptitlebar": {
+    "close": "Cerrar",
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "windowControls": "Controles de la ventana",
+    "updateAvailable": "Actualización disponible - haz clic para descargarla"
+  },
+  "appnav": {
+    "home": "Inicio",
+    "discover": "Descubrir",
+    "settings": "Ajustes",
+    "plugins": "Plugins",
+    "about": "Acerca de",
+    "account": "Cuenta"
+  },
+  "apphome": {
+    "gameChanges": {
+      "title": "Cambios del juego",
+      "desc": "Abre un plugin para elegir un preajuste. FUSE conserva los archivos originales, así que «Quitar todo» los restaura.",
+      "choosePreset": "Elige un preajuste",
+      "presetCount": "{count} preajustes",
+      "presetIndex": "{index} / {count}",
+      "plugins": "Plugins",
+      "source": "Origen",
+      "gameFiles": "Archivos del juego",
+      "withPresets": "{count} con preajustes",
+      "inUse": "{count} en uso",
+      "summary": "{used} de {total} en uso",
+      "packLine": "{file} · {count} preajustes",
+      "editsLine": "{file} · {count} modificaciones",
+      "moreFiles": "+{count} archivos más",
+      "gameRunning": "Juego en ejecución",
+      "gameClosed": "Juego cerrado",
+      "writesOnClose": "Se escribe al cerrar el juego",
+      "fileState": {
+        "waits": "Bloqueado",
+        "changed": "Modificado",
+        "original": "Original",
+        "error": "Problema"
+      },
+      "arrange": "Ordenar",
+      "fit": "Ajustar",
+      "empty": "Aún no hay plugins con preajustes. Encuentra uno en Descubrir.",
+      "linkTip": "Arrastra hasta HEAT para poner un preajuste en el juego",
+      "unlinkTip": "Arrastra hasta otro plugin para mover el enlace, o hasta un espacio vacío para quitar el preajuste",
+      "linkSourceTip": "Arrastra hasta Plugins para poner un preajuste en el juego",
+      "sourcePortTip": "Arrastra hasta un plugin para poner su preajuste en el juego",
+      "outputPortTip": "Arrastra hasta un plugin para poner su preajuste en el juego",
+      "back": "Atrás",
+      "picked": "Elegido",
+      "plugin": "Plugin",
+      "kinds": "Tipos",
+      "byAuthor": "por {author}",
+      "all": "Todos",
+      "noPreset": "Sin preajuste",
+      "originalFiles": "Archivos originales",
+      "default": "Predeterminado",
+      "kind": {
+        "hangar": "Hangar",
+        "world": "Mundo",
+        "prefab": "Prefab"
+      },
+      "removeAll": "Quitar todo",
+      "removedTitle": "Cambios del juego quitados",
+      "removedMessage": "FUSE restaura los archivos originales del juego.",
+      "removedWaitMessage": "FUSE restaura los archivos originales del juego cuando este se cierra.",
+      "removeFailedTitle": "No se pudo quitar",
+      "groups": "Grupos",
+      "pickedOf": "{picked} / {count} elegidos",
+      "groupRule": "Un preajuste por grupo. Una nueva elección reemplaza la anterior.",
+      "allGroups": "Todos los grupos",
+      "pickedCount": "{count} elegidos",
+      "otherGroup": "Otros preajustes",
+      "searchPlaceholder": "Buscar preajustes y grupos",
+      "clearSearch": "Borrar la búsqueda",
+      "hitsOf": "{hits} / {count}",
+      "sectionHits": "{hits} de {count}",
+      "noMatch": "Ningún preajuste coincide con «{query}».",
+      "removingBadge": "Quitando",
+      "blockedBadge": "Bloqueado",
+      "swapBadge": "Cambio",
+      "replaces": "Reemplaza {preset}",
+      "groupsOf": "{picked} / {count} grupos",
+      "presetsPicked": "{count} preajustes elegidos"
+    },
+    "searchPlaceholder": "Buscar plugins...",
+    "discover": "Descubrir",
+    "filtering": "Filtro",
+    "refresh": "Actualizar lista",
+    "updateAll": "Actualizar todo ({count})",
+    "filters": {
+      "all": "Todos",
+      "active": "Activos",
+      "disabled": "Desactivados"
+    }
+  },
+  "applaunch": {
+    "launch": "Iniciar",
+    "stop": "Detener",
+    "showInExplorer": "Mostrar en el Explorador",
+    "versionFallback": "m.m.p",
+    "calibratePrompt": "Calibración",
+    "calibrateHint": "{combo} para bloquear",
+    "lockedPrompt": "Bloqueado",
+    "copyObsUrl": "Copiar la URL de la fuente de navegador de OBS",
+    "copyObsUrlFor": "Copiar la URL para este monitor ({w}x{h})",
+    "obsUrlCopied": "URL de la fuente de navegador de OBS copiada al portapapeles",
+    "autoLockOn": "Los overlays se bloquean al iniciar. Haz clic para calibrar al iniciar en su lugar",
+    "autoLockOff": "Los overlays esperan la calibración al iniciar. Haz clic para bloquearlos automáticamente",
+    "launchTip": "Iniciar FUSE y cargar tus plugins activados",
+    "stopTip": "Detener FUSE y descargar de la memoria todos los plugins",
+    "notifications": {
+      "fuseDisabledTitle": "Configuración del juego incompleta",
+      "fuseDisabledMessage": "La configuración de FUSE no está aplicada",
+      "noGamePathTitle": "Falta la ruta del juego",
+      "noGamePathMessage": "Selecciona una carpeta del juego válida antes de iniciar.",
+      "portMismatchTitle": "Puerto del depurador del juego incorrecto",
+      "portMismatchMessage": "El juego usa el puerto {filePort}, FUSE espera el {appPort}. Vuelve a aplicar la configuración del juego.",
+      "crashedTitle": "FUSE se detuvo",
+      "crashedMessage": "FUSE se detuvo con el código de salida {code}. Lee el registro en la consola y vuelve a iniciar FUSE.",
+      "stalledTitle": "Conexión con FUSE perdida",
+      "stalledMessage": "La aplicación no puede volver a conectarse a FUSE. Detén FUSE y vuelve a iniciarlo."
+    }
+  },
+  "appsettings": {
+    "core": {
+      "title": "Funciones principales",
+      "platform": "Plataforma",
+      "platformDesc": "Tu cliente del juego",
+      "gameDir": "Ruta del cliente del juego",
+      "gameDirDesc": "¿Dónde está tu juego?",
+      "gameConfig": "Preparar la configuración del juego",
+      "gameConfigDesc": "Aplicar la configuración de {brandName}"
+    },
+    "sections": {
+      "general": "General",
+      "qol": "Comodidad",
+      "audio": "Sonido",
+      "advanced": "Avanzado",
+      "privacy": "Privacidad y telemetría",
+      "language": "Idioma",
+      "keybinds": "Atajos de {brandName}",
+      "apps": "Aplicaciones"
+    },
+    "apps": {
+      "edge": "Borde de la barra de tareas",
+      "edgeDesc": "La barra de tareas se coloca en este borde de la pantalla principal del escenario",
+      "edgeBottom": "Abajo",
+      "edgeTop": "Arriba",
+      "edgeLeft": "Izquierda",
+      "edgeRight": "Derecha",
+      "autoHide": "Ocultar la barra de tareas",
+      "autoHideDesc": "Una barra de tareas oculta solo se muestra mientras la consola está abierta. Si no está oculta, se atenúa cuando el cursor sale de ella y las ventanas maximizadas le dejan espacio",
+      "offline": "Inicia {brandName} para cambiar la barra de tareas"
+    },
+    "language": {
+      "label": "Idioma de la aplicación",
+      "desc": "Los plugins compatibles también usan este idioma"
+    },
+    "advanced": {
+      "cdpPort": "Puerto CDP del juego",
+      "cdpPortDesc": "El puerto que {brandName} usa para interactuar con el juego. Cámbialo solo si otro programa lo ocupa.",
+      "cdpPortMismatch": "La configuración del juego todavía indica el puerto {port}. Desactiva y vuelve a activar la configuración del juego para aplicar este puerto."
+    },
+    "gameConfig": {
+      "changedTitle": "Configuración del juego modificada",
+      "nowEnabled": "El CDP del juego está activado.",
+      "nowDisabled": "El CDP del juego está desactivado.",
+      "portNow": "El juego usa ahora el puerto {port}."
+    },
+    "hotkeys": {
+      "reloadDesc": "Recargar todos los plugins activos",
+      "quitDesc": "Cerrar {brandName}",
+      "calibrateDesc": "Alternar entre calibrar y bloquear",
+      "interactiveDesc": "Activar o desactivar la interactividad de los overlays",
+      "consoleDesc": "Abrir la consola de aplicaciones"
+    },
+    "gameInstallation": {
+      "title": "Instalación del juego",
+      "platform": "Plataforma",
+      "gameDirectory": "Ruta de la carpeta del juego"
+    },
+    "masterSwitch": {
+      "title": "Interruptor principal",
+      "enableFuse": "Activar {brandName}",
+      "enable": "Activar",
+      "disable": "Desactivar"
+    },
+    "general": {
+      "title": "General",
+      "launchAtStartup": "Abrir la aplicación al iniciar el sistema",
+      "startMinimized": "Abrir minimizada en la bandeja del sistema",
+      "closeMinimizes": "El botón Cerrar minimiza a la bandeja del sistema",
+      "checkUpdates": "Buscar actualizaciones al abrir la aplicación",
+      "discordRpc": "Mostrar la actividad en Discord",
+      "fileAssoc": "Registrar el tipo de archivo .fuse"
+    },
+    "qol": {
+      "title": "Comodidad",
+      "startWithGame": "Iniciar FUSE con el juego",
+      "hideOnFocusLoss": "Ocultar los overlays cuando el juego no está en primer plano",
+      "stagePerfWidget": "Mostrar el rendimiento del escenario en el escenario"
+    },
+    "audio": {
+      "title": "Sonido",
+      "volume": "Volumen de los sonidos de los plugins",
+      "muted": "Silenciar los sonidos de los plugins"
+    },
+    "notifications": {
+      "gameConfigChangedTitle": "Configuración del juego modificada",
+      "gameConfigChangedMessage": "Reinicia el juego para que los cambios surtan efecto.",
+      "invalidPathTitle": "Carpeta del juego no válida",
+      "invalidPathMessage": "La carpeta seleccionada no es una instalación válida del juego."
+    },
+    "keybindings": {
+      "title": "Atajos de FUSE",
+      "columnAction": "Acción",
+      "columnBinding": "Atajo",
+      "rebind": "Reasignar",
+      "latinOnlyTitle": "Tecla no válida",
+      "latinOnly": "Solo se permiten teclas del alfabeto latino",
+      "invalidCombo": "Usa una letra, un número o una tecla de función, sola o con un modificador",
+      "latinLayoutHint": "Solo teclados con alfabeto latino"
+    },
+    "privacy": {
+      "title": "Privacidad y telemetría",
+      "analyticsConsent": "Ayudar a mejorar FUSE para todos",
+      "diagnosticsConsent": "Enviar informes de diagnóstico",
+      "allowApiAccess": "Permitir que terceros accedan a los datos de mis partidas mediante la API"
+    },
+    "developer": {
+      "title": "Desarrollador",
+      "overlayReload": "Recarga de overlays en vivo",
+      "overlayReloadDesc": "Los overlays cargan sus archivos desde la carpeta de código fuente del plugin. Al guardar un archivo, se recargan.",
+      "sourceDir": "Carpeta de código fuente de los plugins",
+      "sourceDirDesc": "La carpeta de un plugin, o una carpeta que contiene carpetas de plugins. FUSE encuentra cada plugin por su manifest.json.",
+      "pluginReload": "Recarga de plugins",
+      "pluginReloadDesc": "Un archivo comprimido nuevo en la carpeta de plugins vuelve a iniciar ese plugin. Úsalo con npm run dev.",
+      "overlayDevtools": "Abrir DevTools de los overlays"
+    }
+  },
+  "appabout": {
+    "wip": "EN DESARROLLO",
+    "launcherVersion": "VERSIÓN DEL LAUNCHER",
+    "whatsNew": "Novedades",
+    "tours": "VISITAS GUIADAS",
+    "tourLauncher": "Launcher",
+    "tourLauncherTip": "Muestra ahora la visita guiada del launcher.",
+    "tourStage": "Escenario",
+    "tourStageTip": "Muestra la visita guiada del escenario la próxima vez que este entre en modo de calibración.",
+    "disclaimer": "Heat Fuse es un proyecto comunitario no oficial y no está afiliado a Wargaming, ni cuenta con su respaldo o patrocinio.",
+    "supportLinks": "APOYO Y ENLACES",
+    "linkGithub": "GitHub del proyecto",
+    "linkCoffee": "BuyMeACoffee",
+    "linkDiscord": "Discord (MD)",
+    "linkBehance": "Mi Behance",
+    "legal": "Legal",
+    "linkTerms": "Términos y condiciones",
+    "statsTitle": "ESTADÍSTICAS INTERESANTES",
+    "statComponents": "COMPONENTES VUE",
+    "statLines": "LÍNEAS DE CÓDIGO",
+    "statDays": "DÍAS DESDE LA CREACIÓN",
+    "statPlugins": "PLUGINS PUBLICADOS",
+    "statDownloads": "DESCARGAS DEL MARKETPLACE",
+    "builtWith": "CREADO CON",
+    "credits": "UI/UX, marca y desarrollo por AETERNAL",
+    "communityCredits": "CRÉDITOS DE LA COMUNIDAD",
+    "creditTesting": "Pruebas de funciones",
+    "creditTranslation": "Traducción",
+    "creditPlugins": "Desarrollo de plugins",
+    "creditFeedback": "Comentarios e informes de errores",
+    "creditRequests": "Peticiones de funciones e ideas",
+    "creditInspirations": "Inspiración e ideas",
+    "creditSpecial": "Agradecimientos especiales"
+  },
+  "appdiscover": {
+    "browse": "Explorar",
+    "myPlugins": "Mis plugins",
+    "creation": "¿Todo listo para mostrar al mundo lo que has creado?",
+    "searchPlaceholder": "Buscar plugins...",
+    "noResults": "No se encontraron plugins",
+    "allTags": "Todos",
+    "sorting": "Ordenar",
+    "sort": {
+      "views": "Visitas",
+      "downloads": "Descargas",
+      "updated": "Última actualización",
+      "name": "Nombre"
+    },
+    "install": "Instalar",
+    "installing": "Instalando...",
+    "installed": "Instalado",
+    "installError": "Error de instalación",
+    "update": "Actualizar",
+    "swap": "Cambiar",
+    "signInToInstall": "Inicia sesión para instalar",
+    "viewDetails": "Detalles",
+    "back": "Atrás",
+    "by": "por",
+    "versions": "Versiones",
+    "noVersions": "Aún no hay versiones publicadas.",
+    "dependencies": "Dependencias",
+    "changelog": "Registro de cambios",
+    "compatibility": "Compatibilidad",
+    "gameVersions": "Versiones del juego",
+    "fuseVersions": "Versiones de FUSE",
+    "optional": "opcional",
+    "downloads": "descargas",
+    "views": "visitas",
+    "publish": "Publicar",
+    "unpublish": "Retirar publicación",
+    "createProject": "Nuevo plugin",
+    "editProject": "Editar",
+    "editProjectTip": "Editar los detalles del proyecto",
+    "deleteProject": "Eliminar proyecto",
+    "editVersion": "Editar versión",
+    "deleteVersion": "Eliminar versión",
+    "uploadVersion": "Nueva versión",
+    "myPluginsEmpty": "Aún no tienes plugins publicados.",
+    "confirmDelete": "¿Eliminar esto?",
+    "deleteConfirm": "Sí, eliminar",
+    "versionType": {
+      "alpha": "Alfa",
+      "beta": "Beta",
+      "release": "Lanzamiento"
+    },
+    "form": {
+      "name": "Nombre del plugin",
+      "summary": "Resumen breve",
+      "description": "Descripción (markdown)",
+      "versionNumber": "Número de versión",
+      "versionType": "Tipo de versión",
+      "changelog": "Registro de cambios",
+      "gameVersions": "Versiones del juego compatibles",
+      "fuseVersions": "Versiones de FUSE compatibles",
+      "tagsLabel": "Etiquetas",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "upload": "Subir archivo",
+      "noFileSelected": "Ningún archivo seleccionado",
+      "iconLabel": "Icono"
+    },
+    "notify": {
+      "projectCreated": "Proyecto de plugin creado.",
+      "projectUpdated": "Plugin actualizado.",
+      "versionCreated": "Versión creada. Sube tu archivo .fuse.",
+      "versionFinalized": "Versión publicada.",
+      "publishedOn": "El plugin ahora es público.",
+      "publishedOff": "El plugin ahora está oculto."
+    }
+  },
+  "registry": {
+    "pluginId": "ID del plugin",
+    "copyTip": "Copiar",
+    "copied": "Copiado: {value}",
+    "updateTo": "Actualizar a {version}",
+    "installFailed": "Error de instalación",
+    "account": {
+      "noUsername": "Sin definir",
+      "usernameTip": "Tu nombre de usuario forma parte de tu perfil de creador. Edítalo en Descubrir > Mis plugins: selecciona tu nombre."
+    },
+    "card": {
+      "by": "por {name}",
+      "untitled": "Nombre del plugin",
+      "noSummary": "Una línea sobre el plugin",
+      "new": "Nuevo"
+    },
+    "install": {
+      "install": "Instalar",
+      "downloading": "Instalando...",
+      "installed": "Instalado",
+      "update": "Actualizar",
+      "replace": "Reemplazar",
+      "retry": "Reintentar"
+    },
+    "notify": {
+      "installed": "Instalado. FUSE lo carga en el próximo inicio.",
+      "installedMany": "Instalados. FUSE los carga en el próximo inicio.",
+      "updatedTitle": "{count} plugins actualizados",
+      "installedWithDeps": "Instalado con {count} dependencias. FUSE los carga en el próximo inicio.",
+      "alreadyInstalled": "Esta versión y sus dependencias ya están instaladas."
+    },
+    "gate": {
+      "title": {
+        "install": "Detén FUSE para instalar",
+        "update": "Detén FUSE para actualizar"
+      },
+      "busyTitle": {
+        "install": "Instalando",
+        "update": "Actualizando"
+      },
+      "step": {
+        "stop": "Detener",
+        "install": "Instalar",
+        "update": "Actualizar",
+        "launch": "Iniciar"
+      },
+      "body": "FUSE lee los plugins solo cuando se inicia.\nInstala y actualiza los plugins mientras FUSE está apagado.",
+      "stoppingBody": "FUSE se está deteniendo. La descarga empieza cuando FUSE esté apagado.",
+      "installingBody": "FUSE está apagado. La descarga está en curso.\nFUSE carga el plugin en el próximo inicio.",
+      "cancel": "CANCELAR",
+      "action": {
+        "install": "DETENER E INSTALAR",
+        "update": "DETENER Y ACTUALIZAR"
+      },
+      "stopping": "DETENIENDO FUSE",
+      "progress": {
+        "install": "INSTALANDO {share}%",
+        "update": "ACTUALIZANDO {share}%"
+      }
+    },
+    "confirm": {
+      "kicker": "Instalar",
+      "title": "¿Instalar {name}?",
+      "titleMany": "¿Actualizar {count} plugins?",
+      "installs": "Se instala",
+      "alsoInstalls": "También se instala (obligatorio)",
+      "kept": "Ya instalado",
+      "worksWith": "Funciona con (opcional, no se instala)",
+      "blocked": "Instalación bloqueada",
+      "gameWarning": "Algunos archivos no están marcados para la versión {version} del juego. Aun así, pueden funcionar.",
+      "total": "{count} archivos · {size}",
+      "install": "Instalar todo",
+      "reason": {
+        "incompatible": "Incompatible. Quítalo primero.",
+        "file_unavailable": "El archivo no está disponible.",
+        "dependency_unavailable": "No hay ningún archivo publicado de esta dependencia.",
+        "pin_conflict": "Dos plugins requieren versiones distintas.",
+        "error": "Error"
+      }
+    },
+    "stat": {
+      "downloads": "Descargas",
+      "views": "Visitas",
+      "versions": "Versiones",
+      "latest": "Última",
+      "updated": "Actualizado",
+      "projects": "Proyectos",
+      "joined": "Miembro desde",
+      "plugins": "Plugins",
+      "live": "Publicados",
+      "awaiting": "Pendientes de ti"
+    },
+    "page": {
+      "noDescription": "El creador no añadió ninguna descripción.",
+      "requires": "Requiere",
+      "noRequirements": "Sin dependencias.",
+      "worksWith": "Funciona con",
+      "incompatible": "Incompatible con",
+      "usedBy": "Usado por · {count}"
+    },
+    "col": {
+      "plugin": "Plugin",
+      "status": "Estado",
+      "latest": "Última",
+      "version": "Versión",
+      "channel": "Canal",
+      "game": "Juego",
+      "fuse": "FUSE",
+      "size": "Tamaño",
+      "downloads": "Descargas",
+      "views": "Visitas",
+      "updated": "Actualizado",
+      "released": "Publicación"
+    },
+    "channel": {
+      "release": "Lanzamiento",
+      "beta": "Beta",
+      "alpha": "Alfa"
+    },
+    "channelHint": {
+      "release": "Versión estable para todos.",
+      "beta": "Funciones completas. Todavía puede tener errores.",
+      "alpha": "Versión temprana para probadores. Puede haber cambios que rompan la compatibilidad."
+    },
+    "pluginType": {
+      "runtime": "Runtime",
+      "override": "Override",
+      "hybrid": "Híbrido (funciones Runtime y Override)"
+    },
+    "pluginTypeHint": {
+      "runtime": "Plugin de FUSE de tipo Runtime",
+      "override": "Plugin de FUSE de tipo Override",
+      "hybrid": "Plugin de FUSE híbrido"
+    },
+    "relation": {
+      "required": "Obligatorio",
+      "optional": "Opcional",
+      "incompatible": "Incompatible"
+    },
+    "status": {
+      "live": "Publicado",
+      "hidden": "Oculto",
+      "review": "En revisión",
+      "changes": "Requiere cambios",
+      "draft": "Borrador",
+      "withdrawn": "Retirado",
+      "checking": "Comprobando",
+      "invalid": "No válido"
+    },
+    "compat": {
+      "gameTip": "Marcado para las versiones del juego: {list}",
+      "gameNone": "No está marcado para ninguna versión del juego",
+      "fuseTip": "Necesita FUSE {version} o posterior",
+      "fuseNone": "Sin versión mínima de FUSE",
+      "gameUnknown": "No está marcado para tu versión del juego {version}. Aun así, puede funcionar",
+      "gameIncompatible": "Los archivos del juego cambiaron: el plugin necesita una actualización de su autor",
+      "fuseIncompatible": "Necesita FUSE {version} o posterior. Tienes {current}",
+      "type": {
+        "runtime": "Runtime",
+        "override": "Override",
+        "hybrid": "Híbrido"
+      },
+      "typeTip": {
+        "runtime": "Se ejecuta en FUSE",
+        "override": "Reemplaza recursos del juego",
+        "hybrid": "Se ejecuta en FUSE y reemplaza recursos del juego"
+      }
+    },
+    "creator": {
+      "kicker": "Creador",
+      "empty": "Este creador no tiene plugins visibles."
+    },
+    "slug": {
+      "ok": "Disponible",
+      "format": "a-z, 0-9 y guiones, de 3 a 64",
+      "reserved": "Palabra reservada",
+      "taken": "Ocupado",
+      "checking": "Comprobando..."
+    },
+    "md": {
+      "write": "Escribir",
+      "preview": "Vista previa",
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "code": "Código",
+      "list": "Lista",
+      "color": "Color. Escribe un valor hexadecimal después de hacer clic.",
+      "underline": "Subrayado",
+      "strike": "Tachado",
+      "center": "Centrar",
+      "image": "Imagen o clip (.webm, .mp4). Ponlos en una misma línea para mostrarlos uno al lado del otro. Cada línea nueva empieza una fila. Los clips se reproducen en bucle y sin sonido."
+    },
+    "gameVersions": {
+      "add": "Añadir versión",
+      "hint": "Versiones sugeridas. Se acepta cualquier valor X.Y.Z o X.Y.Z.W.",
+      "yours": "Tu versión del juego"
+    },
+    "icon": {
+      "title": "Icono",
+      "none": "Sin icono. Descubrir muestra la primera letra del nombre.",
+      "set": "Descubrir muestra este icono.",
+      "rules": "PNG, JPG, GIF o WebP · máx. 2 MB · máx. 2048 × 2048",
+      "upload": "Subir icono",
+      "replace": "Reemplazar icono",
+      "remove": "Quitar icono"
+    },
+    "listing": {
+      "name": "Nombre",
+      "nameHint": "No añadas el nombre del juego ni palabras como plugin o mod",
+      "slug": "Slug",
+      "slugHint": "A partir del nombre · a-z, 0-9 y guiones",
+      "summary": "Resumen",
+      "summaryHint": "Una línea. Descubrir la muestra debajo del nombre.",
+      "description": "Descripción",
+      "tags": "Etiquetas",
+      "tagsCount": "{count} de 3",
+      "previewKicker": "Vista previa · Descubrir",
+      "previewHint": "Se actualiza mientras escribes.",
+      "saved": "Ficha guardada."
+    },
+    "build": {
+      "package": "Paquete",
+      "drop": "Suelta aquí un archivo .fuse, o haz clic para seleccionar uno",
+      "dropRules": "Paquete .fuse · se aplica tu límite de tamaño de archivo",
+      "inspecting": "Leyendo",
+      "uploading": "Subiendo",
+      "checking": "Comprobando",
+      "verified": "Verificado",
+      "invalid": "No válido",
+      "failed": "Error",
+      "replace": "Reemplazar archivo",
+      "fromManifest": "Leído del manifiesto",
+      "requires": "Requiere",
+      "gameVersions": "Versiones del juego",
+      "changelog": "Registro de cambios",
+      "channel": "Canal",
+      "pluginType": "Tipo de plugin",
+      "typeFromManifest": "Manifiesto",
+      "typeDiffers": "El manifiesto declara otro tipo. Comprueba tu elección.",
+      "typeLocked": "El tipo queda bloqueado cuando el archivo pasa a revisión."
+    },
+    "dep": {
+      "title": "Dependencias",
+      "rows": "{count} filas",
+      "empty": "Sin dependencias. Añade los plugins que este necesita.",
+      "anyVersion": "Cualquier versión",
+      "add": "Añadir dependencia",
+      "addTitle": "Añadir dependencia",
+      "fromManifest": "Añadir desde el manifiesto",
+      "remove": "Quitar",
+      "project": "Proyecto",
+      "projectHint": "ID del proyecto, slug o nombre",
+      "projectSub": "La fila guarda el ID del proyecto. El nombre es solo para mostrarlo.",
+      "version": "Versión",
+      "relation": "Relación",
+      "duplicate": "Este proyecto ya está en la lista.",
+      "uncovered": "El manifiesto requiere {ids}. Ninguna fila «Obligatorio» apunta a ello.",
+      "relationHint": {
+        "required": "Se instala con este plugin. El runtime lo necesita.",
+        "optional": "Funciona con este plugin. Los jugadores lo instalan si quieren.",
+        "incompatible": "Bloquea la instalación mientras ese plugin esté instalado."
+      }
+    },
+    "wizard": {
+      "step": {
+        "listing": "Ficha",
+        "build": "Build",
+        "review": "Revisión"
+      },
+      "stepHint": {
+        "listing": "Nombre, resumen, icono, etiquetas",
+        "build": "Sube el paquete .fuse",
+        "review": "Comprueba y envía"
+      },
+      "stepOf": "Paso {n} de {total}",
+      "ready": "Listo para enviar",
+      "next": "Siguiente: {step}",
+      "saveDraft": "Guardar borrador",
+      "submit": "Enviar a revisión",
+      "draftSaved": "Borrador guardado.",
+      "submitted": "Enviado a revisión.",
+      "errorTitle": "No guardado",
+      "previewAfter": "Esto es lo que ven los jugadores tras la aprobación.",
+      "version": "Versión {version}",
+      "file": "Archivo",
+      "checksum": "Suma de comprobación",
+      "beforeSubmit": "Antes de enviar",
+      "required": "Obligatorio",
+      "optional": "Opcional",
+      "setUsername": "Definir nombre de usuario",
+      "whatNext": "Qué ocurre después",
+      "next1": "Un moderador comprueba el plugin.",
+      "next2": "El estado en Mis plugins cambia a «Publicado» o «Requiere cambios».",
+      "next3": "Tú activas «Visible» en Descubrir cuando quieras.",
+      "check": {
+        "listing": "Nombre y resumen",
+        "tags": "Al menos una etiqueta",
+        "icon": "Icono",
+        "package": "Paquete verificado",
+        "dependencies": "Las dependencias del manifiesto tienen filas «Obligatorio»",
+        "changelog": "Registro de cambios",
+        "username": "Nombre de usuario del creador"
+      }
+    },
+    "overview": {
+      "noUsername": "Sin nombre de usuario",
+      "editProfile": "Editar perfil",
+      "newPlugin": "Nuevo plugin",
+      "console": "Consola del creador",
+      "projects": "Proyectos",
+      "shown": "{shown} de {total}",
+      "usernameBanner": "Define un nombre de usuario antes de publicar. Los jugadores lo ven en tus plugins.",
+      "search": "Buscar en tus plugins",
+      "reviewNote": "Nota de la revisión",
+      "noReason": "El moderador no indicó ningún motivo.",
+      "emptyTitle": "Aún no hay plugins",
+      "emptyBody": "Crea una ficha, sube un paquete .fuse y envíalo a revisión.",
+      "filter": {
+        "all": "Todos",
+        "live": "Publicados",
+        "hidden": "Ocultos",
+        "review": "En revisión",
+        "draft": "Borradores",
+        "changes": "Requieren cambios"
+      },
+      "sort": {
+        "action": "Requiere acción",
+        "updated": "Actualizado",
+        "downloads": "Descargas",
+        "name": "Nombre"
+      }
+    },
+    "action": {
+      "fix": "Corregir problemas",
+      "submit": "Enviar a revisión",
+      "resubmit": "Volver a enviar",
+      "publish": "Publicar",
+      "version": "Nueva versión",
+      "upload": "Subir build",
+      "queued": "En cola · {date}"
+    },
+    "menu": {
+      "open": "Abrir",
+      "listing": "Editar ficha",
+      "copyId": "Copiar ID del proyecto",
+      "copyRef": "Copiar referencia",
+      "discover": "Ver en Descubrir",
+      "hide": "Ocultar de Descubrir",
+      "publish": "Mostrar en Descubrir",
+      "delete": "Eliminar proyecto",
+      "edit": "Editar versión",
+      "withdraw": "Retirar",
+      "cancelReview": "Cancelar revisión",
+      "deleteFile": "Eliminar archivo",
+      "deleteFileConfirm": "¿Eliminar la versión {version}?"
+    },
+    "deleteProject": {
+      "title": "Eliminar proyecto",
+      "body": "Esto elimina {name} junto con su borrador. Esta acción es irreversible",
+      "prompt": "Escribe el slug para confirmar",
+      "hold": "Mantén pulsado para eliminar",
+      "hold1": "MANTÉN PULSADO",
+      "hold2": "NO SUELTES",
+      "hold3": "ELIMINANDO",
+      "deleted": "{name} se ha eliminado.",
+      "failed": "No eliminado"
+    },
+    "project": {
+      "vis": {
+        "label": "Descubrir",
+        "listed": "Visible",
+        "hidden": "Oculto",
+        "locked": "No aprobado",
+        "tip": {
+          "listed": "Visible en Descubrir. Haz clic para ocultarlo. Los enlaces y las instalaciones siguen funcionando.",
+          "hidden": "Oculto en Descubrir. Haz clic para mostrarlo.",
+          "locked": "Puedes mostrar el plugin después de su primera aprobación."
+        }
+      },
+      "viewInDiscover": "Ver en Descubrir",
+      "listingTab": "Ficha",
+      "upload": "Subir versión",
+      "latest": "Última",
+      "noFiles": "Aún no hay versiones. Sube un paquete .fuse."
+    },
+    "version": {
+      "saved": "Versión guardada."
+    },
+    "profile": {
+      "title": "Perfil",
+      "kicker": "Perfil público",
+      "picture": "Foto de perfil",
+      "upload": "Subir",
+      "remove": "Quitar",
+      "rules": "PNG, JPG o GIF · máx. 2 MB · máx. 2048 × 2048",
+      "imageBusy": "Comprobando la imagen...",
+      "username": "Nombre de usuario",
+      "usernameHint": "Único, sin distinguir mayúsculas y minúsculas · letras, números y _",
+      "bio": "Biografía",
+      "bioHint": "Un texto breve que cuenta a los jugadores quién eres.",
+      "public": "Los jugadores ven este perfil en Descubrir y a través de la API de FUSE.",
+      "limits": "Límites de subida",
+      "maxFile": "Tamaño máx. de archivo",
+      "storage": "Almacenamiento",
+      "storageOf": "{used} de {quota}",
+      "limitsNote": "Un moderador puede aumentar estos límites. Los archivos retirados siguen contando, porque sus enlaces siguen siendo válidos.",
+      "previewCreator": "Página del creador",
+      "previewLine": "{projects} proyectos · {downloads} descargas · miembro desde {joined}",
+      "unsaved": "Cambios sin guardar",
+      "allSaved": "Todos los cambios guardados",
+      "discard": "Descartar",
+      "save": "Guardar cambios",
+      "saved": "Perfil guardado.",
+      "name": {
+        "ok": "Disponible",
+        "format": "De 3 a 24 letras, números o _",
+        "taken": "Ocupado",
+        "checking": "Comprobando..."
+      }
+    },
+    "error": {
+      "not_authenticated": "Inicia sesión primero.",
+      "banned": "Tu cuenta no puede subir archivos.",
+      "rate_limited": "Demasiadas solicitudes. Espera un minuto.",
+      "not_found": "No encontrado.",
+      "forbidden": "Este proyecto no te pertenece.",
+      "slug_taken": "Otro proyecto usa este slug.",
+      "slug_format": "El slug usa a-z, 0-9 y guiones, de 3 a 64.",
+      "slug_reserved": "Este slug es una palabra reservada.",
+      "plugin_id_locked": "El ID del plugin no puede cambiar después de la aprobación.",
+      "file_locked": "Un archivo aprobado no puede cambiar.",
+      "username_format": "El nombre de usuario tiene de 3 a 24 letras, números o _.",
+      "username_taken": "Otro creador usa este nombre de usuario.",
+      "username_required": "Primero define un nombre de usuario en tu perfil.",
+      "bio_length": "La biografía supera los 160 caracteres.",
+      "name_length": "El nombre debe tener de 2 a 64 caracteres.",
+      "summary_length": "El resumen supera los 120 caracteres.",
+      "summary_required": "Añade un resumen.",
+      "tags_required": "Añade al menos una etiqueta.",
+      "too_many_tags": "Usa 3 etiquetas o menos.",
+      "game_version_format": "Las versiones del juego usan el formato X.Y.Z o X.Y.Z.W.",
+      "dependency_unpublished": "Una dependencia no tiene ningún archivo publicado.",
+      "dependency_not_found": "El proyecto de una dependencia no existe.",
+      "dependency_file_invalid": "El archivo fijado no es un archivo publicado de ese proyecto.",
+      "dependency_cycle": "Las dependencias obligatorias forman un ciclo que vuelve a este plugin.",
+      "self_dependency": "Un plugin no puede depender de sí mismo.",
+      "duplicate_dependency": "Un proyecto está dos veces en la lista.",
+      "too_many_dependencies": "Usa 32 dependencias o menos.",
+      "file_not_ready": "La comprobación del paquete no ha terminado.",
+      "file_unavailable": "El archivo no está disponible.",
+      "file_too_large": "El archivo supera tu límite de tamaño de archivo.",
+      "quota_exceeded": "La subida supera tu cuota de almacenamiento.",
+      "duplicate_file": "Este mismo archivo ya está en el registro.",
+      "duplicate_file_own": "Este mismo archivo ya está en {project} (versión {version}). Elimínalo allí o sube un build distinto.",
+      "upload_expired": "El enlace de subida caducó. Vuelve a subir el archivo.",
+      "project_published": "Un proyecto publicado no se puede eliminar. Ocúltalo en su lugar.",
+      "project_in_use": "Otros plugins dependen de este proyecto.",
+      "file_in_use": "Otros plugins fijan este archivo.",
+      "hash_mismatch": "Los bytes subidos no coinciden con la suma de comprobación.",
+      "package_invalid": "El archivo no es un paquete .fuse válido.",
+      "plugin_id_invalid": "El plugin_id del manifiesto falta o no es válido.",
+      "plugin_id_mismatch": "El plugin_id del manifiesto no coincide con el de este proyecto.",
+      "plugin_id_taken": "Este plugin_id pertenece a otro proyecto.",
+      "version_invalid": "La versión del manifiesto falta o no es válida.",
+      "version_exists": "Este proyecto ya tiene esta versión.",
+      "path_unsafe": "El paquete tiene una ruta de archivo no segura.",
+      "entry_encrypted": "El paquete tiene una entrada cifrada.",
+      "zip_bomb": "El paquete se descomprime a un tamaño no seguro.",
+      "manifest_missing": "El paquete no tiene manifest.json.",
+      "manifest_ambiguous": "El paquete tiene más de un manifest.json.",
+      "manifest_too_large": "El manifest.json es demasiado grande.",
+      "manifest_invalid": "El manifest.json no es JSON válido.",
+      "entry_missing": "El manifiesto no tiene entry ni una parte override.",
+      "plugin_type_invalid": "El tipo de plugin no es válido.",
+      "plugin_type_locked": "El tipo de plugin no puede cambiar después de que el archivo pase a revisión.",
+      "plugin_type_mismatch": "El paquete modifica archivos del juego. Elige «Override» o «Híbrido» como tipo.",
+      "game_versions_required": "Un plugin que modifica archivos del juego necesita al menos una versión del juego.",
+      "min_host_version_invalid": "El min_host_version del manifiesto no es válido.",
+      "min_host_version_missing": "Un manifiesto override o híbrido necesita min_host_version.",
+      "game_versions_missing": "Un manifiesto override o híbrido necesita game_versions.",
+      "game_versions_invalid": "El game_versions del manifiesto debe ser una lista de versiones X.Y.Z o X.Y.Z.W.",
+      "preset_kind_invalid": "Cada preajuste override necesita un kind: hangar, world o prefab.",
+      "preset_default_ambiguous": "Solo un preajuste override de cada grupo puede tener \"default\": true.",
+      "preset_group_unknown": "Cada grupo de preajustes override debe estar en override.groups, con un id único.",
+      "compression_unsupported": "El paquete usa una compresión no compatible.",
+      "processing_timeout": "La comprobación tarda demasiado. Abre la versión más tarde para ver el resultado.",
+      "image_type": "Usa PNG, JPG, GIF o WebP.",
+      "image_size": "La imagen supera los 2 MB.",
+      "image_unreadable": "No se puede leer la imagen.",
+      "image_type_mismatch": "El tipo de archivo no coincide con su contenido.",
+      "image_dimensions": "La imagen supera los 2048 × 2048.",
+      "image_timeout": "La comprobación de la imagen tarda demasiado. Inténtalo de nuevo.",
+      "not_a_package": "Selecciona un archivo .fuse.",
+      "checksum_mismatch": "La descarga no coincide con su suma de comprobación. No se instaló nada.",
+      "size_mismatch": "El tamaño de la descarga es incorrecto. No se instaló nada.",
+      "download_failed": "La descarga falló. Comprueba tu conexión.",
+      "upload_failed": "La subida falló. Comprueba tu conexión.",
+      "dependency_unavailable": "Una dependencia no tiene ningún archivo publicado.",
+      "pin_conflict": "Dos plugins requieren versiones distintas de una misma dependencia."
+    }
+  },
+  "appwelcome": {
+    "tagline": "",
+    "getStarted": "Empezar"
+  },
+  "appauth": {
+    "signIn": "Iniciar sesión",
+    "signUp": "Registrarse",
+    "welcomeBack": "Hola de nuevo",
+    "signUpPrompt": "Crear cuenta",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "passwordMustInclude": "La contraseña debe incluir:",
+    "passwordMinLength": "Al menos 6 caracteres",
+    "passwordUppercase": "Al menos una letra mayúscula",
+    "passwordNumber": "Al menos un número",
+    "passwordSpecial": "Al menos un carácter especial",
+    "otpTitle": "Revisa tu correo",
+    "otpSubtext1": "Enviamos un código de 6 dígitos a tu correo.",
+    "otpSubtext2": "Introdúcelo abajo para verificar tu cuenta.",
+    "otpSending": "Enviando correo...",
+    "otpSent": "Correo enviado",
+    "otpDelivered": "Correo entregado",
+    "otpBounced": "Correo devuelto",
+    "resendCode": "Reenviar código",
+    "forgotPasswordTitle": "Restablecer contraseña",
+    "forgotPasswordSubtext": "Introduce tu correo y te enviaremos un enlace para restablecerla.",
+    "forgotPasswordSend": "Enviar enlace",
+    "forgotPasswordSentTitle": "Revisa tu bandeja de entrada",
+    "forgotPasswordSentSubtext": "Enviamos a tu correo un enlace para restablecer la contraseña.",
+    "logIn": "Iniciar sesión",
+    "skipForNow": "Omitir por ahora",
+    "noAccount": "¿No tienes cuenta?",
+    "createOne": "Crea una",
+    "haveAccount": "¿Ya tienes una cuenta de FUSE?",
+    "logInLink": "Inicia sesión",
+    "signInWithGoogle": "Iniciar sesión con Google",
+    "signInWithWargaming": "Iniciar sesión con Wargaming",
+    "signUpWithGoogle": "Registrarse con Google",
+    "signUpWithWargaming": "Registrarse con Wargaming",
+    "providerUnavailable": "Próximamente",
+    "or": "O",
+    "emailLabel": "CORREO ELECTRÓNICO",
+    "passwordLabel": "CONTRASEÑA",
+    "edit": "EDITAR",
+    "forgot": "¿OLVIDADA?",
+    "back": "Atrás",
+    "backToLogIn": "Volver al inicio de sesión",
+    "backToSignUp": "Volver al registro",
+    "welcomeToFuse": "Te damos la bienvenida a FUSE",
+    "createAccount": "Crea tu cuenta",
+    "recoveryTitleLine1": "Mamá siempre decía",
+    "recoveryTitleLine2": "que yo era especial",
+    "recoveryBody": "Introduce el correo electrónico con el que te registraste y te enviaremos una contraseña de un solo uso",
+    "verifyEmail": "Verificar correo",
+    "telemetryConsent": "Ayudar a mejorar FUSE para todos",
+    "diagnosticsConsent": "Enviar informes de diagnóstico",
+    "legalSignIn": "<tos>Términos de servicio</tos> y <privacy>Política de privacidad</privacy>.",
+    "legalSignUp": "Al crear una cuenta, aceptas nuestros\n<tos>Términos de servicio</tos> y nuestra <privacy>Política de privacidad</privacy>.",
+    "termsOfService": "Términos de servicio",
+    "privacyPolicy": "Política de privacidad",
+    "legalDeclined": "Para usar tu cuenta, acepta los Términos de servicio. Se ha cerrado tu sesión.",
+    "legalSaveFailed": "FUSE no pudo guardar tu respuesta. Comprueba tu conexión e inténtalo de nuevo.",
+    "emailRequired": "Introduce tu correo electrónico para continuar",
+    "recoveryUnknownEmail": "No encontramos ninguna cuenta con esa dirección"
+  },
+  "resetPassword": {
+    "title": "Definir nueva contraseña",
+    "subtitle": "Elige una contraseña segura para tu cuenta.",
+    "newPassword": "Nueva contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "passwordMismatch": "Las contraseñas no coinciden",
+    "submit": "Actualizar contraseña",
+    "cancel": "Cancelar"
+  },
+  "appaccount": {
+    "title": "Cuenta",
+    "account": "Cuenta",
+    "profileInfo": "Perfil",
+    "profileInfoDesc": "La información de tu cuenta.",
+    "emailAddress": "Correo electrónico",
+    "creationDate": "Miembro desde",
+    "deviceManagement": "Dispositivos",
+    "deviceManagementDesc": "Gestiona los dispositivos con sesión iniciada en tu cuenta.",
+    "authSecurity": "Seguridad",
+    "authSecurityDesc": "Gestiona los ajustes de seguridad de tu cuenta.",
+    "changePassword": "Cambiar contraseña",
+    "signOutAll": "Cerrar sesión en todos los dispositivos",
+    "signOutAllHeader": "¿Cerrar sesión en todos los dispositivos?",
+    "signOutAllDesc": "Se cerrarán todas las sesiones en todos los dispositivos.",
+    "currentDevice": "Este dispositivo",
+    "lastActive": "Última actividad",
+    "unknown": "Desconocido",
+    "revoke": "Quitar",
+    "copied": "¡Copiado!",
+    "copy": "Copiar",
+    "username": "Nombre de usuario",
+    "usernamePlaceholder": "Define un nombre de usuario",
+    "usernameUnsaved": "Cambio de nombre de usuario sin guardar",
+    "usernameSave": "Guardar",
+    "dangerZone": "Zona de peligro",
+    "dangerZoneDesc": "Acciones permanentes e irreversibles.",
+    "deleteAccount": "Eliminar cuenta",
+    "deleteAccountDesc": "Elimina de forma permanente tu cuenta y todos los datos asociados.",
+    "deleteAccountConfirmTitle": "Esto no se puede deshacer.",
+    "deleteAccountConfirmDesc": "Tu cuenta, tus dispositivos y todos los datos se eliminarán de forma permanente.",
+    "deleteAccountConfirm": "Eliminar mi cuenta",
+    "deleteAccountCancel": "Cancelar",
+    "apiAccess": "Acceso a la API",
+    "apiAccessDesc": "Gestiona el acceso de terceros a los datos de tus partidas mediante la API.",
+    "apiAccessOptIn": "Permitir el acceso a la API",
+    "apiAccessOptInDesc": "Si está activado, las aplicaciones externas pueden consultar las sesiones y las muestras de tus partidas mediante la API.",
+    "apiKeyLabel": "Nombre de la clave",
+    "apiKeyLabelPlaceholder": "p. ej., Mi bot de Discord",
+    "apiKeyMint": "Crear clave",
+    "apiKeyCreated": "Clave de API creada",
+    "apiKeyCreatedDesc": "Copia esta clave ahora. No se puede volver a obtener.",
+    "apiKeyRevoke": "Revocar",
+    "apiKeyRevokeTip": "Revocar esta clave de API",
+    "signOutAllTip": "Cerrar sesión en todos los dispositivos"
+  },
+  "components": {
+    "loading": "Cargando...",
+    "error": "Algo salió mal",
+    "button": {
+      "processing": "En proceso",
+      "success": "Hecho",
+      "error": "Error",
+      "confirm": "¿Confirmar?"
+    },
+    "status": {
+      "none": "Ninguno",
+      "initializing": "Inicializando",
+      "connecting": "Conectando",
+      "running": "En ejecución",
+      "error": "Error"
+    },
+    "notification": {
+      "defaultTitle": "Notificación",
+      "dependencyErrorTitle": "Error de dependencia",
+      "dependencyErrorMessage": "Se omitió \"{plugin}\" - requiere \"{dependency}\". Instala la dependencia que falta y reinicia FUSE.",
+      "dismiss": "Descartar"
+    },
+    "dirSelector": {
+      "placeholder": "Seleccionar carpeta..."
+    },
+    "select": {
+      "search": "Buscar",
+      "noMatches": "Sin coincidencias"
+    },
+    "pluginList": {
+      "columnPlugin": "Plugin",
+      "columnVersion": "Versión",
+      "columnStatus": "Estado",
+      "columnActions": "Acciones",
+      "emptyNoPlugins": "No se detectaron plugins",
+      "emptyNoMatch": "Ningún plugin coincide"
+    },
+    "plugin": {
+      "by": "por",
+      "status": {
+        "active": "Activo",
+        "error": "Error",
+        "pending": "En cola",
+        "loading": "Cargando",
+        "skipped": "Omitido",
+        "disabled": "Desactivado",
+        "idle": "Se inicia con su aplicación"
+      },
+      "menu": {
+        "settings": "Ajustes",
+        "settingsBlocked": {
+          "fuseOff": "Enciende FUSE para cambiar los ajustes.",
+          "disabled": "Activa el plugin para cambiar sus ajustes.",
+          "starting": "El plugin se está iniciando. Sus ajustes se abren cuando esté en ejecución.",
+          "error": "El plugin se detuvo con un error. Sus ajustes se abren cuando vuelva a ejecutarse.",
+          "skipped": "FUSE no inició este plugin, así que sus ajustes no están disponibles.",
+          "idle": "Abre la aplicación del plugin para cambiar sus ajustes.",
+          "noSettings": "Este plugin no tiene ajustes."
+        },
+        "keybinds": "Atajos",
+        "gameChanges": "Cambios del juego",
+        "permissions": "Permisos",
+        "permissionsBlocked": {
+          "fuseOff": "Enciende FUSE para cambiar los permisos.",
+          "none": "Este plugin no pide ningún permiso."
+        },
+        "showInExplorer": "Mostrar en el Explorador",
+        "delete": "Eliminar"
+      },
+      "reloadWarningTitle": "Recarga necesaria",
+      "reloadWarningMessage": "Es posible que los cambios de plugins no se apliquen hasta que recargues con Ctrl+R o reinicies FUSE.",
+      "delete": {
+        "title": "Eliminar plugin",
+        "dependents": "Se omiten en el próximo inicio",
+        "via": "vía {name}",
+        "alone": "Ningún otro plugin lo necesita",
+        "stops": "Los plugins activos se detienen cuando FUSE se reinicia",
+        "failed": "FUSE no pudo mover el archivo.",
+        "count": "{count} plugins",
+        "countOne": "1 plugin",
+        "hold1": "MANTÉN PULSADO",
+        "hold2": "NO SUELTES",
+        "hold3": "ELIMINANDO"
+      },
+      "tabBlocked": "No disponible hasta que el plugin vuelva a ejecutarse.",
+      "config": {
+        "tab": "Ajustes",
+        "empty": "Este plugin no tiene ajustes.",
+        "footer": "Guardar envía los cambios al plugin en ejecución",
+        "count": "{count} ajustes",
+        "countOne": "1 ajuste"
+      },
+      "keybinds": {
+        "tab": "Atajos",
+        "empty": "Este plugin no tiene atajos.",
+        "press": "Pulsa las nuevas teclas",
+        "notSet": "Sin asignar",
+        "hold": "Mantén pulsada la tecla. Una sola tecla modificadora también sirve.",
+        "footer": "Haz clic en una fila para asignar sus teclas · Guardar las envía al plugin",
+        "capturing": "Pulsa las nuevas teclas · Esc detiene la captura",
+        "count": "{count} atajos",
+        "countOne": "1 atajo"
+      },
+      "permissions": {
+        "tab": "Permisos",
+        "change": "Haz clic para cambiar.",
+        "changeShort": "Cambiar",
+        "coreOnly": "Solo los plugins del núcleo reciben este permiso. No puedes cambiarlo.",
+        "startFuse": "Enciende FUSE para cambiar los permisos.",
+        "waiting": "Responde a la tarjeta en el escenario · FUSE guarda solo lo que se responde en la tarjeta",
+        "waitingShort": "En espera",
+        "footer": "Haz clic en una fila para abrir su tarjeta en el escenario · Solo la tarjeta lo cambia",
+        "says": "{plugin} dice",
+        "denied": "{count} denegados",
+        "allowed": "{count}/{total} permitidos",
+        "group": {
+          "dangerous": "Requieren consentimiento",
+          "normal": "Activados por defecto",
+          "core": "Solo FUSE"
+        },
+        "state": {
+          "granted": "Permitido",
+          "denied": "Denegado",
+          "prompt": "Sin responder",
+          "undeclared": "No disponible"
+        }
+      },
+      "overrides": {
+        "tab": "Cambios del juego",
+        "presets": "Preajustes",
+        "footer": "Un preajuste por grupo · FUSE escribe lo elegido cuando el juego está cerrado",
+        "footerSingle": "Un preajuste a la vez · FUSE escribe lo elegido cuando el juego está cerrado",
+        "startFuse": "Enciende FUSE para elegir un preajuste.",
+        "waitingConsent": "Responde a la tarjeta de permiso en el escenario para continuar.",
+        "pickFailed": "FUSE no eligió el preajuste: {reason}",
+        "notifyApplyTitle": "Reinicia el juego para aplicar",
+        "notifyRemoveTitle": "Reinicia el juego para quitar",
+        "notifyMessage": "FUSE modifica los archivos del juego para {plugins} cuando el juego se cierra. Verás el cambio la próxima vez que inicies el juego.",
+        "short": {
+          "unknown": "FUSE apagado",
+          "none": "Sin preajuste",
+          "pluginOff": "Plugin desactivado",
+          "waitGame": "Reinicia el juego",
+          "applying": "Aplicando",
+          "applied": "Aplicado",
+          "inGame": "En el juego",
+          "removeWait": "Reinicia el juego",
+          "removing": "Quitando",
+          "outdated": "Requiere actualización",
+          "failed": "No aplicado"
+        },
+        "text": {
+          "unknown": "Enciende FUSE para ver y cambiar el estado de los archivos del juego.",
+          "none": "El juego usa sus propios archivos.",
+          "pluginOff": "Activa el plugin para poner {preset} en el juego.",
+          "waitGame": "FUSE escribe {preset} en los archivos del juego cuando este se cierra. Lo verás la próxima vez que inicies el juego.",
+          "applying": "FUSE está escribiendo {preset} en los archivos del juego.",
+          "applied": "{preset} está en los archivos del juego. Lo verás cuando inicies el juego.",
+          "inGame": "{preset} está en el juego.",
+          "removeWait": "FUSE quita sus cambios de los archivos del juego cuando este se cierra. Verás los archivos originales la próxima vez que inicies el juego.",
+          "removing": "FUSE está quitando sus cambios de los archivos del juego.",
+          "outdated": "Los archivos del juego cambiaron, así que {preset} necesita una actualización de su autor.",
+          "failed": "FUSE no puede poner {preset} en el juego."
+        }
+      }
+    },
+    "updateProgress": {
+      "updating": "Actualizando",
+      "installing": "Instalando plugin",
+      "installingMany": "Instalando {count} archivos",
+      "notifFoundTitle": "Actualización encontrada",
+      "notifFoundMessage": "v{version} está lista para descargar",
+      "notifDownloadingTitle": "Descargando actualización",
+      "notifDownloadingMessage": "Rezando para que nada falle...",
+      "notifReadyTitle": "Actualización lista",
+      "notifReadyMessage": "Reiniciando para aplicarla...",
+      "notifErrorTitle": "Error de actualización"
+    },
+    "releaseNotes": {
+      "title": "NOTAS DE LA VERSIÓN",
+      "version": "v{version}",
+      "loading": "Cargando notas de la versión...",
+      "empty": "No hay notas disponibles para esta versión.",
+      "viewOnline": "Ver notas de la versión",
+      "close": "CERRAR"
+    },
+    "contextMenu": {
+      "more": "Más opciones"
+    },
+    "console": {
+      "searchPlaceholder": "Buscar en los registros...",
+      "clear": "Limpiar",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyTip": "Copiar las líneas mostradas",
+      "copiedMessage": "{count} líneas del registro están en el portapapeles.",
+      "empty": "Inicia el runtime para recibir registros",
+      "filters": {
+        "all": "Todo",
+        "error": "Error",
+        "warn": "Aviso",
+        "info": "Info"
+      }
+    }
+  },
+  "apponboarding": {
+    "titleStage1": "VAMOS A EMPEZAR",
+    "titleStage2": "YA CASI ESTÁ",
+    "titleStage3": "¡TODO LISTO!",
+    "subtitle": "Configuración de FUSE",
+    "platformTitle": "Plataforma",
+    "platformDescription": "Tu cliente del juego",
+    "pathTitle": "Ruta del cliente del juego",
+    "pathDescription": "¿Dónde está tu juego?",
+    "pathPlaceholder": "Selecciona una carpeta",
+    "pathTipSteam": "1. Haz clic derecho en HEAT en tu biblioteca de Steam.\n2. Selecciona **Administrar > Ver archivos locales**.\n3. Copia la ruta de la barra de direcciones.\n4. Haz clic en este ajuste y pega la ruta en la ventana que se abre.",
+    "pathTipWgc": "1. Abre HEAT en Wargaming Game Center.\n2. Selecciona **Ajustes del juego > Ver en carpeta**.\n3. Copia la ruta de la barra de direcciones.\n4. Haz clic en este ajuste y pega la ruta en la ventana que se abre.",
+    "goBack": "Volver",
+    "next": "Siguiente",
+    "finish": "Finalizar",
+    "success": "Configuración correcta",
+    "pathInvalid": "Esa carpeta no parece una instalación de HEAT",
+    "configTitle": "Configuración del juego",
+    "configDescription": "Preparar HEAT para FUSE",
+    "applying": "Aplicando la configuración...",
+    "applyFailed": "No se pudo aplicar la configuración",
+    "retry": "Reintentar",
+    "skipForNow": "Omitir por ahora"
+  },
+  "ftue": {
+    "skip": "OMITIR",
+    "start": "EMPEZAR",
+    "back": "ATRÁS",
+    "next": "SIGUIENTE",
+    "done": "LISTO",
+    "skipHold1": "MANTÉN PULSADO",
+    "skipHold2": "¿SEGURO?",
+    "skipHold3": "ESTÁ BIEN",
+    "sample": "DEMO"
+  },
+  "apptour": {
+    "welcome": {
+      "title": "Te damos la bienvenida a FUSE",
+      "body": "FUSE es un entorno de ejecución de mods para WoT:HEAT. Aquí los mods se llaman **plugins**: cambian el HUD, añaden overlays y te dan nuevas herramientas.\n*Esta visita guiada muestra las partes principales del launcher en unos dos minutos.*"
+    },
+    "nav": {
+      "title": "Navegación",
+      "body": "Usa la barra lateral para ir a **Inicio**, **Descubrir**, **Ajustes** y **Acerca de**.\nTu cuenta está abajo."
+    },
+    "plugins": {
+      "title": "Tus plugins",
+      "body": "Cada plugin es un módulo de código independiente con sus propios archivos y ajustes.\nActiva o desactiva un plugin aquí. Para cambiar sus ajustes mientras FUSE está en ejecución, abre su menú *(icono de tres puntos)* y elige **Ajustes**."
+    },
+    "pluginTypes": {
+      "title": "Tipos de plugins",
+      "body": "Los plugins añaden overlays, cambian la interfaz del juego o te dan herramientas y datos.\nLas **bibliotecas** dan código compartido a otros plugins, así que esos plugins dependen de ellas. *Por ejemplo, HEATStats necesita Accessors, FUSE UI y Canvas UI.*\nSi una dependencia no está instalada, FUSE omite el plugin y te avisa."
+    },
+    "search": {
+      "title": "Buscar plugins",
+      "body": "Busca tus plugins instalados por nombre.\n**Descubrir** abre el marketplace, donde consigues plugins nuevos."
+    },
+    "views": {
+      "title": "Vistas",
+      "body": "Cambia entre tus **plugins**, los **archivos de FUSE** y el registro en vivo de la **consola**."
+    },
+    "discover": {
+      "title": "Marketplace",
+      "body": "FUSE es un proyecto comunitario: personas de la comunidad crean los plugins del marketplace, y cada autor mantiene sus propios plugins.\n**Explorar** muestra todos los proyectos publicados."
+    },
+    "discoverTools": {
+      "title": "Buscar en el marketplace",
+      "body": "Busca por nombre, aplica etiquetas de búsqueda y filtros de orden.\nAbre la página de un proyecto para ver sus detalles, sus versiones y la descripción del autor. *Si un plugin necesita dependencias, la descripción suele indicarlas.*"
+    },
+    "account": {
+      "title": "Cuenta",
+      "body": "Inicia sesión o crea una cuenta aquí.\nCon una cuenta, la pestaña **Mis plugins** de Descubrir te permite publicar tus propios plugins y editar tu perfil de creador. *No necesitas una cuenta para instalar plugins.*"
+    },
+    "settings": {
+      "title": "Ajustes principales",
+      "body": "Esta es la parte más importante de la configuración.\nFUSE necesita estos **tres ajustes** antes de poder ejecutarse en el juego."
+    },
+    "platform": {
+      "title": "Plataforma",
+      "body": "Selecciona el cliente con el que juegas: **Steam** o **Wargaming Game Center**."
+    },
+    "gameDir": {
+      "title": "Carpeta del juego",
+      "body": "Selecciona la carpeta donde está instalado el juego.\nFUSE lee los archivos del juego y aplica su configuración en esta carpeta."
+    },
+    "gameConfig": {
+      "title": "Configuración del juego",
+      "body": "Aplica la configuración de FUSE al juego.\nLas actualizaciones del juego suelen restablecer esta configuración, así que **vuelve a aplicarla después de cada actualización del juego**. El estado muestra cuándo falta la configuración."
+    },
+    "keybinds": {
+      "title": "Atajos de {brandName}",
+      "body": "Estas teclas funcionan mientras FUSE está en ejecución. Abajo están las predeterminadas, y puedes cambiar cualquier tecla aquí.\n`Ctrl+L`: alterna entre **calibrar** (mover y redimensionar los overlays) y **bloquear** (mantenerlos en su sitio).\n`Ctrl+I`: modo **interactivo**, en el que los overlays reciben tus clics y teclas.\n`Ctrl+R`: recarga los plugins activos. `Ctrl+P`: cierra FUSE."
+    },
+    "launch": {
+      "title": "Iniciar",
+      "body": "Cuando la configuración está completa, **Iniciar** arranca FUSE y carga tus plugins activados.\nEl panel también muestra las versiones de FUSE, del launcher y del juego."
+    },
+    "about": {
+      "title": "Acerca de",
+      "body": "Consulta la versión del launcher y las novedades.\nVuelve a empezar esta visita guiada desde aquí en cualquier momento."
+    }
+  },
+  "stagetour": {
+    "unlock": {
+      "title": "Visita guiada del escenario",
+      "body": "FUSE bloqueó tus overlays, así que tus clics van al juego.\nPulsa `{lock}` para abrir el **modo de calibración** y empezar la visita guiada. Para omitirla después, mantén pulsado `Esc`."
+    },
+    "welcome": {
+      "title": "Te damos la bienvenida al escenario de FUSE",
+      "body": "FUSE dibuja los overlays aquí, encima del juego.\nEstás en el **modo de calibración**: coloca cada overlay donde quieras en tu pantalla. *Esta visita guiada usa un overlay DEMO, y FUSE lo quita al final.*"
+    },
+    "overlay": {
+      "title": "Overlays",
+      "body": "Cada marco es un overlay.\nArrastra el marco **DEMO** para moverlo. Tira de una esquina para cambiar su tamaño.\nLos marcos se acoplan entre sí. Mantén pulsado `Alt` mientras arrastras para evitarlo."
+    },
+    "info": {
+      "title": "Pestaña de información",
+      "body": "La pestaña encima de cada marco muestra el nombre del plugin y su etapa de calibración.\nCada plugin se ejecuta en su propio proceso, así que FUSE puede medir y mostrar su uso de RAM, GPU y CPU. El distintivo **INTERACTIVO** significa que un overlay admite el modo interactivo."
+    },
+    "perms": {
+      "title": "Modelo de permisos de FUSE",
+      "body": "**Los permisos te protegen y te dan el control.** Un plugin obtiene solo el acceso que declara, y tú decides sobre todo lo que implique un riesgo.\nCada plugin enumera sus permisos y por qué los necesita. Los permisos normales están activados por defecto. Los peligrosos, como el acceso a la red, piden antes tu respuesta en una tarjeta. Haz clic en el candado para verlos.\n*En un plugin real, haz clic en un permiso para cambiar tu respuesta. Sin un permiso, un plugin puede perder algunas de sus funciones.*"
+    },
+    "inspector": {
+      "title": "Inspector",
+      "body": "Define aquí la posición, el tamaño, la rotación y la opacidad exactos del marco seleccionado.\nDebajo, un plugin puede añadir sus propios ajustes: *los mismos que en la aplicación.*"
+    },
+    "toolbar": {
+      "title": "Barra de herramientas",
+      "body": "Muestra la **cuadrícula** y define su paso. Elige cómo se **acoplan** los marcos: a otros marcos, a la cuadrícula o a nada.\nDeshaz y rehaz con `Ctrl+Z` y `Ctrl+Y`. Atenúa el juego para ver mejor los marcos."
+    },
+    "plugins": {
+      "title": "Plugins en el escenario",
+      "body": "Esta lista muestra cada plugin, su estado y sus overlays.\nHaz clic en un overlay de la lista para seleccionar su marco: el marco se ilumina y se abre el **inspector** para él."
+    },
+    "done": {
+      "title": "Bloquear los overlays",
+      "body": "**Listo**, o `{lock}`, bloquea los overlays y cierra el modo de calibración. Los overlays bloqueados no reciben clics.\nAlgunos plugins necesitan más de una etapa de calibración: en ese caso, este botón muestra **Siguiente** hasta la última etapa."
+    },
+    "interactive": {
+      "title": "Modo interactivo",
+      "body": "Algunos overlays tienen botones o campos. En el **modo interactivo**, los marcos reciben tus clics.\nPulsa `{interactive}` ahora para probarlo."
+    },
+    "click": {
+      "title": "Pruébalo",
+      "body": "Haz clic en el botón del marco **DEMO**. El overlay recibe el clic."
+    },
+    "apps": {
+      "title": "Aplicaciones",
+      "body": "Algunos plugins son **aplicaciones**: herramientas que se abren en ventanas y reciben tus clics sin el modo interactivo.\nLa **barra de tareas** muestra tus aplicaciones ancladas y abiertas, y su primer botón abre la consola. La barra de tareas se atenúa cuando el cursor sale de ella y deja pasar tus clics al juego.\nPulsa `{console}` para abrir la consola desde cualquier lugar."
+    },
+    "leave": {
+      "title": "Volver al juego",
+      "body": "Pulsa `{interactive}` para salir del modo interactivo. Los overlays se bloquean y dejan pasar los clics.\nPulsa `{lock}` para volver al modo de calibración y terminar la visita guiada."
+    },
+    "help": {
+      "title": "Visita guiada",
+      "body": "Haz clic aquí para volver a ver esta visita guiada en cualquier momento.",
+      "setupBody": "Haz clic aquí para volver a ver esta visita guiada en cualquier momento.\n**A continuación: configuración de los plugins.** Cuando termina la visita guiada, FUSE inicia tus plugins uno a uno. Un plugin puede pedir antes un permiso, en una tarjeta.\nSi un plugin necesita una posición para sus overlays, se abre en el modo de calibración. Mueve los overlays y pulsa `{lock}`."
+    },
+    "demo": {
+      "name": "DEMO",
+      "count": "el contador es {n}",
+      "networkReason": "Obtiene datos de ejemplo para la demo.",
+      "storageReason": "Guarda el número de clics."
+    }
+  },
+  "stageapps": {
+    "window": {
+      "minimize": "Minimizar",
+      "maximize": "Maximizar",
+      "restore": "Restaurar",
+      "close": "Cerrar",
+      "loading": "CARGANDO",
+      "starting": "INICIANDO",
+      "stoppedTitle": "LA APLICACIÓN SE DETUVO",
+      "stoppedNote": "{plugin} se cerró. La ventana conserva su lugar.",
+      "restart": "Reiniciar",
+      "loadError": "La vista no se cargó: {error}"
+    },
+    "taskbar": {
+      "startTip": "Abrir la consola ({combo})",
+      "showDesktop": "Mostrar escritorio",
+      "open": "Abrir",
+      "show": "Mostrar",
+      "newWindow": "Abrir ventana nueva",
+      "pin": "Anclar a la barra de tareas",
+      "unpin": "Desanclar de la barra de tareas",
+      "closeAll": "Cerrar todas las ventanas",
+      "quit": "Salir de la aplicación"
+    },
+    "console": {
+      "placeholder": "Buscar aplicaciones",
+      "favorites": "FAVORITOS",
+      "suggestions": "SUGERENCIAS",
+      "all": "TODAS LAS APLICACIONES",
+      "results": "RESULTADOS · {n}",
+      "type": "App",
+      "noMatchTitle": "NINGUNA APLICACIÓN COINCIDE CON «{query}»",
+      "noMatchNote": "La búsqueda revisa nombres, alias, id de plugins y palabras clave.",
+      "noAppsTitle": "AÚN NO HAY APLICACIONES",
+      "noAppsNote": "Un plugin con una aplicación la añade aquí. Encuentra uno en el marketplace.",
+      "hint": "↑↓ SELECCIONAR   ESC CERRAR",
+      "openApp": "Abrir aplicación",
+      "actions": "Acciones"
+    },
+    "actions": {
+      "open": "Abrir aplicación",
+      "newWindow": "Abrir ventana nueva",
+      "addFavorite": "Añadir a favoritos",
+      "removeFavorite": "Quitar de favoritos",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "pin": "Anclar a la barra de tareas",
+      "unpin": "Desanclar de la barra de tareas",
+      "closeAll": "Cerrar todas las ventanas",
+      "quit": "Salir de la aplicación",
+      "configure": "Configurar comando…",
+      "filter": "Buscar acciones"
+    },
+    "configure": {
+      "title": "CONFIGURAR COMANDO",
+      "settings": "Abrir ajustes del comando",
+      "setHotkey": "Definir atajo…",
+      "setAlias": "Definir alias…",
+      "record": "PULSA UNA COMBINACIÓN DE TECLAS",
+      "recordHint": "RETROCESO QUITA · ESC CANCELA",
+      "aliasPlaceholder": "alias",
+      "aliasHint": "1–24 LETRAS, DÍGITOS O -  ·  INTRO GUARDA",
+      "hotkeyTaken": "EN USO POR {owner}",
+      "hotkeyInvalid": "NO ES UNA COMBINACIÓN DE TECLAS",
+      "aliasTaken": "{owner} USA ESTE ALIAS",
+      "aliasInvalid": "USA 1–24 LETRAS, DÍGITOS O -"
+    }
+  },
+  "appfiles": {
+    "modified": "Modificado",
+    "empty": "La carpeta está vacía",
+    "unavailable": "Explorador de archivos no disponible",
+    "binary": "Archivo binario: no hay vista previa"
+  },
+  "applegal": {
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "effective": "En vigor desde el {date}",
+    "licenseKicker": "Licencia + reglas de juego limpio",
+    "tosKicker": "Cuentas + Marketplace",
+    "privacyKicker": "Cómo trata FUSE tus datos"
+  },
+  "tray": {
+    "show": "Mostrar",
+    "quit": "Salir"
+  },
+  "controls": {
+    "unsaved": "Tienes cambios sin guardar",
+    "reset": "Restablecer",
+    "resetDefault": "Restablecer valor predeterminado",
+    "pickColor": "Tomar un color de la pantalla",
+    "unbound": "Sin asignar"
+  },
+  "hotkeys": {
+    "reload": "Recargar plugins en caliente",
+    "quit": "Cerrar FUSE",
+    "calibrate": "Alternar calibrar/bloquear",
+    "interactive": "Alternar modo interactivo"
+  },
+  "connection": {
+    "fuseOff": "FUSE está apagado",
+    "runtimeError": "el runtime dio un error"
+  },
+  "autherror": {
+    "unknown": "Error desconocido",
+    "credentials": "Credenciales de inicio de sesión no válidas",
+    "emailNotConfirmed": "Correo electrónico sin confirmar",
+    "emailTaken": "Ya existe una cuenta con este correo electrónico",
+    "emailInvalid": "Esta dirección de correo electrónico no es válida",
+    "weakPassword": "Esta contraseña es demasiado débil",
+    "samePassword": "La nueva contraseña debe ser distinta de la anterior",
+    "expired": "El código o el enlace ha caducado o no es válido",
+    "rateLimit": "Demasiadas solicitudes. Inténtalo de nuevo más tarde.",
+    "offline": "FUSE no puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "sendReset": "No se pudo enviar el correo de restablecimiento",
+    "recoveryInvalid": "Enlace de recuperación no válido. Inténtalo de nuevo.",
+    "recoveryFailed": "No se pudo procesar el enlace de recuperación. Inténtalo de nuevo.",
+    "deleteAccount": "No se pudo eliminar la cuenta",
+    "updatePassword": "No se pudo actualizar la contraseña",
+    "invalidCode": "Código no válido",
+    "resendCode": "No se pudo reenviar el código",
+    "restore": "No se pudo restaurar la sesión",
+    "deviceLimit": "Has alcanzado el límite de dispositivos. Quita primero otro dispositivo.",
+    "removeDevice": "No se pudo quitar el dispositivo",
+    "noDevices": "No se encontraron dispositivos."
+  },
+  "consent": {
+    "request": "Solicitud",
+    "wants": "Pide permiso para usar:",
+    "changeLead": "Cambia lo que puede usar este plugin.",
+    "why": "Por qué lo pide {author}",
+    "whyUnknown": "Por qué lo pide el autor",
+    "deny": "Denegar",
+    "allow": "Permitir",
+    "cardLabel": "Permisos de {name}"
+  },
+  "permissionscopes": {
+    "network": {
+      "label": "Red",
+      "description": "Conectarse a internet y a servicios locales de este PC."
+    },
+    "audio": {
+      "label": "Sonido",
+      "description": "Reproducir sonidos de sus propios archivos."
+    },
+    "storage": {
+      "label": "Almacenamiento local",
+      "description": "Guardar sus propios datos en este PC."
+    },
+    "files": {
+      "label": "Archivos propios",
+      "description": "Guardar sus propios archivos en una carpeta de este PC."
+    },
+    "game_files": {
+      "label": "Archivos del juego",
+      "description": "Leer los archivos y las repeticiones del juego en este PC."
+    },
+    "game_overrides": {
+      "label": "Cambios en los archivos del juego",
+      "description": "Cambiar los archivos del juego en este PC. FUSE escribe los cambios cuando el juego está cerrado. Los deshace cuando desactivas el plugin."
+    },
+    "processes": {
+      "label": "Iniciar programas",
+      "description": "Iniciar programas e hilos en segundo plano en este PC. Un programa o hilo que inicie puede ejecutarse fuera de los límites de FUSE."
+    },
+    "secrets": {
+      "label": "Secretos",
+      "description": "Guardar valores cifrados, como tokens de inicio de sesión."
+    },
+    "language": {
+      "label": "Idioma de la aplicación",
+      "description": "Ver qué idioma está configurado en la aplicación de FUSE."
+    },
+    "game_config": {
+      "label": "Conexión con el juego",
+      "description": "Ver el puerto del depurador del juego y si el juego está preparado para FUSE."
+    },
+    "game": {
+      "label": "Interfaz del juego",
+      "description": "Ejecutar scripts dentro de la interfaz del juego."
+    }
+  },
+  "stageui": {
+    "info": {
+      "interactive": "INTERACTIVO",
+      "stageTip": "Etapa de calibración {current} de {total}. {combo} avanza y, al final, bloquea.",
+      "interactiveTip": "Recibe clics y entradas en el modo interactivo de FUSE ({combo}).",
+      "storageTip": "Espacio que ocupa este plugin en el disco de este PC. Al desinstalarlo, se libera.",
+      "storageLimitTip": "Espacio que ocupa este plugin en el disco de este PC, de los {limit} que puede guardar un plugin. Al desinstalarlo, se libera.",
+      "ramTip": "Memoria privada que usa el proceso de este plugin. El dibujado de sus overlays se cuenta en el escenario.",
+      "ramSelfTip": "Memoria que el proceso de este plugin declara por sí mismo. El dibujado de sus overlays se cuenta en el escenario.",
+      "cpuTip": "Parte de todos los núcleos de la CPU que usa el proceso de este plugin. Responde a FUSE en {ping} ms.",
+      "cpuSelfTip": "Parte de todos los núcleos de la CPU que usa el proceso de este plugin, según él mismo declara. Responde a FUSE en {ping} ms.",
+      "permsTip": "{allowed} de {total} permisos concedidos.",
+      "undeclared": "Sin declarar",
+      "coreOnly": "Solo para plugins del núcleo. No se puede cambiar.",
+      "allow": "Haz clic para permitir."
+    },
+    "state": {
+      "calibrate": "CALIBRACIÓN {n}",
+      "interactive": "INTERACTIVO",
+      "locked": "BLOQUEADO"
+    },
+    "perf": {
+      "name": "Escenario",
+      "calibrateTip": "Etapa de calibración {n}. Mueve y redimensiona los overlays. {combo} avanza y, al final, bloquea.",
+      "interactiveTip": "Los overlays reciben clics y entradas. {combo} vuelve a bloquearlos.",
+      "lockedTip": "Los overlays están bloqueados y dejan pasar los clics al juego. {lock} abre la calibración, {interactive} los hace interactivos.",
+      "cpuTip": "Parte de todos los núcleos de la CPU. Renderizador del escenario {renderer}, proceso de GPU {gpu}.",
+      "ramTip": "Memoria privada. Renderizador del escenario {renderer}, proceso de GPU {gpu}. La ventana de la aplicación comparte el proceso de GPU.",
+      "gpuTip": "Proceso de GPU, motor con más carga ({engine}), tal como lo cuenta el Administrador de tareas. La ventana de la aplicación lo comparte.",
+      "gpuUnavailable": "La carga de la GPU no está disponible en este sistema.",
+      "fpsTip": "Fotogramas que el escenario dibuja cada segundo, con el límite de la frecuencia de actualización de tu pantalla. El escenario comparte la GPU con el juego, así que dibuja menos fotogramas cuando el juego funciona sin límite de FPS. Una bajada significa que el escenario va a tirones, no el juego."
+    },
+    "toolbar": {
+      "grid": "Mostrar la cuadrícula de alineación",
+      "gridStep": "Paso de la cuadrícula",
+      "snap": "Acoplar: {mode}",
+      "snapTip": "Modo de acople",
+      "smart": "Inteligente",
+      "smartTip": "Acoplar a los bordes y centros de otros overlays",
+      "gridMode": "Cuadrícula",
+      "gridModeTip": "Acoplar al paso de la cuadrícula",
+      "off": "Desactivado",
+      "offTip": "Sin acople (mantén pulsado Alt para evitarlo temporalmente)",
+      "undo": "Deshacer la última transformación (Ctrl+Z)",
+      "redo": "Rehacer (Ctrl+Y)",
+      "dim": "Atenuar el juego detrás de los overlays durante la calibración",
+      "readout": "{canvas} · {count} elem. · {selected} sel.",
+      "tour": "Mostrar la visita guiada del escenario",
+      "plugins": "Plugins en este escenario",
+      "nextCount": "Siguiente · {current}/{total}",
+      "nextTip": "Avanzar a la siguiente etapa de calibración ({combo})",
+      "done": "Listo",
+      "doneTip": "Bloquear los overlays y salir de la calibración ({combo})"
+    },
+    "displays": {
+      "button": "Pantallas que cubre el escenario",
+      "title": "Pantallas del escenario",
+      "hint": "Haz clic en una pantalla para añadirla o quitarla",
+      "main": "Principal",
+      "name": "Pantalla {n}",
+      "covers": "El escenario es un único rectángulo, así que también cubre las pantallas {list}.",
+      "coversOne": "El escenario es un único rectángulo, así que también cubre la pantalla {list}.",
+      "outside": "{count} overlays están en una pantalla fuera del escenario.",
+      "outsideOne": "1 overlay está en una pantalla fuera del escenario.",
+      "note": "Cada pantalla adicional puede reducir los FPS del escenario. FPS máximos del escenario = frecuencia de actualización de la pantalla principal. La selección no debe incluir pantallas renderizadas por GPU distintas. Eso provoca un comportamiento impredecible y, muy probablemente, problemas de rendimiento.",
+      "locked": "{name}. El escenario necesita al menos una pantalla.",
+      "picked": "{name}. En el escenario. Haz clic para quitarla.",
+      "covered": "{name}. Cubierta, porque el escenario es un único rectángulo. Haz clic para añadirla.",
+      "add": "{name}. Haz clic para añadirla al escenario."
+    },
+    "plugins": {
+      "filter": "Filtrar",
+      "stageTip": "Etapa de calibración",
+      "noStageTip": "Sin calibración",
+      "stages": "{count} etapas",
+      "stagesOne": "1 etapa",
+      "offStage": "Fuera",
+      "offStageTip": "En la pantalla {n}, fuera del escenario. Añade la pantalla con el selector de pantallas de la barra de herramientas, o selecciona el overlay y usa los botones de alineación.",
+      "offStageAnyTip": "En una pantalla fuera del escenario. Añade la pantalla con el selector de pantallas de la barra de herramientas, o selecciona el overlay y usa los botones de alineación.",
+      "noOverlays": "Sin overlays",
+      "empty": "No hay nada cargado",
+      "state": {
+        "setup": "preparación",
+        "calibrate": "calibración",
+        "locked": "bloqueado",
+        "interactive": "interactivo",
+        "active": "activo",
+        "pending": "pendiente",
+        "loading": "cargando",
+        "idle": "en espera",
+        "skipped": "omitido",
+        "disabled": "desactivado",
+        "error": "error"
+      }
+    },
+    "inspector": {
+      "frame": "Marco",
+      "deselect": "Anular la selección (Esc)",
+      "position": "Posición",
+      "alignLeft": "Alinear a la izquierda",
+      "alignCenterH": "Centrar horizontalmente",
+      "alignRight": "Alinear a la derecha",
+      "alignTop": "Alinear arriba",
+      "alignCenterV": "Centrar verticalmente",
+      "alignBottom": "Alinear abajo",
+      "rotation": "Rotación",
+      "rotationTip": "Grados en sentido horario alrededor del centro del overlay",
+      "rotate90": "Girar 90° en sentido horario",
+      "flipH": "Voltear horizontalmente",
+      "flipV": "Voltear verticalmente",
+      "layout": "Disposición",
+      "riveSizeTip": "Los overlays de Rive definen el tamaño de su propio lienzo",
+      "lockAspect": "Bloquear proporción",
+      "appearance": "Apariencia",
+      "opacity": "Opacidad",
+      "opacityTip": "Haz doble clic en la barra para volver al 100%"
+    },
+    "notices": {
+      "more": "+{n} más",
+      "hiddenTitle": "Overlays fuera del escenario",
+      "hidden": "{count} overlays están en una pantalla que el escenario no cubre. Pulsa {combo} y añade la pantalla en la barra de herramientas.",
+      "hiddenOne": "1 overlay está en una pantalla que el escenario no cubre. Pulsa {combo} y añade la pantalla en la barra de herramientas."
+    },
+    "overlay": {
+      "loading": "cargando overlay...",
+      "loadError": "error al cargar el overlay: {error}",
+      "riveStopped": "el overlay de rive se detuvo: {error}",
+      "unsupported": "tipo de overlay no compatible: {kind}",
+      "webglLost": "Se perdió el contexto WebGL. El escenario tiene demasiadas vistas WebGL o la GPU se reinició. Recarga los plugins para volver a dibujarlo."
+    }
+  }
+}

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { AnimatePresence, motion } from 'motion-v'
+import { motion } from 'motion-v'
 import { useCreatorStore, type MyProjectRow } from '../../stores/creator'
 import { useI18n } from '../../composables/useI18n'
 import { Dynamics } from '../../composables/useMotion'
 import { eventBus } from '../../events/eventBus'
-import { errorText, formatDate } from '../../utils/registry-api'
+import { errorText, formatDate, formatNumber } from '../../utils/registry-api'
 import HudModule from './HudModule.vue'
 import HudReadout, { type ReadoutCell } from './HudReadout.vue'
 import ProjectIcon from './ProjectIcon.vue'
@@ -73,8 +73,8 @@ const readout = computed<ReadoutCell[]>(() => {
     return [
         { label: t('registry.stat.plugins'), value: pad(o?.plugins) },
         { label: t('registry.stat.live'), value: pad(o?.live) },
-        { label: t('registry.stat.downloads'), value: (o?.downloads ?? 0).toLocaleString() },
-        { label: t('registry.stat.views'), value: (o?.views ?? 0).toLocaleString() },
+        { label: t('registry.stat.downloads'), value: formatNumber(o?.downloads ?? 0) },
+        { label: t('registry.stat.views'), value: formatNumber(o?.views ?? 0) },
         { label: t('registry.stat.awaiting'), value: pad(o?.awaiting), tone: (o?.awaiting ?? 0) > 0 ? 'warn' : undefined },
     ]
 })
@@ -199,81 +199,86 @@ const FILTERS: ('all' | RowKey)[] = ['all', 'live', 'hidden', 'review', 'draft',
                 </button>
             </div>
 
-            <div class="ov-row ov-head">
-                <span>{{ t('registry.col.plugin') }}</span>
-                <span>{{ t('registry.col.status') }}</span>
-                <span>{{ t('registry.col.latest') }}</span>
-                <span class="num">{{ t('registry.col.downloads') }}</span>
-                <span class="num">{{ t('registry.col.views') }}</span>
-                <span class="num">{{ t('registry.col.updated') }}</span>
-                <span />
-                <span />
-            </div>
+            <div class="mp-table-box">
+                <div class="mp-table ov-table">
+                    <div class="mp-sub ov-row ov-head">
+                        <span class="ov-plugin">{{ t('registry.col.plugin') }}</span>
+                        <span class="ov-status">{{ t('registry.col.status') }}</span>
+                        <span class="ov-latest">{{ t('registry.col.latest') }}</span>
+                        <span v-tip="t('registry.col.downloads')" class="ov-downloads num">
+                            <span class="mp-col-text">{{ t('registry.col.downloads') }}</span>
+                            <Icons class="mp-col-icon" kind="download" size="small" />
+                        </span>
+                        <span v-tip="t('registry.col.views')" class="ov-views num">
+                            <span class="mp-col-text">{{ t('registry.col.views') }}</span>
+                            <Icons class="mp-col-icon" kind="views" size="small" />
+                        </span>
+                        <span class="ov-updated num">{{ t('registry.col.updated') }}</span>
+                    </div>
 
-            <div class="ov-scroll mp-scroll">
-                <div v-if="creator.loading && !creator.rows.length" class="mp-empty">{{ t('components.loading') }}</div>
+                    <div class="mp-sub ov-scroll mp-scroll">
+                        <div v-if="creator.loading && !creator.rows.length" class="mp-empty">{{ t('components.loading') }}</div>
 
-                <motion.div
-                    v-else-if="!creator.rows.length"
-                    class="ov-empty"
-                    :initial="{ opacity: 0, scale: 0.96 }"
-                    :animate="{ opacity: 1, scale: 1 }"
-                    :transition="Dynamics.snappy"
-                >
-                    <span class="ov-empty-plinth"><Icons kind="plugin" size="large" /></span>
-                    <span class="ov-empty-title">{{ t('registry.overview.emptyTitle') }}</span>
-                    <p class="ov-empty-body">{{ t('registry.overview.emptyBody') }}</p>
-                    <eButton size="half" :label="t('registry.overview.newPlugin')" @click="emit('create')" />
-                </motion.div>
+                        <motion.div
+                            v-else-if="!creator.rows.length"
+                            class="ov-empty"
+                            :initial="{ opacity: 0, scale: 0.96 }"
+                            :animate="{ opacity: 1, scale: 1 }"
+                            :transition="Dynamics.snappy"
+                        >
+                            <span class="ov-empty-plinth"><Icons kind="plugin" size="large" /></span>
+                            <span class="ov-empty-title">{{ t('registry.overview.emptyTitle') }}</span>
+                            <p class="ov-empty-body">{{ t('registry.overview.emptyBody') }}</p>
+                            <eButton size="half" :label="t('registry.overview.newPlugin')" @click="emit('create')" />
+                        </motion.div>
 
-                <div v-else-if="!rows.length" class="mp-empty">{{ t('appdiscover.noResults') }}</div>
+                        <div v-else-if="!rows.length" class="mp-empty">{{ t('appdiscover.noResults') }}</div>
 
-                <!-- popLayout takes a leaving row out of the flow, so a filter change does not stack both lists. -->
-                <AnimatePresence mode="popLayout">
-                    <motion.div
-                        v-for="(r, i) in rows"
-                        :key="r.project.id"
-                        class="ov-item"
-                        :class="rowKey(r)"
-                        :initial="{ opacity: 0, x: 10 }"
-                        :animate="{ opacity: 1, x: 0 }"
-                        :exit="{ opacity: 0 }"
-                        :transition="{ ...Dynamics.snappy, delay: Math.min(i, 12) * 0.02 }"
-                    >
-                        <div class="ov-row" @click="emit('open', r.project.id)">
-                            <div class="ov-plugin">
-                                <ProjectIcon :icon-key="r.project.icon_key" :name="r.project.name" :size="40" />
-                                <div class="ov-plugin-text">
-                                    <span v-truncate-title class="ov-plugin-name">{{ r.project.name }}</span>
-                                    <span class="ov-plugin-hint">
-                                        <span class="ov-id">{{ r.project.id }}</span>
-                                        <span v-truncate-title class="ov-summary">{{ r.project.summary }}</span>
-                                    </span>
+                        <!-- No exit animation: a row that is out of the flow loses the columns of the table. -->
+                        <motion.div
+                            v-for="(r, i) in rows"
+                            :key="r.project.id"
+                            class="mp-sub ov-item"
+                            :class="rowKey(r)"
+                            :initial="{ opacity: 0, x: 10 }"
+                            :animate="{ opacity: 1, x: 0 }"
+                            :transition="{ ...Dynamics.snappy, delay: Math.min(i, 12) * 0.02 }"
+                        >
+                            <div class="mp-sub ov-row" @click="emit('open', r.project.id)">
+                                <div class="ov-plugin">
+                                    <ProjectIcon :icon-key="r.project.icon_key" :name="r.project.name" :size="40" />
+                                    <div class="ov-plugin-text">
+                                        <span v-truncate-title class="ov-plugin-name">{{ r.project.name }}</span>
+                                        <span class="ov-plugin-hint">
+                                            <span class="ov-id">{{ r.project.id }}</span>
+                                            <span v-truncate-title class="ov-summary">{{ r.project.summary }}</span>
+                                        </span>
+                                    </div>
                                 </div>
+                                <span class="ov-status">
+                                    <StatusChip
+                                        :status="r.project.status === 'approved' ? 'approved' : (r.newest_file?.status ?? r.project.status)"
+                                        :listed="r.project.listed"
+                                        :state="r.project.status === 'approved' ? undefined : r.newest_file?.state"
+                                    />
+                                </span>
+                                <span class="ov-latest">
+                                    <span class="ov-mono">{{ r.newest_file?.version ?? '—' }}</span>
+                                    <ChannelChip v-if="r.newest_file" :channel="r.newest_file.channel" class="ov-latest-chip" />
+                                </span>
+                                <span class="ov-downloads ov-mono num">{{ r.project.downloads ? formatNumber(r.project.downloads) : '—' }}</span>
+                                <span class="ov-views ov-mono num">{{ r.project.views ? formatNumber(r.project.views) : '—' }}</span>
+                                <span class="ov-updated ov-mono num">{{ formatDate(r.project.updated_at) }}</span>
+                                <span class="ov-action" @click.stop>
+                                    <span v-if="actionOf(r).kind === 'queued'" class="ov-queued">{{ actionOf(r).label }}</span>
+                                    <eButton v-else size="half" variant="primary" :label="actionOf(r).label" :system-state="busyId === r.project.id ? 'processing' : 'idle'" @click="run(r)" />
+                                </span>
+                                <span class="ov-menu" @click.stop><eContextMenu :options="menu(r)" placement="bottom" trigger-icon="more" /></span>
                             </div>
-                            <span>
-                                <StatusChip
-                                    :status="r.project.status === 'approved' ? 'approved' : (r.newest_file?.status ?? r.project.status)"
-                                    :listed="r.project.listed"
-                                    :state="r.project.status === 'approved' ? undefined : r.newest_file?.state"
-                                />
-                            </span>
-                            <span class="ov-latest">
-                                <span class="ov-mono">{{ r.newest_file?.version ?? '—' }}</span>
-                                <ChannelChip v-if="r.newest_file" :channel="r.newest_file.channel" class="ov-latest-chip" />
-                            </span>
-                            <span class="ov-mono num">{{ r.project.downloads ? r.project.downloads.toLocaleString() : '—' }}</span>
-                            <span class="ov-mono num">{{ r.project.views ? r.project.views.toLocaleString() : '—' }}</span>
-                            <span class="ov-mono num">{{ formatDate(r.project.updated_at) }}</span>
-                            <span class="ov-action" @click.stop>
-                                <span v-if="actionOf(r).kind === 'queued'" class="ov-queued">{{ actionOf(r).label }}</span>
-                                <eButton v-else size="half" variant="primary" :label="actionOf(r).label" :system-state="busyId === r.project.id ? 'processing' : 'idle'" @click="run(r)" />
-                            </span>
-                            <span @click.stop><eContextMenu :options="menu(r)" placement="bottom" trigger-icon="more" /></span>
-                        </div>
-                        <p v-if="noteFor(r)" class="ov-note">⚠ {{ t('registry.overview.reviewNote') }} · {{ noteFor(r)?.reason ?? t('registry.overview.noReason') }}</p>
-                    </motion.div>
-                </AnimatePresence>
+                            <p v-if="noteFor(r)" class="ov-note">⚠ {{ t('registry.overview.reviewNote') }} · {{ noteFor(r)?.reason ?? t('registry.overview.noReason') }}</p>
+                        </motion.div>
+                    </div>
+                </div>
             </div>
         </HudModule>
 
@@ -443,22 +448,65 @@ const FILTERS: ('all' | RowKey)[] = ['all', 'live', 'hidden', 'review', 'draft',
     color: var(--black-3);
 }
 
+/* Plugin, status, latest, downloads, views, updated, action, menu. */
+.ov-table {
+    grid-template-columns: minmax(140px, 1fr) repeat(6, auto) 32px;
+}
+
 .ov-scroll {
-    flex: 1;
+    align-content: start;
     min-height: 0;
     overflow-y: auto;
     padding-right: var(--space-1);
 }
 
+.ov-scroll > :not(.ov-item) {
+    grid-column: 1 / -1;
+}
+
 .ov-row {
-    display: grid;
-    grid-template-columns:
-        minmax(0, 3fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.8fr)
-        minmax(0, 0.8fr) minmax(0, 0.8fr) 150px 32px;
     align-items: center;
-    gap: var(--space-2);
     padding: var(--space-2);
     cursor: pointer;
+}
+
+/* Two pairs of cells share a column: status and latest version, downloads and views. Icons replace the number labels. */
+@container (max-width: 880px) {
+    .ov-table {
+        grid-template-columns: minmax(140px, 1fr) repeat(4, auto) 32px;
+    }
+
+    .ov-row {
+        row-gap: var(--space-1);
+    }
+
+    .ov-row > * {
+        grid-row: 1 / span 2;
+    }
+
+    .ov-row > .ov-plugin { grid-column: 1; }
+    .ov-row > .ov-status { grid-area: 1 / 2; }
+
+    .ov-row > .ov-latest {
+        grid-area: 2 / 2;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-1);
+    }
+
+    .ov-row > .ov-downloads { grid-area: 1 / 3; }
+    .ov-row > .ov-views { grid-area: 2 / 3; }
+    .ov-row > .ov-updated { grid-column: 4; }
+    .ov-row > .ov-action { grid-column: 5; }
+    .ov-row > .ov-menu { grid-column: 6; }
+
+    .mp-col-text {
+        display: none;
+    }
+
+    .mp-col-icon {
+        display: inline-flex;
+    }
 }
 
 .ov-head {
@@ -534,6 +582,10 @@ const FILTERS: ('all' | RowKey)[] = ['all', 'live', 'hidden', 'review', 'draft',
     text-overflow: ellipsis;
 }
 
+.ov-status {
+    display: flex;
+}
+
 .ov-latest {
     display: flex;
     flex-direction: column;
@@ -566,7 +618,12 @@ const FILTERS: ('all' | RowKey)[] = ['all', 'live', 'hidden', 'review', 'draft',
     color: var(--accent-600);
 }
 
+/* No width of its own, so that a long reason does not widen the columns. */
 .ov-note {
+    grid-column: 1 / -1;
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
     margin: 0;
     padding: 0 var(--space-2) var(--space-2) calc(var(--space-2) + 40px + var(--space-3));
     font-family: var(--font-microcopy);

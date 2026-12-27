@@ -1,0 +1,1668 @@
+{
+  "common": {
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "ok": "OK",
+    "brandName": "FUSE",
+    "launcherName": "ランチャー",
+    "gameName": "WoT:HEAT",
+    "close": "閉じる"
+  },
+  "apptitlebar": {
+    "close": "閉じる",
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "windowControls": "ウィンドウ操作",
+    "updateAvailable": "アップデートがあります - クリックしてダウンロード"
+  },
+  "appnav": {
+    "home": "ホーム",
+    "discover": "探す",
+    "settings": "設定",
+    "plugins": "プラグイン",
+    "about": "アプリ情報",
+    "account": "アカウント"
+  },
+  "apphome": {
+    "gameChanges": {
+      "title": "ゲームの変更",
+      "desc": "プラグインを開いてプリセットを選びます。FUSEは元のファイルを保管しているため、「すべて削除」で元に戻せます。",
+      "choosePreset": "プリセットを選択",
+      "presetCount": "プリセット{count}件",
+      "presetIndex": "{index} / {count}",
+      "plugins": "プラグイン",
+      "source": "ソース",
+      "gameFiles": "ゲームファイル",
+      "withPresets": "プリセットあり{count}件",
+      "inUse": "使用中{count}件",
+      "summary": "{total}件中{used}件を使用中",
+      "packLine": "{file} · プリセット{count}件",
+      "editsLine": "{file} · 編集{count}件",
+      "moreFiles": "他{count}ファイル",
+      "gameRunning": "ゲーム実行中",
+      "gameClosed": "ゲーム終了済み",
+      "writesOnClose": "ゲーム終了時に書き込み",
+      "fileState": {
+        "waits": "ロック中",
+        "changed": "変更済み",
+        "original": "オリジナル",
+        "error": "問題あり"
+      },
+      "arrange": "整列",
+      "fit": "全体表示",
+      "empty": "プリセットのあるプラグインはまだありません。「探す」で見つけてください。",
+      "linkTip": "HEATへドラッグすると、プリセットをゲームに入れます",
+      "unlinkTip": "別のプラグインへドラッグするとリンクを移動し、何もない場所へドラッグするとプリセットを外します",
+      "linkSourceTip": "「プラグイン」へドラッグすると、プリセットをゲームに入れます",
+      "sourcePortTip": "プラグインへドラッグすると、そのプリセットをゲームに入れます",
+      "outputPortTip": "プラグインへドラッグすると、そのプリセットをゲームに入れます",
+      "back": "戻る",
+      "picked": "選択中",
+      "plugin": "プラグイン",
+      "kinds": "種類",
+      "byAuthor": "作者: {author}",
+      "all": "すべて",
+      "noPreset": "プリセットなし",
+      "originalFiles": "元のファイル",
+      "default": "デフォルト",
+      "kind": {
+        "hangar": "格納庫",
+        "world": "ワールド",
+        "prefab": "プレハブ"
+      },
+      "removeAll": "すべて削除",
+      "removedTitle": "ゲームの変更を削除しました",
+      "removedMessage": "FUSEが元のゲームファイルに戻します。",
+      "removedWaitMessage": "ゲームが終了すると、FUSEが元のゲームファイルに戻します。",
+      "removeFailedTitle": "削除できませんでした",
+      "groups": "グループ",
+      "pickedOf": "{picked} / {count} 選択中",
+      "groupRule": "プリセットは各グループにつき1つです。新しく選ぶと、前の選択と置き換わります。",
+      "allGroups": "すべてのグループ",
+      "pickedCount": "{count}件選択中",
+      "otherGroup": "その他のプリセット",
+      "searchPlaceholder": "プリセットとグループを検索",
+      "clearSearch": "検索をクリア",
+      "hitsOf": "{hits} / {count}",
+      "sectionHits": "{count}件中{hits}件",
+      "noMatch": "「{query}」に一致するプリセットはありません。",
+      "removingBadge": "削除中",
+      "blockedBadge": "ブロック中",
+      "swapBadge": "入れ替え",
+      "replaces": "{preset}を置き換えます",
+      "groupsOf": "{picked} / {count} グループ",
+      "presetsPicked": "プリセット{count}件を選択中"
+    },
+    "searchPlaceholder": "プラグインを検索...",
+    "discover": "探す",
+    "filtering": "絞り込み",
+    "refresh": "更新",
+    "updateAll": "すべてアップデート ({count})",
+    "filters": {
+      "all": "すべて",
+      "active": "有効",
+      "disabled": "無効"
+    }
+  },
+  "applaunch": {
+    "launch": "起動",
+    "stop": "停止",
+    "showInExplorer": "エクスプローラーで表示",
+    "versionFallback": "m.m.p",
+    "calibratePrompt": "キャリブレーション",
+    "calibrateHint": "{combo}でロック",
+    "lockedPrompt": "ロック中",
+    "copyObsUrl": "OBSブラウザソースのURLをコピー",
+    "copyObsUrlFor": "このモニターのURLをコピー ({w}x{h})",
+    "obsUrlCopied": "OBSブラウザソースのURLをクリップボードにコピーしました",
+    "autoLockOn": "起動時にオーバーレイをロックします。クリックすると、代わりに起動時にキャリブレーションします",
+    "autoLockOff": "起動時にオーバーレイはキャリブレーションを待ちます。クリックすると自動でロックします",
+    "launchTip": "FUSEを起動し、有効なプラグインを読み込みます",
+    "stopTip": "FUSEを停止し、すべてのプラグインをアンロードします",
+    "notifications": {
+      "fuseDisabledTitle": "ゲーム構成が未完了です",
+      "fuseDisabledMessage": "FUSEの構成が適用されていません",
+      "noGamePathTitle": "ゲームのパスが必要です",
+      "noGamePathMessage": "起動する前に、有効なゲームフォルダーを選択してください。",
+      "portMismatchTitle": "ゲームのデバッガーポートが違います",
+      "portMismatchMessage": "ゲームはポート{filePort}を使用していますが、FUSEは{appPort}を想定しています。ゲーム構成をもう一度適用してください。",
+      "crashedTitle": "FUSEが停止しました",
+      "crashedMessage": "FUSEは終了コード{code}で停止しました。コンソールでログを確認してから、FUSEをもう一度起動してください。",
+      "stalledTitle": "FUSEとの接続が切れました",
+      "stalledMessage": "アプリがFUSEに再接続できません。FUSEを停止してから、もう一度起動してください。"
+    }
+  },
+  "appsettings": {
+    "core": {
+      "title": "基本機能",
+      "platform": "プラットフォーム",
+      "platformDesc": "使用するゲームクライアント",
+      "gameDir": "ゲームクライアントのパス",
+      "gameDirDesc": "ゲームはどこにありますか？",
+      "gameConfig": "ゲーム構成のセットアップ",
+      "gameConfigDesc": "{brandName}の構成を適用"
+    },
+    "sections": {
+      "general": "一般",
+      "qol": "便利機能",
+      "audio": "オーディオ",
+      "advanced": "詳細設定",
+      "privacy": "プライバシーとテレメトリ",
+      "language": "言語",
+      "keybinds": "{brandName}のキー割り当て",
+      "apps": "アプリ"
+    },
+    "apps": {
+      "edge": "タスクバーの位置",
+      "edgeDesc": "タスクバーは、メインのステージ画面のこの端に表示されます",
+      "edgeBottom": "下",
+      "edgeTop": "上",
+      "edgeLeft": "左",
+      "edgeRight": "右",
+      "autoHide": "タスクバーを隠す",
+      "autoHideDesc": "隠したタスクバーは、コンソールが開いている間だけ表示されます。隠さない場合は、カーソルが離れると暗くなり、最大化したウィンドウはタスクバーの分の場所を空けます",
+      "offline": "タスクバーを変更するには{brandName}を起動してください"
+    },
+    "language": {
+      "label": "アプリの言語",
+      "desc": "対応しているプラグインもこの言語を使用します"
+    },
+    "advanced": {
+      "cdpPort": "ゲームのCDPポート",
+      "cdpPortDesc": "{brandName}がゲームとの通信に使うポートです。別のプログラムが使用している場合にのみ変更してください。",
+      "cdpPortMismatch": "ゲーム構成のポートはまだ{port}です。このポートを適用するには、ゲーム構成をオフにしてからオンにしてください。"
+    },
+    "gameConfig": {
+      "changedTitle": "ゲーム構成を変更しました",
+      "nowEnabled": "ゲームのCDPはオンです。",
+      "nowDisabled": "ゲームのCDPはオフです。",
+      "portNow": "ゲームは現在ポート{port}を使用します。"
+    },
+    "hotkeys": {
+      "reloadDesc": "有効なプラグインをすべて再読み込み",
+      "quitDesc": "{brandName}を終了",
+      "calibrateDesc": "キャリブレーションとロックを切り替え",
+      "interactiveDesc": "オーバーレイの操作可否を切り替え",
+      "consoleDesc": "アプリコンソールを開く"
+    },
+    "gameInstallation": {
+      "title": "ゲームのインストール先",
+      "platform": "プラットフォーム",
+      "gameDirectory": "ゲームフォルダーのパス"
+    },
+    "masterSwitch": {
+      "title": "メインスイッチ",
+      "enableFuse": "{brandName}を有効にする",
+      "enable": "有効にする",
+      "disable": "無効にする"
+    },
+    "general": {
+      "title": "一般",
+      "launchAtStartup": "システム起動時にアプリを起動",
+      "startMinimized": "トレイに最小化した状態で起動",
+      "closeMinimizes": "閉じるボタンでトレイに最小化",
+      "checkUpdates": "起動時にアップデートを確認",
+      "discordRpc": "Discordにアクティビティを表示",
+      "fileAssoc": ".fuseファイル形式を登録"
+    },
+    "qol": {
+      "title": "便利機能",
+      "startWithGame": "ゲームと同時にFUSEを起動",
+      "hideOnFocusLoss": "ゲームがアクティブでないときはオーバーレイを隠す",
+      "stagePerfWidget": "ステージのパフォーマンスをステージに表示"
+    },
+    "audio": {
+      "title": "オーディオ",
+      "volume": "プラグインの音量",
+      "muted": "プラグインの音をミュート"
+    },
+    "notifications": {
+      "gameConfigChangedTitle": "ゲーム構成を変更しました",
+      "gameConfigChangedMessage": "変更を反映するには、ゲームを再起動してください。",
+      "invalidPathTitle": "無効なゲームフォルダー",
+      "invalidPathMessage": "選択したフォルダーは、有効なゲームのインストール先ではありません。"
+    },
+    "keybindings": {
+      "title": "FUSEのキー割り当て",
+      "columnAction": "操作",
+      "columnBinding": "割り当て",
+      "rebind": "再割り当て",
+      "latinOnlyTitle": "無効なキー",
+      "latinOnly": "使用できるのはラテン文字のキーのみです",
+      "invalidCombo": "文字、数字、ファンクションキーのいずれかを、単独または修飾キーと組み合わせて使用してください",
+      "latinLayoutHint": "ラテン文字のキーボード配列のみ"
+    },
+    "privacy": {
+      "title": "プライバシーとテレメトリ",
+      "analyticsConsent": "すべてのユーザーのためにFUSEの改善に協力する",
+      "diagnosticsConsent": "診断レポートを送信",
+      "allowApiAccess": "自分のマッチデータへの第三者のAPIアクセスを許可"
+    },
+    "developer": {
+      "title": "開発者",
+      "overlayReload": "オーバーレイのライブリロード",
+      "overlayReloadDesc": "オーバーレイは、プラグインのソースフォルダーからファイルを読み込みます。ファイルを保存すると再読み込みされます。",
+      "sourceDir": "プラグインのソースフォルダー",
+      "sourceDirDesc": "プラグインのフォルダー、またはプラグインのフォルダーをまとめたフォルダー。FUSEは各プラグインをmanifest.jsonで見つけます。",
+      "pluginReload": "プラグインのリロード",
+      "pluginReloadDesc": "プラグインフォルダーに新しいアーカイブが入ると、そのプラグインを再起動します。npm run devと併用してください。",
+      "overlayDevtools": "オーバーレイのDevToolsを開く"
+    }
+  },
+  "appabout": {
+    "wip": "開発中",
+    "launcherVersion": "ランチャーのバージョン",
+    "whatsNew": "新着情報",
+    "tours": "ツアー",
+    "tourLauncher": "ランチャー",
+    "tourLauncherTip": "ランチャーのツアーを今すぐ表示します。",
+    "tourStage": "ステージ",
+    "tourStageTip": "次にステージがキャリブレーションモードになったときに、ステージのツアーを表示します。",
+    "disclaimer": "Heat Fuseは非公式のコミュニティプロジェクトです。Wargamingとの提携関係はなく、Wargamingによる承認や後援も受けていません。",
+    "supportLinks": "サポートとリンク",
+    "linkGithub": "プロジェクトのGitHub",
+    "linkCoffee": "BuyMeACoffee",
+    "linkDiscord": "Discord (DM)",
+    "linkBehance": "作者のBehance",
+    "legal": "法的情報",
+    "linkTerms": "利用条件",
+    "statsTitle": "興味深い統計",
+    "statComponents": "VUEコンポーネント",
+    "statLines": "コードの行数",
+    "statDays": "誕生からの日数",
+    "statPlugins": "公開済みプラグイン",
+    "statDownloads": "マーケットプレイスのダウンロード数",
+    "builtWith": "使用技術",
+    "credits": "UI/UX、ブランディング、開発: AETERNAL",
+    "communityCredits": "コミュニティへの謝辞",
+    "creditTesting": "機能テスト",
+    "creditTranslation": "翻訳",
+    "creditPlugins": "プラグイン開発",
+    "creditFeedback": "フィードバックとバグ報告",
+    "creditRequests": "機能リクエストとアイデア",
+    "creditInspirations": "インスピレーションとアイデア",
+    "creditSpecial": "スペシャルサンクス"
+  },
+  "appdiscover": {
+    "browse": "一覧",
+    "myPlugins": "マイプラグイン",
+    "creation": "作ったものを世界に披露する準備はできましたか？",
+    "searchPlaceholder": "プラグインを検索...",
+    "noResults": "プラグインが見つかりません",
+    "allTags": "すべて",
+    "sorting": "並べ替え",
+    "sort": {
+      "views": "閲覧数",
+      "downloads": "ダウンロード数",
+      "updated": "最終更新",
+      "name": "名前"
+    },
+    "install": "インストール",
+    "installing": "インストール中...",
+    "installed": "インストール済み",
+    "installError": "インストールに失敗しました",
+    "update": "アップデート",
+    "swap": "入れ替え",
+    "signInToInstall": "インストールするにはサインインしてください",
+    "viewDetails": "詳細",
+    "back": "戻る",
+    "by": "作者:",
+    "versions": "バージョン",
+    "noVersions": "公開済みのバージョンはまだありません。",
+    "dependencies": "依存関係",
+    "changelog": "変更履歴",
+    "compatibility": "互換性",
+    "gameVersions": "ゲームバージョン",
+    "fuseVersions": "FUSEバージョン",
+    "optional": "任意",
+    "downloads": "ダウンロード",
+    "views": "閲覧",
+    "publish": "公開",
+    "unpublish": "公開を取り消す",
+    "createProject": "新規プラグイン",
+    "editProject": "編集",
+    "editProjectTip": "プロジェクトの詳細を編集",
+    "deleteProject": "プロジェクトを削除",
+    "editVersion": "バージョンを編集",
+    "deleteVersion": "バージョンを削除",
+    "uploadVersion": "新規バージョン",
+    "myPluginsEmpty": "公開済みのプラグインはまだありません。",
+    "confirmDelete": "削除しますか？",
+    "deleteConfirm": "はい、削除します",
+    "versionType": {
+      "alpha": "アルファ",
+      "beta": "ベータ",
+      "release": "リリース"
+    },
+    "form": {
+      "name": "プラグイン名",
+      "summary": "短い概要",
+      "description": "説明 (markdown)",
+      "versionNumber": "バージョン番号",
+      "versionType": "リリースの種類",
+      "changelog": "変更履歴",
+      "gameVersions": "対応ゲームバージョン",
+      "fuseVersions": "対応FUSEバージョン",
+      "tagsLabel": "タグ",
+      "cancel": "キャンセル",
+      "save": "保存",
+      "upload": "ファイルをアップロード",
+      "noFileSelected": "ファイルが選択されていません",
+      "iconLabel": "アイコン"
+    },
+    "notify": {
+      "projectCreated": "プラグインプロジェクトを作成しました。",
+      "projectUpdated": "プラグインを更新しました。",
+      "versionCreated": "バージョンを作成しました。.fuseファイルをアップロードしてください。",
+      "versionFinalized": "バージョンを公開しました。",
+      "publishedOn": "プラグインは公開されています。",
+      "publishedOff": "プラグインは非表示になっています。"
+    }
+  },
+  "registry": {
+    "pluginId": "プラグインID",
+    "copyTip": "コピー",
+    "copied": "{value}をコピーしました",
+    "updateTo": "{version}にアップデート",
+    "installFailed": "インストールに失敗しました",
+    "account": {
+      "noUsername": "未設定",
+      "usernameTip": "ユーザー名はクリエイタープロフィールの一部です。「探す」>「マイプラグイン」で自分の名前を選択すると編集できます。"
+    },
+    "card": {
+      "by": "作者: {name}",
+      "untitled": "プラグイン名",
+      "noSummary": "プラグインの1行紹介",
+      "new": "新着"
+    },
+    "install": {
+      "install": "インストール",
+      "downloading": "インストール中...",
+      "installed": "インストール済み",
+      "update": "アップデート",
+      "replace": "置き換え",
+      "retry": "再試行"
+    },
+    "notify": {
+      "installed": "インストールしました。FUSEは次回の起動時に読み込みます。",
+      "installedMany": "インストールしました。FUSEは次回の起動時にすべて読み込みます。",
+      "updatedTitle": "プラグイン{count}件をアップデートしました",
+      "installedWithDeps": "依存関係{count}件と一緒にインストールしました。FUSEは次回の起動時に読み込みます。",
+      "alreadyInstalled": "このバージョンとその依存関係はインストール済みです。"
+    },
+    "gate": {
+      "title": {
+        "install": "インストールするにはFUSEを停止",
+        "update": "アップデートするにはFUSEを停止"
+      },
+      "busyTitle": {
+        "install": "インストール中",
+        "update": "アップデート中"
+      },
+      "step": {
+        "stop": "停止",
+        "install": "インストール",
+        "update": "アップデート",
+        "launch": "起動"
+      },
+      "body": "FUSEがプラグインを読み込むのは起動時だけです。\nプラグインのインストールとアップデートは、FUSEがオフのときに行ってください。",
+      "stoppingBody": "FUSEを停止しています。FUSEがオフになると、ダウンロードが始まります。",
+      "installingBody": "FUSEはオフです。現在ダウンロード中です。\nFUSEは次回の起動時にプラグインを読み込みます。",
+      "cancel": "キャンセル",
+      "action": {
+        "install": "停止してインストール",
+        "update": "停止してアップデート"
+      },
+      "stopping": "FUSEを停止中",
+      "progress": {
+        "install": "インストール中 {share}%",
+        "update": "アップデート中 {share}%"
+      }
+    },
+    "confirm": {
+      "kicker": "インストール",
+      "title": "{name}をインストールしますか？",
+      "titleMany": "プラグイン{count}件をアップデートしますか？",
+      "installs": "インストールするもの",
+      "alsoInstalls": "一緒にインストールするもの (必須)",
+      "kept": "インストール済み",
+      "worksWith": "連携可能 (任意、インストールされません)",
+      "blocked": "インストールできません",
+      "gameWarning": "一部のファイルには、ゲームバージョン{version}への対応が示されていません。それでも動作する場合があります。",
+      "total": "{count}ファイル · {size}",
+      "install": "すべてインストール",
+      "reason": {
+        "incompatible": "互換性がありません。先に削除してください。",
+        "file_unavailable": "ファイルを利用できません。",
+        "dependency_unavailable": "この依存関係には公開済みのファイルがありません。",
+        "pin_conflict": "2つのプラグインが異なるバージョンを必要としています。",
+        "error": "エラー"
+      }
+    },
+    "stat": {
+      "downloads": "ダウンロード数",
+      "views": "閲覧数",
+      "versions": "バージョン",
+      "latest": "最新",
+      "updated": "更新日",
+      "projects": "プロジェクト",
+      "joined": "参加日",
+      "plugins": "プラグイン",
+      "live": "公開中",
+      "awaiting": "あなたの対応待ち"
+    },
+    "page": {
+      "noDescription": "クリエイターは説明を追加していません。",
+      "requires": "必要なもの",
+      "noRequirements": "依存関係はありません。",
+      "worksWith": "連携可能",
+      "incompatible": "互換性なし",
+      "usedBy": "これを使用するプラグイン · {count}"
+    },
+    "col": {
+      "plugin": "プラグイン",
+      "status": "ステータス",
+      "latest": "最新",
+      "version": "バージョン",
+      "channel": "チャンネル",
+      "game": "ゲーム",
+      "fuse": "FUSE",
+      "size": "サイズ",
+      "downloads": "ダウンロード数",
+      "views": "閲覧数",
+      "updated": "更新日",
+      "released": "公開日"
+    },
+    "channel": {
+      "release": "リリース",
+      "beta": "ベータ",
+      "alpha": "アルファ"
+    },
+    "channelHint": {
+      "release": "すべての人向けの安定版ビルドです。",
+      "beta": "機能はすべて揃っています。まだバグがある可能性があります。",
+      "alpha": "テスター向けの初期ビルドです。互換性を損なう変更が入ることがあります。"
+    },
+    "pluginType": {
+      "runtime": "Runtime",
+      "override": "Override",
+      "hybrid": "ハイブリッド (RuntimeとOverrideの機能)"
+    },
+    "pluginTypeHint": {
+      "runtime": "Runtime型のFUSEプラグイン",
+      "override": "Override型のFUSEプラグイン",
+      "hybrid": "ハイブリッド型のFUSEプラグイン"
+    },
+    "relation": {
+      "required": "必須",
+      "optional": "任意",
+      "incompatible": "互換性なし"
+    },
+    "status": {
+      "live": "公開中",
+      "hidden": "非表示",
+      "review": "審査中",
+      "changes": "要修正",
+      "draft": "下書き",
+      "withdrawn": "取り下げ済み",
+      "checking": "確認中",
+      "invalid": "無効"
+    },
+    "compat": {
+      "gameTip": "対応ゲームバージョン: {list}",
+      "gameNone": "対応ゲームバージョンの指定なし",
+      "fuseTip": "FUSE {version}以降が必要",
+      "fuseNone": "FUSEの最低バージョンの指定なし",
+      "gameUnknown": "お使いのゲームバージョン{version}への対応が示されていません。それでも動作する場合があります",
+      "gameIncompatible": "ゲームファイルが変更されました: 作者によるプラグインのアップデートが必要です",
+      "fuseIncompatible": "FUSE {version}以降が必要です。現在は{current}です",
+      "type": {
+        "runtime": "Runtime",
+        "override": "Override",
+        "hybrid": "ハイブリッド"
+      },
+      "typeTip": {
+        "runtime": "FUSE内で動作します",
+        "override": "ゲームのアセットを上書きします",
+        "hybrid": "FUSE内で動作し、ゲームのアセットを上書きします"
+      }
+    },
+    "creator": {
+      "kicker": "クリエイター",
+      "empty": "このクリエイターが掲載しているプラグインはありません。"
+    },
+    "slug": {
+      "ok": "使用できます",
+      "format": "a-z、0-9、ハイフンで3～64文字",
+      "reserved": "予約語です",
+      "taken": "使用済みです",
+      "checking": "確認中..."
+    },
+    "md": {
+      "write": "編集",
+      "preview": "プレビュー",
+      "bold": "太字",
+      "italic": "斜体",
+      "code": "コード",
+      "list": "リスト",
+      "color": "文字色。クリックした後に16進数の値を入力します。",
+      "underline": "下線",
+      "strike": "取り消し線",
+      "center": "中央揃え",
+      "image": "画像またはクリップ (.webm、.mp4)。同じ行に置くと横に並びます。改行するたびに新しい段が始まります。クリップは無音でループ再生されます。"
+    },
+    "gameVersions": {
+      "add": "バージョンを追加",
+      "hint": "候補のバージョンです。X.Y.ZまたはX.Y.Z.W形式の値ならどれでも使用できます。",
+      "yours": "お使いのゲームバージョン"
+    },
+    "icon": {
+      "title": "アイコン",
+      "none": "アイコンなし。「探す」には名前の最初の文字が表示されます。",
+      "set": "「探す」にこのアイコンが表示されます。",
+      "rules": "PNG、JPG、GIF、WebP · 最大2 MB · 最大2048 × 2048",
+      "upload": "アイコンをアップロード",
+      "replace": "アイコンを置き換え",
+      "remove": "アイコンを削除"
+    },
+    "listing": {
+      "name": "名前",
+      "nameHint": "ゲーム名や、pluginやmodのような単語は入れないでください",
+      "slug": "スラッグ",
+      "slugHint": "名前から作成 · a-z、0-9、ハイフン",
+      "summary": "概要",
+      "summaryHint": "1行です。「探す」では名前の下に表示されます。",
+      "description": "説明",
+      "tags": "タグ",
+      "tagsCount": "{count} / 3",
+      "previewKicker": "プレビュー · 「探す」のカード",
+      "previewHint": "入力に合わせて更新されます。",
+      "saved": "掲載情報を保存しました。"
+    },
+    "build": {
+      "package": "パッケージ",
+      "drop": "ここに.fuseファイルをドロップするか、クリックして選択してください",
+      "dropRules": ".fuseパッケージ · あなたのファイルサイズ上限が適用されます",
+      "inspecting": "読み取り中",
+      "uploading": "アップロード中",
+      "checking": "確認中",
+      "verified": "検証済み",
+      "invalid": "無効",
+      "failed": "失敗",
+      "replace": "ファイルを置き換え",
+      "fromManifest": "マニフェストから読み取り",
+      "requires": "必要なもの",
+      "gameVersions": "ゲームバージョン",
+      "changelog": "変更履歴",
+      "channel": "チャンネル",
+      "pluginType": "プラグインの種類",
+      "typeFromManifest": "マニフェスト",
+      "typeDiffers": "マニフェストには別の種類が宣言されています。選択を確認してください。",
+      "typeLocked": "ファイルが審査に入ると、種類は変更できなくなります。"
+    },
+    "dep": {
+      "title": "依存関係",
+      "rows": "{count}行",
+      "empty": "依存関係はありません。このプラグインに必要なプラグインを追加してください。",
+      "anyVersion": "すべてのバージョン",
+      "add": "依存関係を追加",
+      "addTitle": "依存関係を追加",
+      "fromManifest": "マニフェストから追加",
+      "remove": "削除",
+      "project": "プロジェクト",
+      "projectHint": "プロジェクトID、スラッグ、または名前",
+      "projectSub": "行に保存されるのはプロジェクトIDです。名前は表示用です。",
+      "version": "バージョン",
+      "relation": "関係",
+      "duplicate": "このプロジェクトはすでにリストにあります。",
+      "uncovered": "マニフェストには{ids}が必要です。これを指す「必須」の行がありません。",
+      "relationHint": {
+        "required": "このプラグインと一緒にインストールされます。ランタイムに必要です。",
+        "optional": "このプラグインと連携します。プレイヤーは必要に応じてインストールします。",
+        "incompatible": "そのプラグインがインストールされている間は、インストールをブロックします。"
+      }
+    },
+    "wizard": {
+      "step": {
+        "listing": "掲載情報",
+        "build": "ビルド",
+        "review": "確認"
+      },
+      "stepHint": {
+        "listing": "名前、概要、アイコン、タグ",
+        "build": ".fuseパッケージをアップロード",
+        "review": "確認して提出"
+      },
+      "stepOf": "ステップ {n} / {total}",
+      "ready": "提出できます",
+      "next": "次へ: {step}",
+      "saveDraft": "下書きを保存",
+      "submit": "審査に提出",
+      "draftSaved": "下書きを保存しました。",
+      "submitted": "審査に提出しました。",
+      "errorTitle": "保存されていません",
+      "previewAfter": "承認後、プレイヤーにはこのように表示されます。",
+      "version": "バージョン{version}",
+      "file": "ファイル",
+      "checksum": "チェックサム",
+      "beforeSubmit": "提出する前に",
+      "required": "必須",
+      "optional": "任意",
+      "setUsername": "ユーザー名を設定",
+      "whatNext": "この後の流れ",
+      "next1": "モデレーターがプラグインを確認します。",
+      "next2": "「マイプラグイン」のステータスが「公開中」または「要修正」に変わります。",
+      "next3": "準備ができたら、「探す」での「掲載中」をオンにします。",
+      "check": {
+        "listing": "名前と概要",
+        "tags": "1つ以上のタグ",
+        "icon": "アイコン",
+        "package": "パッケージの検証済み",
+        "dependencies": "マニフェストの依存関係に「必須」の行がある",
+        "changelog": "変更履歴",
+        "username": "クリエイターのユーザー名"
+      }
+    },
+    "overview": {
+      "noUsername": "ユーザー名なし",
+      "editProfile": "プロフィールを編集",
+      "newPlugin": "新規プラグイン",
+      "console": "クリエイターコンソール",
+      "projects": "プロジェクト",
+      "shown": "{shown} / {total}",
+      "usernameBanner": "公開する前にユーザー名を設定してください。プレイヤーはあなたのプラグインでそれを目にします。",
+      "search": "自分のプラグインを検索",
+      "reviewNote": "審査メモ",
+      "noReason": "モデレーターは理由を示していません。",
+      "emptyTitle": "プラグインはまだありません",
+      "emptyBody": "掲載情報を作成し、.fuseパッケージをアップロードして審査に提出してください。",
+      "filter": {
+        "all": "すべて",
+        "live": "公開中",
+        "hidden": "非表示",
+        "review": "審査中",
+        "draft": "下書き",
+        "changes": "要修正"
+      },
+      "sort": {
+        "action": "要対応",
+        "updated": "更新日",
+        "downloads": "ダウンロード数",
+        "name": "名前"
+      }
+    },
+    "action": {
+      "fix": "問題を修正",
+      "submit": "審査に提出",
+      "resubmit": "再提出",
+      "publish": "公開",
+      "version": "新規バージョン",
+      "upload": "ビルドをアップロード",
+      "queued": "順番待ち · {date}"
+    },
+    "menu": {
+      "open": "開く",
+      "listing": "掲載情報を編集",
+      "copyId": "プロジェクトIDをコピー",
+      "copyRef": "参照をコピー",
+      "discover": "「探す」で見る",
+      "hide": "「探す」で非表示にする",
+      "publish": "「探す」に表示する",
+      "delete": "プロジェクトを削除",
+      "edit": "バージョンを編集",
+      "withdraw": "取り下げる",
+      "cancelReview": "審査をキャンセル",
+      "deleteFile": "ファイルを削除",
+      "deleteFileConfirm": "バージョン{version}を削除しますか？"
+    },
+    "deleteProject": {
+      "title": "プロジェクトを削除",
+      "body": "{name}とその下書きの状態を削除します。この操作は元に戻せません",
+      "prompt": "確認のためスラッグを入力してください",
+      "hold": "長押しして削除",
+      "hold1": "長押し",
+      "hold2": "そのまま長押し",
+      "hold3": "削除中",
+      "deleted": "{name}を削除しました。",
+      "failed": "削除されませんでした"
+    },
+    "project": {
+      "vis": {
+        "label": "探す",
+        "listed": "掲載中",
+        "hidden": "非表示",
+        "locked": "未承認",
+        "tip": {
+          "listed": "「探す」に掲載中です。クリックすると非表示になります。リンクとインストールは引き続き機能します。",
+          "hidden": "「探す」では非表示です。クリックすると掲載します。",
+          "locked": "最初の承認後に、プラグインを掲載できます。"
+        }
+      },
+      "viewInDiscover": "「探す」で見る",
+      "listingTab": "掲載情報",
+      "upload": "バージョンをアップロード",
+      "latest": "最新",
+      "noFiles": "バージョンはまだありません。.fuseパッケージをアップロードしてください。"
+    },
+    "version": {
+      "saved": "バージョンを保存しました。"
+    },
+    "profile": {
+      "title": "プロフィール",
+      "kicker": "公開プロフィール",
+      "picture": "プロフィール画像",
+      "upload": "アップロード",
+      "remove": "削除",
+      "rules": "PNG、JPG、GIF · 最大2 MB · 最大2048 × 2048",
+      "imageBusy": "画像を確認中...",
+      "username": "ユーザー名",
+      "usernameHint": "重複不可、大文字と小文字の区別なし · 英字、数字、_",
+      "bio": "自己紹介",
+      "bioHint": "プレイヤーにあなたを紹介する短い文章です。",
+      "public": "プレイヤーは「探す」とFUSE APIでこのプロフィールを見られます。",
+      "limits": "アップロードの上限",
+      "maxFile": "最大ファイルサイズ",
+      "storage": "ストレージ",
+      "storageOf": "{used} / {quota}",
+      "limitsNote": "モデレーターはこれらの上限を引き上げられます。取り下げたファイルもリンクが有効なままなので、容量に含まれます。",
+      "previewCreator": "クリエイターページ",
+      "previewLine": "プロジェクト{projects}件 · ダウンロード{downloads}回 · 参加日 {joined}",
+      "unsaved": "未保存の変更があります",
+      "allSaved": "すべての変更を保存しました",
+      "discard": "破棄",
+      "save": "変更を保存",
+      "saved": "プロフィールを保存しました。",
+      "name": {
+        "ok": "使用できます",
+        "format": "英字、数字、_で3～24文字",
+        "taken": "使用済みです",
+        "checking": "確認中..."
+      }
+    },
+    "error": {
+      "not_authenticated": "先にサインインしてください。",
+      "banned": "お使いのアカウントではアップロードできません。",
+      "rate_limited": "リクエストが多すぎます。1分お待ちください。",
+      "not_found": "見つかりません。",
+      "forbidden": "このプロジェクトの所有者ではありません。",
+      "slug_taken": "別のプロジェクトがこのスラッグを使用しています。",
+      "slug_format": "スラッグにはa-z、0-9、ハイフンを使い、3～64文字にしてください。",
+      "slug_reserved": "このスラッグは予約語です。",
+      "plugin_id_locked": "承認後にプラグインIDを変更することはできません。",
+      "file_locked": "承認済みのファイルは変更できません。",
+      "username_format": "ユーザー名には英字、数字、_を使い、3～24文字にしてください。",
+      "username_taken": "別のクリエイターがこのユーザー名を使用しています。",
+      "username_required": "先にプロフィールでユーザー名を設定してください。",
+      "bio_length": "自己紹介が160文字を超えています。",
+      "name_length": "名前は2～64文字にしてください。",
+      "summary_length": "概要が120文字を超えています。",
+      "summary_required": "概要を追加してください。",
+      "tags_required": "タグを1つ以上追加してください。",
+      "too_many_tags": "タグは3つ以下にしてください。",
+      "game_version_format": "ゲームバージョンはX.Y.ZまたはX.Y.Z.W形式です。",
+      "dependency_unpublished": "公開済みのファイルがない依存関係があります。",
+      "dependency_not_found": "依存関係のプロジェクトが存在しません。",
+      "dependency_file_invalid": "固定したファイルは、そのプロジェクトの公開済みファイルではありません。",
+      "dependency_cycle": "「必須」の依存関係がこのプラグインに戻って循環しています。",
+      "self_dependency": "プラグインを自分自身に依存させることはできません。",
+      "duplicate_dependency": "同じプロジェクトがリストに2回あります。",
+      "too_many_dependencies": "依存関係は32件以下にしてください。",
+      "file_not_ready": "パッケージの確認が完了していません。",
+      "file_unavailable": "ファイルを利用できません。",
+      "file_too_large": "ファイルが、あなたのファイルサイズ上限を超えています。",
+      "quota_exceeded": "アップロードがストレージの割り当て容量を超えます。",
+      "duplicate_file": "まったく同じファイルがすでにレジストリにあります。",
+      "duplicate_file_own": "まったく同じファイルがすでに{project} (バージョン{version}) にあります。そちらで削除するか、別のビルドをアップロードしてください。",
+      "upload_expired": "アップロードリンクの有効期限が切れました。ファイルをもう一度アップロードしてください。",
+      "project_published": "公開済みのプロジェクトは削除できません。代わりに非表示にしてください。",
+      "project_in_use": "他のプラグインがこのプロジェクトに依存しています。",
+      "file_in_use": "他のプラグインがこのファイルを固定しています。",
+      "hash_mismatch": "アップロードされたデータがチェックサムと一致しません。",
+      "package_invalid": "ファイルは有効な.fuseパッケージではありません。",
+      "plugin_id_invalid": "マニフェストのplugin_idがないか、無効です。",
+      "plugin_id_mismatch": "マニフェストのplugin_idが、このプロジェクトのものと異なります。",
+      "plugin_id_taken": "このplugin_idは別のプロジェクトのものです。",
+      "version_invalid": "マニフェストのバージョンがないか、無効です。",
+      "version_exists": "このプロジェクトには、すでにこのバージョンがあります。",
+      "path_unsafe": "パッケージに安全でないファイルパスが含まれています。",
+      "entry_encrypted": "パッケージに暗号化されたエントリが含まれています。",
+      "zip_bomb": "パッケージの展開後のサイズが安全ではありません。",
+      "manifest_missing": "パッケージにmanifest.jsonがありません。",
+      "manifest_ambiguous": "パッケージにmanifest.jsonが複数あります。",
+      "manifest_too_large": "manifest.jsonが大きすぎます。",
+      "manifest_invalid": "manifest.jsonは有効なJSONではありません。",
+      "entry_missing": "マニフェストにentryもoverrideの部分もありません。",
+      "plugin_type_invalid": "プラグインの種類が無効です。",
+      "plugin_type_locked": "ファイルが審査に入った後は、プラグインの種類を変更できません。",
+      "plugin_type_mismatch": "このパッケージはゲームファイルを変更します。種類に「Override」または「ハイブリッド」を選んでください。",
+      "game_versions_required": "ゲームファイルを変更するプラグインには、ゲームバージョンが1つ以上必要です。",
+      "min_host_version_invalid": "マニフェストのmin_host_versionが無効です。",
+      "min_host_version_missing": "Overrideまたはハイブリッドのマニフェストにはmin_host_versionが必要です。",
+      "game_versions_missing": "Overrideまたはハイブリッドのマニフェストにはgame_versionsが必要です。",
+      "game_versions_invalid": "マニフェストのgame_versionsは、X.Y.ZまたはX.Y.Z.W形式のバージョンのリストにしてください。",
+      "preset_kind_invalid": "各overrideプリセットにはkindが必要です: hangar、world、prefabのいずれか。",
+      "preset_default_ambiguous": "\"default\": trueを指定できるoverrideプリセットは、各グループにつき1つだけです。",
+      "preset_group_unknown": "各overrideプリセットのグループは、一意のidでoverride.groupsに含まれている必要があります。",
+      "compression_unsupported": "パッケージが対応していない圧縮形式を使用しています。",
+      "processing_timeout": "確認に時間がかかりすぎています。結果を見るには、後でバージョンを開いてください。",
+      "image_type": "PNG、JPG、GIF、WebPのいずれかを使用してください。",
+      "image_size": "画像が2 MBを超えています。",
+      "image_unreadable": "画像を読み取れません。",
+      "image_type_mismatch": "ファイル形式が内容と一致しません。",
+      "image_dimensions": "画像が2048 × 2048を超えています。",
+      "image_timeout": "画像の確認に時間がかかりすぎています。もう一度お試しください。",
+      "not_a_package": ".fuseファイルを選択してください。",
+      "checksum_mismatch": "ダウンロードしたファイルがチェックサムと一致しません。何もインストールされていません。",
+      "size_mismatch": "ダウンロードしたファイルのサイズが正しくありません。何もインストールされていません。",
+      "download_failed": "ダウンロードに失敗しました。接続を確認してください。",
+      "upload_failed": "アップロードに失敗しました。接続を確認してください。",
+      "dependency_unavailable": "公開済みのファイルがない依存関係があります。",
+      "pin_conflict": "2つのプラグインが、1つの依存関係の異なるバージョンを必要としています。"
+    }
+  },
+  "appwelcome": {
+    "tagline": "",
+    "getStarted": "始める"
+  },
+  "appauth": {
+    "signIn": "サインイン",
+    "signUp": "登録",
+    "welcomeBack": "おかえりなさい",
+    "signUpPrompt": "アカウントを作成",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "forgotPassword": "パスワードをお忘れですか？",
+    "passwordMustInclude": "パスワードの条件:",
+    "passwordMinLength": "6文字以上",
+    "passwordUppercase": "大文字を1つ以上",
+    "passwordNumber": "数字を1つ以上",
+    "passwordSpecial": "特殊文字を1つ以上",
+    "otpTitle": "メールを確認してください",
+    "otpSubtext1": "6桁のコードをメールで送信しました。",
+    "otpSubtext2": "アカウントを認証するため、下に入力してください。",
+    "otpSending": "メールを送信中...",
+    "otpSent": "メールを送信しました",
+    "otpDelivered": "メールが届きました",
+    "otpBounced": "メールが届きませんでした",
+    "resendCode": "コードを再送信",
+    "forgotPasswordTitle": "パスワードをリセット",
+    "forgotPasswordSubtext": "メールアドレスを入力すると、リセット用のリンクをお送りします。",
+    "forgotPasswordSend": "リセット用リンクを送信",
+    "forgotPasswordSentTitle": "受信トレイを確認してください",
+    "forgotPasswordSentSubtext": "パスワードのリセット用リンクをメールで送信しました。",
+    "logIn": "ログイン",
+    "skipForNow": "今はスキップ",
+    "noAccount": "アカウントをお持ちでないですか？",
+    "createOne": "作成する",
+    "haveAccount": "FUSEアカウントをすでにお持ちですか？",
+    "logInLink": "ログイン",
+    "signInWithGoogle": "Googleでサインイン",
+    "signInWithWargaming": "Wargamingでサインイン",
+    "signUpWithGoogle": "Googleで登録",
+    "signUpWithWargaming": "Wargamingで登録",
+    "providerUnavailable": "近日公開",
+    "or": "または",
+    "emailLabel": "メールアドレス",
+    "passwordLabel": "パスワード",
+    "edit": "編集",
+    "forgot": "お忘れですか？",
+    "back": "戻る",
+    "backToLogIn": "ログインに戻る",
+    "backToSignUp": "登録に戻る",
+    "welcomeToFuse": "FUSEへようこそ",
+    "createAccount": "アカウントを作成",
+    "recoveryTitleLine1": "ママはいつも言ってた",
+    "recoveryTitleLine2": "あなたは特別だって",
+    "recoveryBody": "登録に使用したメールアドレスを入力すると、ワンタイムパスワードをお送りします",
+    "verifyEmail": "メールアドレスを確認",
+    "telemetryConsent": "すべてのユーザーのためにFUSEの改善に協力する",
+    "diagnosticsConsent": "診断レポートを送信",
+    "legalSignIn": "<tos>利用規約</tos>と<privacy>プライバシーポリシー</privacy>。",
+    "legalSignUp": "アカウントを作成すると、\n<tos>利用規約</tos>と<privacy>プライバシーポリシー</privacy>に同意したことになります。",
+    "termsOfService": "利用規約",
+    "privacyPolicy": "プライバシーポリシー",
+    "legalDeclined": "アカウントを使用するには、利用規約に同意してください。現在はサインアウトしています。",
+    "legalSaveFailed": "FUSEは回答を保存できませんでした。接続を確認して、もう一度お試しください。",
+    "emailRequired": "続けるにはメールアドレスを入力してください",
+    "recoveryUnknownEmail": "そのメールアドレスのアカウントは見つかりませんでした"
+  },
+  "resetPassword": {
+    "title": "新しいパスワードを設定",
+    "subtitle": "アカウントには強力なパスワードを選んでください。",
+    "newPassword": "新しいパスワード",
+    "confirmPassword": "パスワードの確認",
+    "passwordMismatch": "パスワードが一致しません",
+    "submit": "パスワードを更新",
+    "cancel": "キャンセル"
+  },
+  "appaccount": {
+    "title": "アカウント",
+    "account": "アカウント",
+    "profileInfo": "プロフィール",
+    "profileInfoDesc": "アカウントの情報です。",
+    "emailAddress": "メールアドレス",
+    "creationDate": "登録日",
+    "deviceManagement": "デバイス",
+    "deviceManagementDesc": "アカウントにサインインしているデバイスを管理します。",
+    "authSecurity": "セキュリティ",
+    "authSecurityDesc": "アカウントのセキュリティ設定を管理します。",
+    "changePassword": "パスワードを変更",
+    "signOutAll": "すべてのデバイスからサインアウト",
+    "signOutAllHeader": "すべてのデバイスからサインアウトしますか？",
+    "signOutAllDesc": "すべてのデバイスのすべてのセッションが終了します。",
+    "currentDevice": "このデバイス",
+    "lastActive": "最終アクティブ",
+    "unknown": "不明",
+    "revoke": "削除",
+    "copied": "コピーしました！",
+    "copy": "コピー",
+    "username": "ユーザー名",
+    "usernamePlaceholder": "ユーザー名を設定",
+    "usernameUnsaved": "ユーザー名の変更が保存されていません",
+    "usernameSave": "保存",
+    "dangerZone": "危険な操作",
+    "dangerZoneDesc": "永続的で、元に戻せない操作です。",
+    "deleteAccount": "アカウントを削除",
+    "deleteAccountDesc": "アカウントと関連するすべてのデータを完全に削除します。",
+    "deleteAccountConfirmTitle": "この操作は元に戻せません。",
+    "deleteAccountConfirmDesc": "アカウント、デバイス、すべてのデータが完全に削除されます。",
+    "deleteAccountConfirm": "自分のアカウントを削除",
+    "deleteAccountCancel": "キャンセル",
+    "apiAccess": "APIアクセス",
+    "apiAccessDesc": "あなたのマッチデータへの第三者のAPIアクセスを管理します。",
+    "apiAccessOptIn": "APIアクセスを許可",
+    "apiAccessOptInDesc": "有効にすると、外部アプリケーションがあなたのマッチのセッションとサンプルをAPI経由で照会できます。",
+    "apiKeyLabel": "キーの名前",
+    "apiKeyLabelPlaceholder": "例: 自分のDiscordボット",
+    "apiKeyMint": "キーを作成",
+    "apiKeyCreated": "APIキーを作成しました",
+    "apiKeyCreatedDesc": "今すぐこのキーをコピーしてください。後から再取得することはできません。",
+    "apiKeyRevoke": "失効させる",
+    "apiKeyRevokeTip": "このAPIキーを失効させます",
+    "signOutAllTip": "すべてのデバイスからサインアウトします"
+  },
+  "components": {
+    "loading": "読み込み中...",
+    "error": "問題が発生しました",
+    "button": {
+      "processing": "処理中",
+      "success": "完了",
+      "error": "失敗",
+      "confirm": "実行しますか？"
+    },
+    "status": {
+      "none": "なし",
+      "initializing": "初期化中",
+      "connecting": "接続中",
+      "running": "実行中",
+      "error": "エラー"
+    },
+    "notification": {
+      "defaultTitle": "通知",
+      "dependencyErrorTitle": "依存関係エラー",
+      "dependencyErrorMessage": "\"{plugin}\"をスキップしました - \"{dependency}\"が必要です。不足している依存関係をインストールして、FUSEを再起動してください。",
+      "dismiss": "閉じる"
+    },
+    "dirSelector": {
+      "placeholder": "フォルダーを選択..."
+    },
+    "select": {
+      "search": "検索",
+      "noMatches": "一致なし"
+    },
+    "pluginList": {
+      "columnPlugin": "プラグイン",
+      "columnVersion": "バージョン",
+      "columnStatus": "ステータス",
+      "columnActions": "操作",
+      "emptyNoPlugins": "プラグインが見つかりません",
+      "emptyNoMatch": "一致するプラグインはありません"
+    },
+    "plugin": {
+      "by": "作者:",
+      "status": {
+        "active": "有効",
+        "error": "エラー",
+        "pending": "待機中",
+        "loading": "読み込み中",
+        "skipped": "スキップ",
+        "disabled": "無効",
+        "idle": "アプリと一緒に起動"
+      },
+      "menu": {
+        "settings": "設定",
+        "settingsBlocked": {
+          "fuseOff": "設定を変更するには、FUSEをオンにしてください。",
+          "disabled": "設定を変更するには、プラグインをオンにしてください。",
+          "starting": "プラグインを起動しています。実行が始まると設定を開けます。",
+          "error": "プラグインがエラーで停止しました。再び実行されると設定を開けます。",
+          "skipped": "FUSEがこのプラグインを起動しなかったため、設定は利用できません。",
+          "idle": "設定を変更するには、プラグインのアプリを開いてください。",
+          "noSettings": "このプラグインには設定がありません。"
+        },
+        "keybinds": "キー割り当て",
+        "gameChanges": "ゲームの変更",
+        "permissions": "権限",
+        "permissionsBlocked": {
+          "fuseOff": "権限を変更するには、FUSEをオンにしてください。",
+          "none": "このプラグインは権限を求めていません。"
+        },
+        "showInExplorer": "エクスプローラーで表示",
+        "delete": "削除"
+      },
+      "reloadWarningTitle": "再読み込みが必要です",
+      "reloadWarningMessage": "Ctrl+Rで再読み込みするかFUSEを再起動するまで、プラグインの変更が反映されない場合があります。",
+      "delete": {
+        "title": "プラグインを削除",
+        "dependents": "次回の起動時にスキップ",
+        "via": "{name}経由",
+        "alone": "このプラグインを必要とするプラグインは他にありません",
+        "stops": "FUSEが再起動すると、有効なプラグインは停止します",
+        "failed": "FUSEはファイルを移動できませんでした。",
+        "count": "プラグイン{count}件",
+        "countOne": "プラグイン1件",
+        "hold1": "長押し",
+        "hold2": "そのまま長押し",
+        "hold3": "削除中"
+      },
+      "tabBlocked": "プラグインが再び実行されるまで利用できません。",
+      "config": {
+        "tab": "設定",
+        "empty": "このプラグインには設定がありません。",
+        "footer": "保存すると、実行中のプラグインに変更が送信されます",
+        "count": "設定{count}件",
+        "countOne": "設定1件"
+      },
+      "keybinds": {
+        "tab": "キー割り当て",
+        "empty": "このプラグインにはキー割り当てがありません。",
+        "press": "新しいキーを押してください",
+        "notSet": "未設定",
+        "hold": "キーを押し続けてください。修飾キー1つだけでも使えます。",
+        "footer": "行をクリックしてキーを設定 · 保存するとプラグインに送信されます",
+        "capturing": "新しいキーを押してください · Escで中止",
+        "count": "キー割り当て{count}件",
+        "countOne": "キー割り当て1件"
+      },
+      "permissions": {
+        "tab": "権限",
+        "change": "クリックして変更します。",
+        "changeShort": "変更",
+        "coreOnly": "この権限はコアプラグインだけに与えられます。変更はできません。",
+        "startFuse": "権限を変更するには、FUSEをオンにしてください。",
+        "waiting": "ステージのカードに回答してください · FUSEはカードでの回答だけを保存します",
+        "waitingShort": "回答待ち",
+        "footer": "行をクリックすると、ステージにカードが開きます · 変更できるのはカードだけです",
+        "says": "{plugin}からの説明",
+        "denied": "拒否{count}件",
+        "allowed": "{count}/{total} 許可",
+        "group": {
+          "dangerous": "同意が必要",
+          "normal": "デフォルトでオン",
+          "core": "FUSE専用"
+        },
+        "state": {
+          "granted": "許可",
+          "denied": "拒否",
+          "prompt": "未回答",
+          "undeclared": "利用不可"
+        }
+      },
+      "overrides": {
+        "tab": "ゲームの変更",
+        "presets": "プリセット",
+        "footer": "プリセットは各グループにつき1つ · FUSEはゲームの終了中に選択内容を書き込みます",
+        "footerSingle": "プリセットは一度に1つ · FUSEはゲームの終了中に選択内容を書き込みます",
+        "startFuse": "プリセットを選ぶには、FUSEをオンにしてください。",
+        "waitingConsent": "続けるには、ステージの権限カードに回答してください。",
+        "pickFailed": "FUSEはプリセットを選択しませんでした: {reason}",
+        "notifyApplyTitle": "適用するにはゲームを再起動してください",
+        "notifyRemoveTitle": "削除するにはゲームを再起動してください",
+        "notifyMessage": "ゲームが終了すると、FUSEが{plugins}のためにゲームファイルを変更します。変更は次回のゲーム起動時に反映されます。",
+        "short": {
+          "unknown": "FUSEオフ",
+          "none": "プリセットなし",
+          "pluginOff": "プラグインオフ",
+          "waitGame": "ゲームを再起動",
+          "applying": "適用中",
+          "applied": "適用済み",
+          "inGame": "ゲームに反映中",
+          "removeWait": "ゲームを再起動",
+          "removing": "削除中",
+          "outdated": "要アップデート",
+          "failed": "未適用"
+        },
+        "text": {
+          "unknown": "ゲームファイルの状態を確認、変更するには、FUSEをオンにしてください。",
+          "none": "ゲームは自身のファイルを使用しています。",
+          "pluginOff": "{preset}をゲームに入れるには、プラグインをオンにしてください。",
+          "waitGame": "ゲームが終了すると、FUSEが{preset}をゲームファイルに書き込みます。次回のゲーム起動時に反映されます。",
+          "applying": "FUSEが{preset}をゲームファイルに書き込んでいます。",
+          "applied": "{preset}はゲームファイルに入っています。ゲームを起動すると反映されます。",
+          "inGame": "{preset}はゲームに入っています。",
+          "removeWait": "ゲームが終了すると、FUSEがゲームファイルから変更を取り除きます。次回のゲーム起動時に元のファイルに戻ります。",
+          "removing": "FUSEがゲームファイルから変更を取り除いています。",
+          "outdated": "ゲームファイルが変更されたため、{preset}には作者によるアップデートが必要です。",
+          "failed": "FUSEは{preset}をゲームに入れられません。"
+        }
+      }
+    },
+    "updateProgress": {
+      "updating": "アップデート中",
+      "installing": "プラグインをインストール中",
+      "installingMany": "{count}ファイルをインストール中",
+      "notifFoundTitle": "アップデートが見つかりました",
+      "notifFoundMessage": "v{version}をダウンロードできます",
+      "notifDownloadingTitle": "アップデートをダウンロード中",
+      "notifDownloadingMessage": "何もクラッシュしないよう祈っています...",
+      "notifReadyTitle": "アップデートの準備ができました",
+      "notifReadyMessage": "適用のため再起動しています...",
+      "notifErrorTitle": "アップデートに失敗しました"
+    },
+    "releaseNotes": {
+      "title": "リリースノート",
+      "version": "v{version}",
+      "loading": "リリースノートを読み込み中...",
+      "empty": "このバージョンのリリースノートはありません。",
+      "viewOnline": "リリースノートを見る",
+      "close": "閉じる"
+    },
+    "contextMenu": {
+      "more": "その他のオプション"
+    },
+    "console": {
+      "searchPlaceholder": "ログを検索...",
+      "clear": "クリア",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "copyTip": "表示中の行をコピー",
+      "copiedMessage": "ログ{count}行をクリップボードにコピーしました。",
+      "empty": "ログを受信するにはランタイムを起動してください",
+      "filters": {
+        "all": "すべて",
+        "error": "エラー",
+        "warn": "警告",
+        "info": "情報"
+      }
+    }
+  },
+  "apponboarding": {
+    "titleStage1": "さあ、始めましょう",
+    "titleStage2": "あと少しです",
+    "titleStage3": "準備完了です！",
+    "subtitle": "FUSEの構成",
+    "platformTitle": "プラットフォーム",
+    "platformDescription": "使用するゲームクライアント",
+    "pathTitle": "ゲームクライアントのパス",
+    "pathDescription": "ゲームはどこにありますか？",
+    "pathPlaceholder": "フォルダーを選択",
+    "pathTipSteam": "1. SteamライブラリでHEATを右クリックします。\n2. **管理 > ローカルファイルを閲覧**を選択します。\n3. アドレスバーからパスをコピーします。\n4. この設定をクリックし、開いたウィンドウにパスを貼り付けます。",
+    "pathTipWgc": "1. Wargaming Game CenterでHEATを開きます。\n2. **ゲーム設定 > フォルダに表示**を選択します。\n3. アドレスバーからパスをコピーします。\n4. この設定をクリックし、開いたウィンドウにパスを貼り付けます。",
+    "goBack": "戻る",
+    "next": "次へ",
+    "finish": "完了",
+    "success": "構成に成功しました",
+    "pathInvalid": "そのフォルダーはHEATのインストール先ではないようです",
+    "configTitle": "ゲーム構成",
+    "configDescription": "HEATをFUSE用に準備",
+    "applying": "構成を適用中...",
+    "applyFailed": "構成を適用できませんでした",
+    "retry": "再試行",
+    "skipForNow": "今はスキップ"
+  },
+  "ftue": {
+    "skip": "スキップ",
+    "start": "開始",
+    "back": "戻る",
+    "next": "次へ",
+    "done": "完了",
+    "skipHold1": "長押し",
+    "skipHold2": "本当に？",
+    "skipHold3": "わかりました",
+    "sample": "DEMO"
+  },
+  "apptour": {
+    "welcome": {
+      "title": "FUSEへようこそ",
+      "body": "FUSEは、WoT:HEAT向けのMODランタイムです。ここではMODを**プラグイン**と呼びます。プラグインはHUDを変え、オーバーレイを追加し、新しいツールを提供します。\n*このツアーでは、ランチャーの主な部分を約2分で紹介します。*"
+    },
+    "nav": {
+      "title": "ナビゲーション",
+      "body": "サイドバーから**ホーム**、**探す**、**設定**、**アプリ情報**に移動できます。\nアカウントは一番下にあります。"
+    },
+    "plugins": {
+      "title": "あなたのプラグイン",
+      "body": "各プラグインは、独自のファイルと設定を持つ独立したコードです。\nプラグインのオンとオフはここで切り替えます。FUSEの実行中に設定を変更するには、プラグインのメニュー*(3つの点のアイコン)*を開き、**設定**を選びます。"
+    },
+    "pluginTypes": {
+      "title": "プラグインの種類",
+      "body": "プラグインは、オーバーレイを追加したり、ゲーム内UIを変えたり、ツールやデータを提供したりします。\n**ライブラリ**は他のプラグインに共有コードを提供するため、それらのプラグインはライブラリに依存します。*たとえば、HEATStatsにはAccessors、FUSE UI、Canvas UIが必要です。*\n依存関係がインストールされていない場合、FUSEはそのプラグインをスキップしてお知らせします。"
+    },
+    "search": {
+      "title": "プラグインを見つける",
+      "body": "インストール済みのプラグインを名前で検索します。\n**探す**を押すとマーケットプレイスが開き、新しいプラグインを入手できます。"
+    },
+    "views": {
+      "title": "表示の切り替え",
+      "body": "**プラグイン**、**FUSEのファイル**、**コンソール**のライブログを切り替えます。"
+    },
+    "discover": {
+      "title": "マーケットプレイス",
+      "body": "FUSEはコミュニティのプロジェクトです。マーケットプレイスのプラグインはコミュニティの人々が作り、それぞれの作者が自分のプラグインを管理しています。\n**一覧**には、公開済みのすべてのプロジェクトが表示されます。"
+    },
+    "discoverTools": {
+      "title": "マーケットプレイスを検索",
+      "body": "名前で検索し、検索タグや並び順のフィルターを適用できます。\nプロジェクトページを開くと、詳細、バージョン、作者による説明が見られます。*プラグインに依存関係が必要な場合は、たいてい説明に書かれています。*"
+    },
+    "account": {
+      "title": "アカウント",
+      "body": "ここでサインインするか、アカウントを作成します。\nアカウントがあれば、「探す」の**マイプラグイン**タブで自分のプラグインを公開し、クリエイタープロフィールを編集できます。*プラグインのインストールにアカウントは必要ありません。*"
+    },
+    "settings": {
+      "title": "基本設定",
+      "body": "セットアップで最も重要な部分です。\nFUSEがゲーム内で動作するには、この**3つの設定**が必要です。"
+    },
+    "platform": {
+      "title": "プラットフォーム",
+      "body": "プレイに使うクライアントを選びます: **Steam**または**Wargaming Game Center**。"
+    },
+    "gameDir": {
+      "title": "ゲームフォルダー",
+      "body": "ゲームがインストールされているフォルダーを選択します。\nFUSEはゲームファイルを読み取り、このフォルダーに構成を適用します。"
+    },
+    "gameConfig": {
+      "title": "ゲーム構成",
+      "body": "FUSEの構成をゲームに適用します。\nゲームのアップデートでこの構成は通常リセットされるため、**ゲームをアップデートするたびに適用し直してください**。構成がない場合は、ステータスに表示されます。"
+    },
+    "keybinds": {
+      "title": "{brandName}のキー割り当て",
+      "body": "これらのキーはFUSEの実行中に使えます。以下がデフォルトで、どのキーもここで変更できます。\n`Ctrl+L`: **キャリブレーション** (オーバーレイの移動とサイズ変更) と**ロック** (その場に固定) を切り替えます。\n`Ctrl+I`: **インタラクティブ**モード。オーバーレイがクリックとキー入力を受け取ります。\n`Ctrl+R`: 有効なプラグインを再読み込みします。`Ctrl+P`: FUSEを終了します。"
+    },
+    "launch": {
+      "title": "起動",
+      "body": "セットアップが完了したら、**起動**でFUSEが始まり、有効なプラグインが読み込まれます。\nパネルには、FUSE、ランチャー、ゲームのバージョンも表示されます。"
+    },
+    "about": {
+      "title": "アプリ情報",
+      "body": "ランチャーのバージョンと新着情報を確認できます。\nこのツアーは、いつでもここからもう一度始められます。"
+    }
+  },
+  "stagetour": {
+    "unlock": {
+      "title": "ステージツアー",
+      "body": "FUSEがオーバーレイをロックしたため、クリックはゲームに届きます。\n`{lock}`を押すと、**キャリブレーションモード**が開いてツアーが始まります。その後ツアーをスキップするには、`Esc`を長押しします。"
+    },
+    "welcome": {
+      "title": "FUSEステージへようこそ",
+      "body": "FUSEはここで、ゲームの上にオーバーレイを描画します。\n今は**キャリブレーションモード**です。各オーバーレイを画面の好きな場所に置いてください。*このツアーではDEMOオーバーレイを使い、最後にFUSEが取り除きます。*"
+    },
+    "overlay": {
+      "title": "オーバーレイ",
+      "body": "1つの枠が1つのオーバーレイです。\n**DEMO**の枠をドラッグすると移動します。角を引っ張るとサイズが変わります。\n枠は互いに吸着します。吸着を止めるには、ドラッグ中に`Alt`を押し続けます。"
+    },
+    "info": {
+      "title": "情報タブ",
+      "body": "各枠の上のタブには、プラグイン名とキャリブレーションの段階が表示されます。\n各プラグインは独自のプロセスで動作するため、FUSEはRAM、GPU、CPUの使用量を測定して表示できます。**インタラクティブ**バッジは、オーバーレイがインタラクティブモードに対応していることを示します。"
+    },
+    "perms": {
+      "title": "FUSEの権限モデル",
+      "body": "**権限はあなたを守り、主導権をあなたに残します。**プラグインが得るのは宣言したアクセスだけで、リスクのあるものはあなたが決めます。\n各プラグインは、権限とその必要な理由を一覧にしています。通常の権限はデフォルトでオンです。ネットワークアクセスのような危険な権限は、まずカードであなたの回答を求めます。鍵をクリックすると確認できます。\n*実際のプラグインでは、権限をクリックすると回答を変更できます。権限がないと、プラグインの一部の機能が使えなくなることがあります。*"
+    },
+    "inspector": {
+      "title": "インスペクター",
+      "body": "選択した枠の正確な位置、サイズ、回転、不透明度をここで設定します。\nその下に、プラグインが独自の設定を追加することがあります: *アプリにあるものと同じ設定です。*"
+    },
+    "toolbar": {
+      "title": "ツールバー",
+      "body": "**グリッド**を表示し、その間隔を設定します。枠の**吸着**先を選びます: 他の枠、グリッド、または吸着なし。\n`Ctrl+Z`と`Ctrl+Y`で元に戻す、やり直すができます。枠を見やすくするために、ゲームを暗くできます。"
+    },
+    "plugins": {
+      "title": "ステージ上のプラグイン",
+      "body": "このリストには、各プラグインとその状態、オーバーレイが表示されます。\nリストのオーバーレイをクリックすると、その枠が選択されます。枠が光り、その枠の**インスペクター**が開きます。"
+    },
+    "done": {
+      "title": "オーバーレイのロック",
+      "body": "**完了**または`{lock}`で、オーバーレイをロックしてキャリブレーションモードを閉じます。ロックしたオーバーレイはクリックを受け取りません。\nキャリブレーションが複数段階必要なプラグインもあります。その場合、最後の段階まではこのボタンに**次へ**と表示されます。"
+    },
+    "interactive": {
+      "title": "インタラクティブモード",
+      "body": "ボタンや入力欄のあるオーバーレイもあります。**インタラクティブモード**では、枠がクリックを受け取ります。\n`{interactive}`を押して試してみてください。"
+    },
+    "click": {
+      "title": "試してみましょう",
+      "body": "**DEMO**の枠にあるボタンをクリックしてください。クリックはオーバーレイに届きます。"
+    },
+    "apps": {
+      "title": "アプリ",
+      "body": "一部のプラグインは**アプリ**です。ウィンドウで開き、インタラクティブモードなしでクリックを受け取るツールです。\n**タスクバー**には、ピン留めしたアプリと開いているアプリが表示され、最初のボタンでコンソールが開きます。カーソルが離れるとタスクバーは暗くなり、クリックはゲームに届きます。\n`{console}`を押すと、どこからでもコンソールを開けます。"
+    },
+    "leave": {
+      "title": "ゲームに戻る",
+      "body": "`{interactive}`を押すと、インタラクティブモードを終了します。オーバーレイはロックされ、クリックを通すようになります。\n`{lock}`を押すと、キャリブレーションモードに戻ってツアーを終えられます。"
+    },
+    "help": {
+      "title": "ツアー",
+      "body": "ここをクリックすると、いつでもこのツアーをもう一度見られます。",
+      "setupBody": "ここをクリックすると、いつでもこのツアーをもう一度見られます。\n**次は、プラグインのセットアップです。**ツアーが終わると、FUSEはプラグインを1つずつ起動します。プラグインは、最初にカードで権限を求めることがあります。\nオーバーレイの位置決めが必要なプラグインは、キャリブレーションモードで開きます。オーバーレイを動かしてから、`{lock}`を押してください。"
+    },
+    "demo": {
+      "name": "DEMO",
+      "count": "カウント: {n}",
+      "networkReason": "デモ用のサンプルデータを取得します。",
+      "storageReason": "クリック数を保存します。"
+    }
+  },
+  "stageapps": {
+    "window": {
+      "minimize": "最小化",
+      "maximize": "最大化",
+      "restore": "元に戻す",
+      "close": "閉じる",
+      "loading": "読み込み中",
+      "starting": "起動中",
+      "stoppedTitle": "アプリが停止しました",
+      "stoppedNote": "{plugin}が終了しました。ウィンドウの位置はそのままです。",
+      "restart": "再起動",
+      "loadError": "ビューを読み込めませんでした: {error}"
+    },
+    "taskbar": {
+      "startTip": "コンソールを開く ({combo})",
+      "showDesktop": "デスクトップを表示",
+      "open": "開く",
+      "show": "表示",
+      "newWindow": "新しいウィンドウを開く",
+      "pin": "タスクバーにピン留めする",
+      "unpin": "タスクバーからピン留めを外す",
+      "closeAll": "すべてのウィンドウを閉じる",
+      "quit": "アプリを終了"
+    },
+    "console": {
+      "placeholder": "アプリを検索",
+      "favorites": "お気に入り",
+      "suggestions": "おすすめ",
+      "all": "すべてのアプリ",
+      "results": "検索結果 · {n}",
+      "type": "アプリ",
+      "noMatchTitle": "「{query}」に一致するアプリはありません",
+      "noMatchNote": "検索対象は、名前、エイリアス、プラグインID、キーワードです。",
+      "noAppsTitle": "アプリはまだありません",
+      "noAppsNote": "アプリを含むプラグインを入れると、ここに追加されます。マーケットプレイスで見つけてください。",
+      "hint": "↑↓ 選択   ESC 閉じる",
+      "openApp": "アプリを開く",
+      "actions": "操作"
+    },
+    "actions": {
+      "open": "アプリを開く",
+      "newWindow": "新しいウィンドウを開く",
+      "addFavorite": "お気に入りに追加",
+      "removeFavorite": "お気に入りから削除",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "pin": "タスクバーにピン留めする",
+      "unpin": "タスクバーからピン留めを外す",
+      "closeAll": "すべてのウィンドウを閉じる",
+      "quit": "アプリを終了",
+      "configure": "コマンドを設定…",
+      "filter": "操作を検索"
+    },
+    "configure": {
+      "title": "コマンドを設定",
+      "settings": "コマンド設定を開く",
+      "setHotkey": "ホットキーを設定…",
+      "setAlias": "エイリアスを設定…",
+      "record": "キーの組み合わせを押してください",
+      "recordHint": "BACKSPACEで削除 · ESCでキャンセル",
+      "aliasPlaceholder": "エイリアス",
+      "aliasHint": "英字、数字、-で1～24文字  ·  ENTERで保存",
+      "hotkeyTaken": "{owner}が使用中です",
+      "hotkeyInvalid": "キーの組み合わせではありません",
+      "aliasTaken": "{owner}がこのエイリアスを使用しています",
+      "aliasInvalid": "英字、数字、-で1～24文字にしてください"
+    }
+  },
+  "appfiles": {
+    "modified": "更新日時",
+    "empty": "フォルダーは空です",
+    "unavailable": "ファイルブラウザーを利用できません",
+    "binary": "バイナリファイルのため、プレビューできません"
+  },
+  "applegal": {
+    "accept": "同意する",
+    "reject": "同意しない",
+    "effective": "{date}発効",
+    "licenseKicker": "ライセンス + フェアプレイ規則",
+    "tosKicker": "アカウント + マーケットプレイス",
+    "privacyKicker": "FUSEによるデータの取り扱い"
+  },
+  "tray": {
+    "show": "表示",
+    "quit": "終了"
+  },
+  "controls": {
+    "unsaved": "保存されていない変更があります",
+    "reset": "リセット",
+    "resetDefault": "デフォルトに戻す",
+    "pickColor": "画面から色を取得",
+    "unbound": "未設定"
+  },
+  "hotkeys": {
+    "reload": "プラグインをホットリロード",
+    "quit": "FUSEを終了",
+    "calibrate": "キャリブレーション/ロックの切り替え",
+    "interactive": "インタラクティブの切り替え"
+  },
+  "connection": {
+    "fuseOff": "FUSEはオフです",
+    "runtimeError": "ランタイムがエラーを返しました"
+  },
+  "autherror": {
+    "unknown": "不明なエラー",
+    "credentials": "ログイン情報が正しくありません",
+    "emailNotConfirmed": "メールアドレスが確認されていません",
+    "emailTaken": "このメールアドレスのアカウントは既に存在します",
+    "emailInvalid": "このメールアドレスは無効です",
+    "weakPassword": "このパスワードは弱すぎます",
+    "samePassword": "新しいパスワードは古いパスワードと異なるものにしてください",
+    "expired": "コードまたはリンクの有効期限が切れているか、無効です",
+    "rateLimit": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+    "offline": "FUSEがサーバーに接続できません。接続を確認して、もう一度お試しください。",
+    "sendReset": "リセット用メールを送信できませんでした",
+    "recoveryInvalid": "復旧リンクが無効です。もう一度お試しください。",
+    "recoveryFailed": "復旧リンクを処理できませんでした。もう一度お試しください。",
+    "deleteAccount": "アカウントを削除できませんでした",
+    "updatePassword": "パスワードを更新できませんでした",
+    "invalidCode": "コードが無効です",
+    "resendCode": "コードを再送信できませんでした",
+    "restore": "セッションを復元できませんでした",
+    "deviceLimit": "デバイス数の上限に達しました。先に別のデバイスを削除してください。",
+    "removeDevice": "デバイスを削除できませんでした",
+    "noDevices": "デバイスが見つかりません。"
+  },
+  "consent": {
+    "request": "リクエスト",
+    "wants": "次の使用許可を求めています：",
+    "changeLead": "このプラグインが使用できるものを変更します。",
+    "why": "{author}が許可を求める理由",
+    "whyUnknown": "作者が許可を求める理由",
+    "deny": "拒否",
+    "allow": "許可",
+    "cardLabel": "{name}の権限"
+  },
+  "permissionscopes": {
+    "network": {
+      "label": "ネットワーク",
+      "description": "インターネットと、このPC上のローカルサービスに接続します。"
+    },
+    "audio": {
+      "label": "サウンド",
+      "description": "自身のファイルの音を再生します。"
+    },
+    "storage": {
+      "label": "ローカルストレージ",
+      "description": "自身のデータをこのPCに保存します。"
+    },
+    "files": {
+      "label": "自身のファイル",
+      "description": "自身のファイルをこのPCのフォルダーに保存します。"
+    },
+    "game_files": {
+      "label": "ゲームファイル",
+      "description": "このPCにあるゲームのファイルとリプレイを読み取ります。"
+    },
+    "game_overrides": {
+      "label": "ゲームファイルの変更",
+      "description": "このPCのゲームファイルを変更します。FUSEはゲームが閉じているときに変更を書き込みます。プラグインをオフにすると、変更を元に戻します。"
+    },
+    "processes": {
+      "label": "プログラムの起動",
+      "description": "このPCでプログラムとバックグラウンドスレッドを起動します。起動したプログラムやスレッドは、FUSEの制限の外で動作する場合があります。"
+    },
+    "secrets": {
+      "label": "機密情報",
+      "description": "サインイントークンなどの暗号化された値を保存します。"
+    },
+    "language": {
+      "label": "アプリの言語",
+      "description": "FUSEアプリに設定されている言語を確認します。"
+    },
+    "game_config": {
+      "label": "ゲームへの接続",
+      "description": "ゲームのデバッガーポートと、ゲームがFUSE用に設定されているかどうかを確認します。"
+    },
+    "game": {
+      "label": "ゲームのインターフェース",
+      "description": "ゲームのインターフェース内でスクリプトを実行します。"
+    }
+  },
+  "stageui": {
+    "info": {
+      "interactive": "インタラクティブ",
+      "stageTip": "キャリブレーションの段階 {current}/{total}。{combo}で次に進み、最後の段階の後にロックします。",
+      "interactiveTip": "FUSEのインタラクティブモード（{combo}）でクリックと入力を受け取ります。",
+      "storageTip": "このプラグインがこのPCのディスクで使用している容量です。アンインストールすると解放されます。",
+      "storageLimitTip": "このプラグインがこのPCのディスクで使用している容量です。1つのプラグインの上限は{limit}です。アンインストールすると解放されます。",
+      "ramTip": "このプラグインのプロセスが使用するプライベートメモリです。オーバーレイの描画分はステージ側に計上されます。",
+      "ramSelfTip": "このプラグインのプロセスが自己申告するメモリです。オーバーレイの描画分はステージ側に計上されます。",
+      "cpuTip": "全CPUコアのうち、このプラグインのプロセスが使用する割合です。FUSEへの応答時間は{ping} msです。",
+      "cpuSelfTip": "全CPUコアのうち、このプラグインのプロセスが使用する割合です（自己申告）。FUSEへの応答時間は{ping} msです。",
+      "permsTip": "{total}件中{allowed}件の権限を許可しています。",
+      "undeclared": "未申告",
+      "coreOnly": "コアプラグイン専用です。変更できません。",
+      "allow": "クリックして許可します。"
+    },
+    "state": {
+      "calibrate": "キャリブレーション {n}",
+      "interactive": "インタラクティブ",
+      "locked": "ロック中"
+    },
+    "perf": {
+      "name": "ステージ",
+      "calibrateTip": "キャリブレーションの段階 {n}。オーバーレイを移動したり、サイズを変更したりできます。{combo}で次に進み、最後の段階の後にロックします。",
+      "interactiveTip": "オーバーレイがクリックと入力を受け取ります。{combo}でロックに戻ります。",
+      "lockedTip": "オーバーレイはロックされ、クリックはゲームに渡されます。{lock}でキャリブレーション、{interactive}でインタラクティブになります。",
+      "cpuTip": "全CPUコアに対する割合です。ステージのレンダラー {renderer}、GPUプロセス {gpu}。",
+      "ramTip": "プライベートメモリです。ステージのレンダラー {renderer}、GPUプロセス {gpu}。GPUプロセスはアプリのウィンドウと共有しています。",
+      "gpuTip": "GPUプロセスで最も負荷の高いエンジン（{engine}）の値で、タスクマネージャーと同じ計算方法です。アプリのウィンドウと共有しています。",
+      "gpuUnavailable": "このシステムではGPU負荷を取得できません。",
+      "fpsTip": "ステージが1秒間に描画するフレーム数で、画面のリフレッシュレートが上限です。ステージはゲームとGPUを共有するため、ゲームがFPS制限なしで動作していると描画フレーム数が減ります。値の低下は、ゲームではなくステージがカクついていることを意味します。"
+    },
+    "toolbar": {
+      "grid": "整列グリッドを表示",
+      "gridStep": "グリッドの間隔",
+      "snap": "吸着：{mode}",
+      "snapTip": "吸着モード",
+      "smart": "スマート",
+      "smartTip": "他のオーバーレイの端と中心に吸着します",
+      "gridMode": "グリッド",
+      "gridModeTip": "グリッドの間隔に吸着します",
+      "off": "オフ",
+      "offTip": "吸着しません（Altを押している間は一時的に吸着を無効にできます）",
+      "undo": "最後の変形を元に戻す（Ctrl+Z）",
+      "redo": "やり直す（Ctrl+Y）",
+      "dim": "キャリブレーション中、オーバーレイの背後のゲームを暗くする",
+      "readout": "{canvas} · 要素 {count} · 選択 {selected}",
+      "tour": "ステージのツアーを表示",
+      "plugins": "このステージのプラグイン",
+      "nextCount": "次へ · {current}/{total}",
+      "nextTip": "キャリブレーションの次の段階に進む（{combo}）",
+      "done": "完了",
+      "doneTip": "オーバーレイをロックしてキャリブレーションを終了する（{combo}）"
+    },
+    "displays": {
+      "button": "ステージが覆う画面",
+      "title": "ステージの画面",
+      "hint": "画面をクリックして追加または削除します",
+      "main": "メイン",
+      "name": "画面 {n}",
+      "covers": "ステージは1つの長方形なので、画面 {list} も覆います。",
+      "coversOne": "ステージは1つの長方形なので、画面 {list} も覆います。",
+      "outside": "{count}個のオーバーレイがステージ外の画面にあります。",
+      "outsideOne": "1個のオーバーレイがステージ外の画面にあります。",
+      "note": "画面を追加するたびに、ステージのFPSが下がる可能性があります。ステージの最大FPS = メイン画面のリフレッシュレート。異なるGPUで描画される画面を同時に選択しないでください。予測できない動作になり、高い確率でパフォーマンスの問題が発生します。",
+      "locked": "{name}。ステージには少なくとも1つの画面が必要です。",
+      "picked": "{name}。ステージに含まれています。クリックすると削除します。",
+      "covered": "{name}。ステージが1つの長方形であるため、覆われています。クリックすると追加します。",
+      "add": "{name}。クリックするとステージに追加します。"
+    },
+    "plugins": {
+      "filter": "絞り込み",
+      "stageTip": "キャリブレーションの段階",
+      "noStageTip": "キャリブレーションなし",
+      "stages": "{count}段階",
+      "stagesOne": "1段階",
+      "offStage": "ステージ外",
+      "offStageTip": "ステージ外の画面 {n} にあります。ツールバーの画面選択で画面を追加するか、オーバーレイを選択して整列ボタンを使用してください。",
+      "offStageAnyTip": "ステージ外の画面にあります。ツールバーの画面選択で画面を追加するか、オーバーレイを選択して整列ボタンを使用してください。",
+      "noOverlays": "オーバーレイなし",
+      "empty": "何も読み込まれていません",
+      "state": {
+        "setup": "準備中",
+        "calibrate": "キャリブレーション",
+        "locked": "ロック中",
+        "interactive": "インタラクティブ",
+        "active": "アクティブ",
+        "pending": "保留中",
+        "loading": "読み込み中",
+        "idle": "待機中",
+        "skipped": "スキップ",
+        "disabled": "無効",
+        "error": "エラー"
+      }
+    },
+    "inspector": {
+      "frame": "枠",
+      "deselect": "選択を解除（Esc）",
+      "position": "位置",
+      "alignLeft": "左揃え",
+      "alignCenterH": "水平方向の中央揃え",
+      "alignRight": "右揃え",
+      "alignTop": "上揃え",
+      "alignCenterV": "垂直方向の中央揃え",
+      "alignBottom": "下揃え",
+      "rotation": "回転",
+      "rotationTip": "オーバーレイの中心を軸とした時計回りの角度",
+      "rotate90": "時計回りに90°回転",
+      "flipH": "左右に反転",
+      "flipV": "上下に反転",
+      "layout": "レイアウト",
+      "riveSizeTip": "Riveオーバーレイは自身のキャンバスのサイズを自分で決めます",
+      "lockAspect": "縦横比を固定",
+      "appearance": "外観",
+      "opacity": "不透明度",
+      "opacityTip": "バーをダブルクリックすると100%に戻ります"
+    },
+    "notices": {
+      "more": "他{n}件",
+      "hiddenTitle": "ステージ外のオーバーレイ",
+      "hidden": "{count}個のオーバーレイが、ステージが覆っていない画面にあります。{combo}を押してから、ツールバーで画面を追加してください。",
+      "hiddenOne": "1個のオーバーレイが、ステージが覆っていない画面にあります。{combo}を押してから、ツールバーで画面を追加してください。"
+    },
+    "overlay": {
+      "loading": "オーバーレイを読み込み中...",
+      "loadError": "オーバーレイの読み込みエラー：{error}",
+      "riveStopped": "Riveオーバーレイが停止しました：{error}",
+      "unsupported": "対応していないオーバーレイの種類：{kind}",
+      "webglLost": "WebGLコンテキストが失われました。ステージのWebGLビューが多すぎるか、GPUがリセットされました。もう一度描画するには、プラグインを再読み込みしてください。"
+    }
+  }
+}

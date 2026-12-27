@@ -5,6 +5,9 @@ import StageNotice from "./StageNotice.vue";
 import { Dynamics } from "../../composables/useMotion";
 import { queuedCount, removeNotification, visibleNotifications } from "../notifications";
 import { sendNotificationDismissed } from "../overlayClient";
+import { useI18n } from "../../composables/useI18n";
+
+const { t } = useI18n();
 
 // A centre-anchored horizontal mask: it opens from a vertical line to full width and
 // reveals the card rather than scaling it.
@@ -44,7 +47,7 @@ function close(id: string): void {
         :exit="{ clipPath: CLOSED }"
         :transition="Dynamics.quick"
       >
-        +{{ queuedCount }} more
+        {{ t("stageui.notices.more", { n: queuedCount }) }}
       </motion.div>
     </AnimatePresence>
   </div>

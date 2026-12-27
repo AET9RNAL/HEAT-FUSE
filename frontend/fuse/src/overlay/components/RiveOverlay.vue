@@ -3,6 +3,9 @@ import { computed, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { RiveOverlayController, type OverlayInput } from "../rive";
 import { overlayBus, assetBase, overlayShown } from "../overlayClient";
 import type { OverlayDescriptor } from "../types";
+import { useI18n } from "../../composables/useI18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{ descriptor: OverlayDescriptor }>();
 const shown = computed(() => overlayShown(props.descriptor));
@@ -87,7 +90,7 @@ onBeforeUnmount(() => {
 
 <template>
   <canvas v-show="!failure" ref="canvas" :width="descriptor.size.w" :height="descriptor.size.h" class="rive-canvas" />
-  <div v-if="failure" class="load-error">rive overlay stopped: {{ failure }}</div>
+  <div v-if="failure" class="load-error">{{ t("stageui.overlay.riveStopped", { error: failure }) }}</div>
 </template>
 
 <style scoped>

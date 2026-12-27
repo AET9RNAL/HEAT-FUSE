@@ -23,7 +23,7 @@ const tone = computed(() => ({
 </script>
 
 <template>
-    <span class="mp-chip" :class="tone">◆ {{ t(`registry.status.${key}`) }}</span>
+    <span class="mp-chip" :class="tone"><span v-truncate-title class="mp-chip-text">◆ {{ t(`registry.status.${key}`) }}</span></span>
 </template>
 
 <style scoped src="./mp.css"></style>

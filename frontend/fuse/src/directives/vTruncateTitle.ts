@@ -1,5 +1,5 @@
 import type { Directive } from 'vue'
-import { hideTip, scheduleTip } from './vTip'
+import { hideTip, releaseTip, scheduleTip } from './vTip'
 
 type TruncateEl = HTMLElement & { _truncateCleanup?: () => void }
 
@@ -20,7 +20,7 @@ const vTruncateTitle: Directive<TruncateEl> = {
   },
   unmounted(el) {
     el._truncateCleanup?.()
-    hideTip()
+    releaseTip(el)
   },
 }
 

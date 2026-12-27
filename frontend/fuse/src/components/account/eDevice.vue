@@ -4,7 +4,7 @@ import { useI18n } from '../../composables/useI18n'
 import eMaterialButton from '../inputs/eMaterialButton.vue'
 import { useExtendedAuthStore } from '../../stores/extendedauth'
 
-const { t } = useI18n()
+const { t, formatLocale } = useI18n()
 
 interface DeviceRecord {
     device_fingerprint: string
@@ -31,7 +31,7 @@ const isCurrent = computed(() => props.device.device_fingerprint === exStore.dev
 
 const lastActiveFormatted = computed(() => {
     if (!props.device.last_active_at) return t('appaccount.unknown')
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(formatLocale.value, {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

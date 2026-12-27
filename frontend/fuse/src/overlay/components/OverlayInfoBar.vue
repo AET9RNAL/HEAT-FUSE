@@ -16,7 +16,12 @@ import {
 } from "../overlayClient";
 import { DEMO_OVERLAY_ID } from "../stageTour";
 import { formatBytes } from "../formatBytes";
+import { useI18n } from "../../composables/useI18n";
+import { useScopeText } from "../../composables/useScopeText";
 import type { OverlayDescriptor, StageScope } from "../types";
+
+const { t } = useI18n();
+const { scopeLabel, scopeDescription } = useScopeText();
 
 const props = withDefaults(defineProps<{ descriptor: OverlayDescriptor; selected?: boolean }>(), {
   selected: false,
@@ -40,13 +45,11 @@ const stage = computed(() => {
 });
 
 const stageTip = computed(() =>
-  stage.value
-    ? `Calibration stage ${stage.value.current} of ${stage.value.total}. ${formatCombo(hostHotkeys.lock)} advances, then locks.`
-    : undefined,
+  stage.value ? t("stageui.info.stageTip", { ...stage.value, combo: formatCombo(hostHotkeys.lock) }) : undefined,
 );
 
-const interactiveTip = computed(
-  () => `Takes clicks and input in FUSE interactive mode (${formatCombo(hostHotkeys.interactive)}).`,
+const interactiveTip = computed(() =>
+  t("stageui.info.interactiveTip", { combo: formatCombo(hostHotkeys.interactive) }),
 );
 
 // Per plugin, not per overlay: a plugin's overlays share one process.
@@ -64,8 +67,9 @@ const storage = computed(() => {
 const storageTip = computed(() => {
   const s = storage.value;
   if (!s) return undefined;
-  const of = s.limit ? ` of the ${formatBytes(s.limit)} a plugin may keep` : "";
-  return `Space this plugin occupies on disk of this PC${of}. Uninstalling it removes them.`;
+  return s.limit
+    ? t("stageui.info.storageLimitTip", { limit: formatBytes(s.limit) })
+    : t("stageui.info.storageTip");
 });
 
 const cpuText = computed(() => {
@@ -77,31 +81,26 @@ const cpuText = computed(() => {
 // The runtime couldn't measure the process, so these are the plugin's own numbers.
 const selfReported = computed(() => metrics.value?.source === "plugin");
 
-const ramTip = computed(() =>
-  selfReported.value
-    ? "Memory this plugin's process reports for itself. Drawing its overlays counts toward the stage instead."
-    : "Private memory this plugin's process uses. Drawing its overlays counts toward the stage instead.",
-);
+const ramTip = computed(() => t(selfReported.value ? "stageui.info.ramSelfTip" : "stageui.info.ramTip"));
 
 const cpuTip = computed(() =>
   metrics.value
-    ? `Share of all CPU cores this plugin's process uses${selfReported.value ? ", as it reports" : ""}. It answers FUSE in ${metrics.value.ping} ms.`
+    ? t(selfReported.value ? "stageui.info.cpuSelfTip" : "stageui.info.cpuTip", { ping: metrics.value.ping })
     : undefined,
 );
 
 const scopes = computed(() => plugin.value?.permissions ?? []);
 const allowed = computed(() => scopes.value.filter((s) => s.state === "granted").length);
 const needsAttention = computed(() => scopes.value.some((s) => s.state === "denied" || s.state === "prompt"));
-const permsTip = computed(() => `${allowed.value} of ${scopes.value.length} permissions allowed.`);
+const permsTip = computed(() =>
+  t("stageui.info.permsTip", { allowed: allowed.value, total: scopes.value.length }),
+);
 
 const open = ref(false);
 
-const STATE_LABEL: Record<StageScope["state"], string> = {
-  granted: "Allowed",
-  denied: "Denied",
-  prompt: "Not answered",
-  undeclared: "Undeclared",
-};
+function stateLabel(state: StageScope["state"]): string {
+  return state === "undeclared" ? t("stageui.info.undeclared") : t(`components.plugin.permissions.state.${state}`);
+}
 
 function scopeIcon(scope: StageScope): IconKind {
   return (scope.icon as IconKind | undefined) || "lock";
@@ -109,9 +108,11 @@ function scopeIcon(scope: StageScope): IconKind {
 
 function scopeTip(scope: StageScope): string {
   let hint = "";
-  if (scope.level === "core") hint = "Core plugins only. Can't be changed.";
-  else if (scope.editable) hint = scope.state === "granted" ? "Click to change." : "Click to allow.";
-  return [scope.description, scope.reason && `“${scope.reason}”`, hint].filter(Boolean).join(" ");
+  if (scope.level === "core") hint = t("stageui.info.coreOnly");
+  else if (scope.editable) {
+    hint = scope.state === "granted" ? t("components.plugin.permissions.change") : t("stageui.info.allow");
+  }
+  return [scopeDescription(scope), scope.reason && `“${scope.reason}”`, hint].filter(Boolean).join(" ");
 }
 
 // Only asks for the consent card; the answer comes from the card, which plugins can't reach.
@@ -162,7 +163,7 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onWindowPointerD
         class="seg seg--interactive"
       >
         <Icons kind="interactive" size="small" color="var(--accent-200)" />
-        <span class="seg-text">INTERACTIVE</span>
+        <span class="seg-text">{{ t("stageui.info.interactive") }}</span>
       </span>
 
       <template v-if="metrics">
@@ -222,14 +223,14 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onWindowPointerD
         <StagePanel class="perm-panel" :cut="6" blur>
           <div v-for="scope in scopes" :key="scope.id" v-tip="scopeTip(scope)" class="perm-row">
             <Icons class="perm-icon" :kind="scopeIcon(scope)" size="small" color="var(--ico)" />
-            <span class="perm-label">{{ scope.label }}</span>
+            <span class="perm-label">{{ scopeLabel(scope) }}</span>
             <!-- Controlled: shows the stored decision and only asks for the card. -->
             <StageButton
               class="perm-toggle"
               mode="toggle"
               off-tone="danger"
               :model-value="scope.state === 'granted'"
-              :text="STATE_LABEL[scope.state]"
+              :text="stateLabel(scope.state)"
               :disabled="!scope.editable"
               @click="review(scope)"
             />
@@ -382,7 +383,9 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onWindowPointerD
   left: 0;
   top: 4px;
   z-index: 3;
-  width: 240px;
+  width: max-content;
+  min-width: 240px;
+  max-width: 340px;
   pointer-events: auto;
   cursor: default;
   user-select: none;

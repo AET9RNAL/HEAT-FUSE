@@ -180,31 +180,54 @@ onUnmounted(() => {
 
 const toggleOn = computed(() => props.mode === 'toggle' && props.modelValue)
 
-const sizeMap: Record<Exclude<ButtonSize, 'flex'>, { width: number; height: number }> = {
-    slim: { width: 48,  height: 32 },
-    half: { width: 140, height: 32 },
-    full: { width: 280, height: 32 },
-}
+/** half and full are minimum widths, because a translated label can be longer than the English one. */
+const MIN_WIDTH = { half: 140, full: 280 }
+
+const grows = computed(() => props.size === 'half' || props.size === 'full')
 
 const containerStyle = computed(() => {
-    if (props.size === 'flex') return { width: '100%', height: '32px' }
-    const { width, height } = sizeMap[props.size]
-    return { width: `${width}px`, height: `${height}px` }
+    switch (props.size) {
+        case 'half':
+        case 'full': return { minWidth: `${MIN_WIDTH[props.size]}px`, height: '32px' }
+        case 'flex': return { width: '100%', height: '32px' }
+        default:     return { width: '48px', height: '32px' }
+    }
 })
 
-const stateContent = computed(() => {
+interface Content {
+    icon?: IconKind
+    label: string
+}
+
+const confirmContent = computed<Content>(() => ({
+    icon: props.confirmIcon,
+    label: props.confirmLabel || t('components.button.confirm'),
+}))
+
+const activeContent = computed<Content>(() => ({
+    icon: props.activeIcon ?? props.icon,
+    label: props.activeLabel || props.label,
+}))
+
+const stateContent = computed<Content>(() => {
     switch (props.systemState) {
-        case 'processing': return { icon: 'reload' as IconKind, label: props.stateLabel || t('components.button.processing') }
-        case 'success':    return { icon: 'checkmark' as IconKind, label: props.stateLabel || t('components.button.success') }
-        case 'error':      return { icon: 'cross' as IconKind, label: props.stateLabel || t('components.button.error') }
+        case 'processing': return { icon: 'reload', label: props.stateLabel || t('components.button.processing') }
+        case 'success':    return { icon: 'checkmark', label: props.stateLabel || t('components.button.success') }
+        case 'error':      return { icon: 'cross', label: props.stateLabel || t('components.button.error') }
     }
-    if (props.mode === 'confirm' && armed.value) {
-        return { icon: props.confirmIcon, label: props.confirmLabel || t('components.button.confirm') }
-    }
-    if (toggleOn.value) {
-        return { icon: props.activeIcon ?? props.icon, label: props.activeLabel || props.label }
-    }
+    if (props.mode === 'confirm' && armed.value) return confirmContent.value
+    if (toggleOn.value) return activeContent.value
     return { icon: props.icon, label: shownLabel.value }
+})
+
+/** Every content the button can show. The widest one sets the width, so the button keeps its width when the content changes. */
+const widthContents = computed<Content[]>(() => {
+    const out: Content[] = [{ icon: props.icon, label: props.label }]
+    if (props.mode === 'confirm') out.push(confirmContent.value)
+    if (props.mode === 'toggle') out.push(activeContent.value)
+    if (props.mode === 'hold') out.push(...(props.holdLabels ?? []).map((label) => ({ icon: props.icon, label })))
+    if (props.systemState !== 'idle') out.push(stateContent.value)
+    return out
 })
 
 const contentKey = computed(() => `${props.systemState}:${armed.value}:${toggleOn.value}`)
@@ -273,12 +296,18 @@ const borderColor = computed(() => {
 <template>
     <motion.div
         class="ebutton-wrap"
-        :class="[`variant-${variant}`, `mode-${mode}`, `tone-${tone}`, { armed, 'toggle-on': toggleOn }]"
+        :class="[`variant-${variant}`, `mode-${mode}`, `tone-${tone}`, { armed, grows, 'toggle-on': toggleOn }]"
         :style="containerStyle"
         :initial="false"
         :animate="{ borderColor }"
         :transition="{ duration: 0.15 }"
     >
+        <span v-if="grows" class="sizer" :class="{ 'with-throbber': mode === 'hold' && holdThrobber }" aria-hidden="true">
+            <span v-for="(content, i) in widthContents" :key="i" class="sizer-content">
+                {{ content.label }}
+                <Icons v-if="content.icon" :kind="content.icon" :size="iconSize" />
+            </span>
+        </span>
         <motion.button
             class="ebutton"
             :disabled="!isInteractive"
@@ -369,17 +398,60 @@ const borderColor = computed(() => {
     background: var(--black-1-a);
     color: var(--text-main);
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ebutton,
+.sizer {
     font-family: var(--font-primary);
     font-size: var(--main-font-size-3);
     font-weight: var(--font-weight-3);
-    user-select: none;
-    -webkit-user-select: none;
 }
 
 .variant-accent .ebutton {
     background: var(--accent-200);
     color: var(--black-1);
+}
+
+.variant-accent .ebutton,
+.variant-accent .sizer {
     font-weight: var(--font-weight-2);
+}
+
+/* The sizer and the button share one cell, so the cell is as wide as the widest content. */
+.ebutton-wrap.grows {
+    display: grid;
+    grid-template-rows: 100%;
+    flex-shrink: 0;
+    width: max-content;
+    max-width: 100%;
+}
+
+/* contain keeps the visible label out of the width, because its letters change during a hold. */
+.grows > .ebutton {
+    grid-area: 1 / 1;
+    contain: inline-size;
+}
+
+.sizer {
+    grid-area: 1 / 1;
+    display: grid;
+    min-width: 0;
+    padding: 0 var(--space-2);
+    visibility: hidden;
+}
+
+.sizer.with-throbber {
+    padding-right: calc(var(--space-2) + 18px);
+}
+
+.sizer-content {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    white-space: nowrap;
 }
 
 .mode-toggle.ebutton-wrap {

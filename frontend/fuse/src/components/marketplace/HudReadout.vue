@@ -14,22 +14,25 @@ defineProps<{ cells: ReadoutCell[] }>()
 
 <template>
     <div class="ro">
-        <div v-for="c in cells" :key="c.label" class="ro-cell">
-            <span class="ro-label">{{ c.label }}</span>
-            <span class="ro-value" :class="c.tone">
-                <!-- A new value rolls in from the top. -->
-                <AnimatePresence :initial="false" mode="wait">
-                    <motion.span
-                        :key="c.value"
-                        class="ro-roll"
-                        :initial="{ opacity: 0, y: -10 }"
-                        :animate="{ opacity: 1, y: 0 }"
-                        :exit="{ opacity: 0, y: 10 }"
-                        :transition="Dynamics.quick"
-                    >{{ c.value }}</motion.span>
-                </AnimatePresence>
-            </span>
-        </div>
+        <template v-for="(c, i) in cells" :key="i">
+            <span v-if="i" class="ro-sep" aria-hidden="true" />
+            <div class="ro-cell">
+                <span class="ro-label">{{ c.label }}</span>
+                <span class="ro-value" :class="c.tone">
+                    <!-- A new value rolls in from the top. -->
+                    <AnimatePresence :initial="false" mode="wait">
+                        <motion.span
+                            :key="c.value"
+                            class="ro-roll"
+                            :initial="{ opacity: 0, y: -10 }"
+                            :animate="{ opacity: 1, y: 0 }"
+                            :exit="{ opacity: 0, y: 10 }"
+                            :transition="Dynamics.quick"
+                        >{{ c.value }}</motion.span>
+                    </AnimatePresence>
+                </span>
+            </div>
+        </template>
     </div>
 </template>
 
@@ -40,18 +43,28 @@ defineProps<{ cells: ReadoutCell[] }>()
     min-width: 0;
 }
 
-.ro-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    padding: 0 var(--space-5);
+/* The space around the line shrinks when long labels or values need the width. */
+.ro-sep {
+    position: relative;
+    align-self: stretch;
+    flex: 0 1 41px;
+    min-width: 13px;
+}
+
+.ro-sep::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
     border-left: 1px solid var(--base-600);
 }
 
-.ro-cell:first-child {
-    padding-left: 0;
-    border-left: none;
+.ro-cell {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 2px;
 }
 
 .ro-label {

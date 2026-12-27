@@ -72,7 +72,7 @@
 }
 
 :root {
-  font-family: 'Normalidad', system-ui, sans-serif;
+  font-family: var(--font-primary);
   line-height: 1.5;
   font-weight: 400;
 
@@ -182,6 +182,23 @@
   /* Text colors */
   --text-main: var(--base-50);
   --text-muted: var(--base-200);
+}
+
+/* The brand fonts have no Japanese or Chinese glyphs. Without these names, `monospace` falls back
+   to the bitmap-era system fonts (MS Gothic, NSimSun, MingLiU), which are hard to read at 12px. */
+:root:lang(ja) {
+  --font-primary: 'Normalidad', 'Yu Gothic UI', 'Meiryo', 'Noto Sans CJK JP', sans-serif;
+  --font-microcopy: 'Geist Mono', 'Yu Gothic UI', 'Meiryo', 'Noto Sans CJK JP', monospace;
+}
+
+:root:lang(zh-CN) {
+  --font-primary: 'Normalidad', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-microcopy: 'Geist Mono', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace;
+}
+
+:root:lang(zh-TW) {
+  --font-primary: 'Normalidad', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Noto Sans CJK TC', sans-serif;
+  --font-microcopy: 'Geist Mono', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Noto Sans CJK TC', monospace;
 }
 
 /* Backdrop blur */

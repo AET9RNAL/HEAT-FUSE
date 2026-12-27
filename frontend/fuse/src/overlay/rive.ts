@@ -5,6 +5,9 @@
  * `RiveOverlay` component and the Rive gate spike.
  */
 import { Rive, type ViewModelInstance } from "@rive-app/webgl2";
+import { useI18n } from "../composables/useI18n";
+
+const { t } = useI18n();
 
 export type OverlayInputType = "number" | "bool" | "string" | "color" | "enum" | "trigger" | "json";
 export interface OverlayInput {
@@ -52,7 +55,7 @@ export class RiveOverlayController {
   // Chromium drops the oldest WebGL context of a page past its limit, and a GPU reset drops all of them.
   // Rive does not handle a context restore, so the overlay stops and says why, in place of a blank box.
   private readonly onContextLost = (): void => {
-    this.fail("WebGL context lost. The stage has too many WebGL views, or the GPU reset. Reload the plugins to draw it again.");
+    this.fail("WebGL context lost", t("stageui.overlay.webglLost"));
   };
 
   constructor(canvas: HTMLCanvasElement, opts: RiveOverlayOptions) {
@@ -104,7 +107,8 @@ export class RiveOverlayController {
     });
   }
 
-  private fail(msg: string): void {
+  /** `msg` goes to the log, which stays in English. `shown` goes to the screen. */
+  private fail(msg: string, shown = msg): void {
     if (this.dead) return;
     this.dead = true;
     this.ready = false;
@@ -112,7 +116,7 @@ export class RiveOverlayController {
     this.pending = {};
     this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
     this.onError?.(msg);
-    this.onFail?.(msg);
+    this.onFail?.(shown);
     try {
       this.rive.cleanup();
     } catch {

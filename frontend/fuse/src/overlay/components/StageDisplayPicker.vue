@@ -7,6 +7,9 @@ import { vTip } from "../inspector/tooltip";
 import { selectStageDisplays } from "../overlayClient";
 import { hiddenOverlays } from "../hiddenOverlays";
 import { displays, type DisplayArea } from "../screens";
+import { useI18n } from "../../composables/useI18n";
+
+const { t, languageTag } = useI18n();
 
 const MAP_W = 240;
 const MAP_H = 120;
@@ -68,35 +71,35 @@ const map = computed(() => {
   };
 });
 
-function joinNumbers(n: number[]): string {
-  return n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : String(n[0]);
-}
-
 const notes = computed(() => {
   const out: string[] = [];
-  const extra = (map.value?.tiles ?? []).filter((t) => t.state === "covered" || t.state === "partial").map((t) => t.d.index);
+  const extra = (map.value?.tiles ?? [])
+    .filter((tile) => tile.state === "covered" || tile.state === "partial")
+    .map((tile) => String(tile.d.index));
   if (extra.length) {
-    out.push(`The stage is one rectangle, so it also covers ${extra.length > 1 ? "displays" : "display"} ${joinNumbers(extra)}.`);
+    const list = new Intl.ListFormat(languageTag.value, { type: "conjunction" }).format(extra);
+    out.push(t(extra.length > 1 ? "stageui.displays.covers" : "stageui.displays.coversOne", { list }));
   }
-  const n = hiddenOverlays.value.length;
-  if (n) out.push(`${n} ${n > 1 ? "overlays are" : "overlay is"} on a display outside the stage.`);
-  out.push("Each extra display can lower the stage FPS. Max stage FPS = primary display refresh rate. Selection must not include displays that are rendered by different GPUs. This will lead to unpredictable behavior and most likely performance issues.");
+  const count = hiddenOverlays.value.length;
+  if (count) out.push(t(count > 1 ? "stageui.displays.outside" : "stageui.displays.outsideOne", { count }));
+  out.push(t("stageui.displays.note"));
   return out;
 });
 
-function tipFor(t: Tile): string {
-  const name = t.d.name ? `${t.d.index} · ${t.d.name}` : `Display ${t.d.index}`;
-  if (t.locked) return `${name}. The stage needs at least one display.`;
-  if (t.state === "picked") return `${name}. On the stage. Click to remove it.`;
-  if (t.state === "covered") return `${name}. Covered, because the stage is one rectangle. Click to add it.`;
-  return `${name}. Click to add it to the stage.`;
+function tipFor(tile: Tile): string {
+  const { d } = tile;
+  const name = d.name ? `${d.index} · ${d.name}` : t("stageui.displays.name", { n: d.index });
+  if (tile.locked) return t("stageui.displays.locked", { name });
+  if (tile.state === "picked") return t("stageui.displays.picked", { name });
+  if (tile.state === "covered") return t("stageui.displays.covered", { name });
+  return t("stageui.displays.add", { name });
 }
 
-function toggle(t: Tile): void {
-  if (t.locked) return;
+function toggle(tile: Tile): void {
+  if (tile.locked) return;
   const ids = new Set(picked.value.map((d) => d.id));
-  if (ids.has(t.d.id)) ids.delete(t.d.id);
-  else ids.add(t.d.id);
+  if (ids.has(tile.d.id)) ids.delete(tile.d.id);
+  else ids.add(tile.d.id);
   selectStageDisplays([...ids]);
 }
 </script>
@@ -104,7 +107,7 @@ function toggle(t: Tile): void {
 <template>
   <div v-if="displays.length > 1" class="display-pick">
     <motion.button
-      v-tip="'Displays the stage covers'"
+      v-tip="t('stageui.displays.button')"
       type="button"
       class="pick-btn"
       :class="{ active: open }"
@@ -129,26 +132,26 @@ function toggle(t: Tile): void {
         :transition="Dynamics.quick"
       >
         <div class="pick-head">
-          <span class="pick-title">Stage displays</span>
-          <span class="pick-sub">Click a display to add or remove it</span>
+          <span class="pick-title">{{ t("stageui.displays.title") }}</span>
+          <span class="pick-sub">{{ t("stageui.displays.hint") }}</span>
         </div>
 
         <div class="pick-map" :style="map.size">
           <motion.button
-            v-for="t in map.tiles"
-            :key="t.d.id"
-            v-tip="tipFor(t)"
+            v-for="tile in map.tiles"
+            :key="tile.d.id"
+            v-tip="tipFor(tile)"
             type="button"
             class="tile"
-            :class="[t.state, { locked: t.locked }]"
-            :style="t.style"
-            :while-press="t.locked ? {} : { scale: 0.96 }"
+            :class="[tile.state, { locked: tile.locked }]"
+            :style="tile.style"
+            :while-press="tile.locked ? {} : { scale: 0.96 }"
             :transition="Dynamics.quick"
-            @click="toggle(t)"
+            @click="toggle(tile)"
           >
-            <span class="tile-num">{{ t.d.index }}</span>
-            <span v-if="t.d.primary" class="tile-main">Main</span>
-            <span v-if="t.hidden" class="tile-hidden">{{ t.hidden }}</span>
+            <span class="tile-num">{{ tile.d.index }}</span>
+            <span v-if="tile.d.primary" class="tile-main">{{ t("stageui.displays.main") }}</span>
+            <span v-if="tile.hidden" class="tile-hidden">{{ tile.hidden }}</span>
           </motion.button>
           <div class="pick-frame" :style="map.frame"></div>
         </div>

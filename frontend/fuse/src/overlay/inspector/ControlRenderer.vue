@@ -35,7 +35,7 @@ const compact = computed(() => !stacked.value && COMPACT.has(c.value.type));
 <template>
   <div v-if="c.type === 'divider'" class="ctl-divider"></div>
 
-  <div v-else class="ctl-row" :class="{ stacked, compact, disabled }">
+  <div v-else class="ctl-row" :class="{ stacked, compact, disabled, builtin: c.builtin }">
     <div v-if="c.label" v-tip="c.tooltip" class="ctl-label">
       <span class="ctl-label-text">{{ c.label }}</span>
     </div>
@@ -61,6 +61,11 @@ const compact = computed(() => !stacked.value && COMPACT.has(c.value.type));
   align-items: center;
   gap: var(--space-2);
   min-height: 26px;
+}
+
+/* FUSE translates its own labels, and some translations are wider than the column. */
+.ctl-row.builtin {
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
 }
 
 .ctl-row.stacked {

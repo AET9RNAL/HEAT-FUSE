@@ -4,17 +4,20 @@ import { logger, setDiagnosticsConsent } from '../utils/logger'
 import { supabase } from '../composables/supabase-client'
 import { eventBus } from '../events/eventBus'
 import { debounce } from '../utils/debounce'
+import { matchAppLanguage } from '../utils/systemLanguage'
 import { LEGAL_VERSIONS } from '../components/dialogs/legal/versions'
 
 // "ua", not ISO "uk": the plugins' catalogs use the same code (they alias "uk" to it).
-export type AppLanguage = 'en' | 'fr' | 'ru' | 'ua'
+export type AppLanguage = 'en' | 'fr' | 'de' | 'es' | 'it' | 'br' | 'pl' | 'ru' | 'ua' | 'ja' | 'zh-cn' | 'zh-tw'
 
 export const useAppStore = defineStore('app', () => {
 
     // Refs
 
     const appVersion = ref<string>('')
-    const appLanguage = ref<AppLanguage>('en')
+    // Applies until this device or the synced profile holds a language.
+    const systemLanguage = matchAppLanguage(window.appAPI?.systemLanguages ?? [])
+    const appLanguage = ref<AppLanguage>(systemLanguage)
     const enableFuse = ref<boolean>(false)
     const autostart = ref<boolean>(false)
     const minimizeToTray = ref<boolean>(false)
@@ -82,7 +85,7 @@ export const useAppStore = defineStore('app', () => {
     type SettingEntry = SyncedSetting | LocalSetting
 
     const registry: Record<string, SettingEntry> = {
-        appLanguage:           { ref: appLanguage,           db: 'app_language',              default: 'en' },
+        appLanguage:           { ref: appLanguage,           db: 'app_language',              default: systemLanguage },
         enableFuse:            { ref: enableFuse,            db: 'enable_fuse',               default: false },
         autostart:              { ref: autostart,              db: 'autostart',                  default: false },
         minimizeToTray:         { ref: minimizeToTray,         db: 'minimize_to_tray',           default: false },

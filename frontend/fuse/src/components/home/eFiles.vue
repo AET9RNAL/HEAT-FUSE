@@ -2,6 +2,9 @@
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import Icons from '../ui/Icons.vue'
 import eMaterialButton from '../inputs/eMaterialButton.vue'
+import { useI18n } from '../../composables/useI18n'
+
+const { t, formatLocale } = useI18n()
 
 interface FileEntry {
   name: string
@@ -53,7 +56,7 @@ function getParent(p: string): string {
 }
 
 async function loadRoot() {
-  if (!window.fsAPI) { loadError.value = 'File browser unavailable'; return }
+  if (!window.fsAPI) { loadError.value = t('appfiles.unavailable'); return }
   loading.value = true
   loadError.value = ''
   try {
@@ -94,7 +97,7 @@ async function clickEntry(entry: FileEntry) {
   }
   const ext = entry.name.split('.').pop()?.toLowerCase() ?? ''
   if (!VIEWABLE_EXTS.has(ext)) {
-    loadError.value = 'Binary file — cannot preview'
+    loadError.value = t('appfiles.binary')
     return
   }
   loading.value = true
@@ -264,7 +267,7 @@ function formatSize(bytes: number): string {
 }
 
 function formatDate(ms: number): string {
-  return new Date(ms).toLocaleString(undefined, {
+  return new Date(ms).toLocaleString(formatLocale.value, {
     month: '2-digit', day: '2-digit', year: '2-digit',
     hour: '2-digit', minute: '2-digit',
   })
@@ -296,13 +299,13 @@ onMounted(loadRoot)
           <template v-if="inFileView && canEdit">
             <eMaterialButton
               v-if="!isEditMode"
-              label="Edit"
+              :label="t('appdiscover.editProject')"
               variant="tertiary"
               @click="isEditMode = true"
             />
             <eMaterialButton
               v-else
-              label="Preview"
+              :label="t('registry.md.preview')"
               variant="tertiary"
               @click="isEditMode = false"
             />
@@ -310,7 +313,7 @@ onMounted(loadRoot)
           <eMaterialButton
             v-if="!inFileView"
             :icon="'reload'"
-            v-tip="'Refresh'"
+            v-tip="t('apphome.refresh')"
             variant="tertiary"
             :disabled="loading"
             @click="loadDir(currentPath)"
@@ -318,7 +321,7 @@ onMounted(loadRoot)
           <eMaterialButton
             v-if="!isAtRoot || inFileView"
             :icon="'arrow-left'"
-            v-tip="'Back'"
+            v-tip="t('appdiscover.back')"
             variant="tertiary"
             :disabled="isDirty"
             @click="goBack"
@@ -336,12 +339,12 @@ onMounted(loadRoot)
         <template v-if="!inFileView">
           <div class="file-table">
             <div class="table-head">
-              <span class="col-name">Name</span>
-              <span class="col-size">Size</span>
-              <span class="col-date">Modified</span>
+              <span class="col-name">{{ t('registry.listing.name') }}</span>
+              <span class="col-size">{{ t('registry.col.size') }}</span>
+              <span class="col-date">{{ t('appfiles.modified') }}</span>
             </div>
-            <div v-if="loading" class="table-empty">Loading…</div>
-            <div v-else-if="!loadError && entries.length === 0" class="table-empty">Directory is empty</div>
+            <div v-if="loading" class="table-empty">{{ t('components.loading') }}</div>
+            <div v-else-if="!loadError && entries.length === 0" class="table-empty">{{ t('appfiles.empty') }}</div>
             <div
               v-for="entry in entries"
               :key="entry.name"
@@ -388,11 +391,11 @@ onMounted(loadRoot)
 
       <!-- Dirty bar -->
       <div v-if="isDirty" class="dirty-bar">
-        <span class="dirty-label">Unsaved changes</span>
+        <span class="dirty-label">{{ t('registry.profile.unsaved') }}</span>
         <div class="dirty-actions">
-          <eMaterialButton label="Discard" variant="tertiary" @click="discardChanges" />
+          <eMaterialButton :label="t('registry.profile.discard')" variant="tertiary" @click="discardChanges" />
           <eMaterialButton
-            label="Save"
+            :label="t('appdiscover.form.save')"
             :fill="'var(--light-green)'"
             :color="'var(--black-1)'"
             :disabled="loading"
@@ -521,7 +524,7 @@ onMounted(loadRoot)
 
 .table-head {
   display: grid;
-  grid-template-columns: 1fr 80px 140px;
+  grid-template-columns: 1fr 96px 140px;
   padding: var(--space-1) var(--space-2);
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   user-select: none;
@@ -546,7 +549,7 @@ onMounted(loadRoot)
 
 .table-row {
   display: grid;
-  grid-template-columns: 1fr 80px 140px;
+  grid-template-columns: 1fr 96px 140px;
   padding: var(--space-2) var(--space-2);
   cursor: pointer;
   transition: background 0.1s;

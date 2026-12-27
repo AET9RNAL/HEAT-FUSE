@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useFuseConnection } from '../composables/useFuseConnection'
+import { useI18n } from '../composables/useI18n'
 import { normalizeConfigSchema, type ConfigSection } from '../utils/configSchema'
 
 export type { ConfigSection, ConfigControl } from '../utils/configSchema'
@@ -143,6 +144,7 @@ export type PluginUpsert = Partial<Omit<PluginRecord, 'configSchema'>> & {
 }
 
 export const usePluginsStore = defineStore('plugins', () => {
+    const { t } = useI18n()
     const plugins = ref<PluginRecord[]>([])
 
     function upsert(data: PluginUpsert) {
@@ -206,7 +208,7 @@ export const usePluginsStore = defineStore('plugins', () => {
     /** The `result` of a JSON-RPC reply, or its error as `{ ok: false, error }`. */
     function rpcResult<T extends { ok?: boolean; error?: string }>(reply: Record<string, unknown>): T {
         const err = reply.error as { message?: string } | undefined
-        if (err) return { ok: false, error: err.message ?? 'the runtime gave an error' } as T
+        if (err) return { ok: false, error: err.message ?? t('connection.runtimeError') } as T
         return (reply.result ?? {}) as T
     }
 
@@ -216,7 +218,7 @@ export const usePluginsStore = defineStore('plugins', () => {
      */
     async function pickOverride(id: string, preset: string, on: boolean): Promise<{ ok: boolean; error?: string }> {
         const { connected, send } = useFuseConnection()
-        if (!connected.value) return { ok: false, error: 'FUSE is off' }
+        if (!connected.value) return { ok: false, error: t('connection.fuseOff') }
         // The call waits while the consent card is up.
         const result = rpcResult<{ ok?: boolean; overrides?: PluginOverrides; error?: string }>(
             await send('override.pick', { plugin_id: id, preset, on }, 120_000))
@@ -227,7 +229,7 @@ export const usePluginsStore = defineStore('plugins', () => {
     /** Replaces all picks of the plugin with one preset, or with none for null. Needs the runtime. */
     async function selectOverride(id: string, preset: string | null): Promise<{ ok: boolean; status?: OverrideStatus; error?: string }> {
         const { connected, send } = useFuseConnection()
-        if (!connected.value) return { ok: false, error: 'FUSE is off' }
+        if (!connected.value) return { ok: false, error: t('connection.fuseOff') }
         // The call waits while the consent card is up.
         const result = rpcResult<{ ok?: boolean; status?: OverrideStatus; error?: string }>(
             await send('override.select', { plugin_id: id, preset }, 120_000))

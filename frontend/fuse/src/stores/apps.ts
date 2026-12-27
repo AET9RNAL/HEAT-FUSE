@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useFuseConnection } from '../composables/useFuseConnection'
+import { useI18n } from '../composables/useI18n'
 
 export type TaskbarEdge = 'bottom' | 'top' | 'left' | 'right'
 
@@ -35,6 +36,7 @@ type Reply = { ok?: boolean; error?: string } & Record<string, unknown>
 
 /** The apps on the stage, from the runtime. Empty while FUSE is off: only the runtime knows them. */
 export const useAppsStore = defineStore('apps', () => {
+    const { t } = useI18n()
     const apps = ref<AppEntry[]>([])
     const launcher = ref<LauncherSettings>({ edge: 'bottom', hidden: false, consoleHotkey: 'ctrl+space' })
 
@@ -56,10 +58,10 @@ export const useAppsStore = defineStore('apps', () => {
 
     async function call(method: string, params: Record<string, unknown> = {}): Promise<Reply> {
         const { connected, send } = useFuseConnection()
-        if (!connected.value) return { ok: false, error: 'FUSE is off' }
+        if (!connected.value) return { ok: false, error: t('connection.fuseOff') }
         const reply = await send(method, params)
         const err = reply.error as { message?: string } | undefined
-        if (err) return { ok: false, error: err.message ?? 'the runtime gave an error' }
+        if (err) return { ok: false, error: err.message ?? t('connection.runtimeError') }
         return (reply.result ?? {}) as Reply
     }
 

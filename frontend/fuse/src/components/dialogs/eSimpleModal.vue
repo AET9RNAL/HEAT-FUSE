@@ -3,6 +3,9 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { AnimatePresence, motion } from 'motion-v'
 import eMaterialButton from '../inputs/eMaterialButton.vue'
 import { eventBus } from '../../events/eventBus'
+import { useI18n } from '../../composables/useI18n'
+
+const { t } = useI18n()
 
 interface Pending {
     label: string
@@ -18,8 +21,8 @@ const saving  = ref(false)
 function onShow(payload: { label: string; saveLabel?: string; cancelLabel?: string; onConfirm: () => Promise<void> | void; onCancel?: () => void }) {
     pending.value = {
         label:       payload.label,
-        saveLabel:   payload.saveLabel  ?? 'Save',
-        cancelLabel: payload.cancelLabel ?? 'Cancel',
+        saveLabel:   payload.saveLabel  ?? t('appdiscover.form.save'),
+        cancelLabel: payload.cancelLabel ?? t('common.cancel'),
         onConfirm:   payload.onConfirm,
         onCancel:    payload.onCancel,
     }

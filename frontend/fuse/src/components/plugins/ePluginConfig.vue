@@ -86,9 +86,9 @@ watch(isDirty, (dirty) => {
     if (dirty) {
         const plugin_id = props.plugin.plugin_id
         eventBus.emit('modal:pending', {
-            label:       'You have unsaved changes',
-            saveLabel:   'Save Changes',
-            cancelLabel: 'Reset',
+            label:       t('controls.unsaved'),
+            saveLabel:   t('registry.profile.save'),
+            cancelLabel: t('controls.reset'),
             onConfirm: async () => {
                 const pc = { ...pendingConfig.value }
                 const ph = { ...pendingHotkeys.value }
@@ -639,7 +639,7 @@ const footer = computed<FooterLine>(() => {
                             <eOverrideStatus v-if="overrides" :kind="overrides.kind" :label="overrideTip" />
                         </div>
                         <span class="header-divider" />
-                        <button v-tip="'Close'" class="close-btn" @click="emit('close')">
+                        <button v-tip="t('common.close')" class="close-btn" @click="emit('close')">
                             <Icons kind="cross" size="normal" color="var(--text-muted)" />
                         </button>
                     </div>

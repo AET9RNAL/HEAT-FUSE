@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import eButton, { type SystemState } from '../inputs/eButton.vue'
 import eLegalModal from './eLegalModal.vue'
+import { useI18n } from '../../composables/useI18n'
+
+const { t } = useI18n()
 
 withDefaults(defineProps<{
     doc: 'license' | 'tos'
@@ -18,7 +21,7 @@ const emit = defineEmits<{ accept: []; reject: [] }>()
             <eButton
                 size="half"
                 variant="tertiary"
-                label="Reject"
+                :label="t('applegal.reject')"
                 :disabled="state === 'processing'"
                 @click="emit('reject')"
             />
@@ -26,7 +29,7 @@ const emit = defineEmits<{ accept: []; reject: [] }>()
                 <eButton
                     size="flex"
                     variant="accent"
-                    label="Accept"
+                    :label="t('applegal.accept')"
                     :system-state="state"
                     @click="emit('accept')"
                 />

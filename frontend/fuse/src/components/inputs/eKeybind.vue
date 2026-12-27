@@ -5,6 +5,9 @@ import Icons from '../ui/Icons.vue'
 import eKey from '../ui/eKey.vue'
 import { Dynamics } from '../../composables/useMotion'
 import { useKeybindCapture } from '../../composables/useKeybindCapture'
+import { useI18n } from '../../composables/useI18n'
+
+const { t } = useI18n()
 
 const props = withDefaults(defineProps<{
     label: string
@@ -157,7 +160,7 @@ onUnmounted(() => {
                 <motion.button
                     v-if="infoHovered"
                     key="reset"
-                    v-tip="'Reset to default'"
+                    v-tip="t('controls.resetDefault')"
                     class="kb-reset"
                     type="button"
                     :initial="{ opacity: 0 }"

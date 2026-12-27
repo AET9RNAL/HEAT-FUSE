@@ -3,6 +3,9 @@ import { computed } from 'vue'
 import eModal from './eModal.vue'
 import { LEGAL_DOCS } from './legal/docs'
 import { LEGAL_VERSIONS, formatEffectiveDate, type LegalDocKind } from './legal/versions'
+import { useI18n } from '../../composables/useI18n'
+
+const { t, formatLocale } = useI18n()
 
 const props = withDefaults(defineProps<{
     doc: LegalDocKind
@@ -14,12 +17,14 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ close: [] }>()
 
 const entry = computed(() => LEGAL_DOCS[props.doc])
-const effective = computed(() => `Effective ${formatEffectiveDate(LEGAL_VERSIONS[props.doc])}`)
+const effective = computed(() =>
+    t('applegal.effective', { date: formatEffectiveDate(LEGAL_VERSIONS[props.doc], formatLocale.value) }),
+)
 </script>
 
 <template>
     <eModal
-        :title="entry.title"
+        :title="t(entry.titleKey)"
         :meta="effective"
         tag="LEGAL"
         :width="600"
@@ -27,7 +32,7 @@ const effective = computed(() => `Effective ${formatEffectiveDate(LEGAL_VERSIONS
         @close="emit('close')"
     >
         <div class="legal-scroll">
-            <p class="legal-kicker">{{ entry.kicker }}</p>
+            <p class="legal-kicker">{{ t(entry.kickerKey) }}</p>
             <component :is="entry.body" />
         </div>
         <template v-if="$slots.controls" #controls>

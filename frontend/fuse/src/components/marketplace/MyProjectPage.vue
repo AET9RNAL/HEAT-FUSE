@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useCreatorStore, type InspectedImage } from '../../stores/creator'
 import { useI18n } from '../../composables/useI18n'
 import { eventBus } from '../../events/eventBus'
-import { errorText, formatBytes, formatDate, compareVersions, fileType, type RegistryProject, type RegistryFile } from '../../utils/registry-api'
+import { errorText, formatBytes, formatDate, formatNumber, compareVersions, fileType, type RegistryProject, type RegistryFile } from '../../utils/registry-api'
 import ListingForm, { type ListingDraft } from './ListingForm.vue'
 import ProjectIcon from './ProjectIcon.vue'
 import StatusChip from './StatusChip.vue'
@@ -80,8 +80,8 @@ const stats = computed<ReadoutCell[]>(() => {
     const p = project.value
     if (!p) return []
     return [
-        { label: t('registry.stat.downloads'), value: p.downloads.toLocaleString() },
-        { label: t('registry.stat.views'), value: p.views.toLocaleString() },
+        { label: t('registry.stat.downloads'), value: formatNumber(p.downloads) },
+        { label: t('registry.stat.views'), value: formatNumber(p.views) },
         { label: t('registry.stat.versions'), value: String(files.value.length).padStart(2, '0') },
         { label: t('registry.stat.latest'), value: latestApproved.value?.version ?? '—' },
         { label: t('registry.stat.updated'), value: formatDate(p.updated_at) },
@@ -234,41 +234,53 @@ async function copy(text: string) {
             </HudTabs>
 
             <HudFrame v-if="tab === 'versions'" class="pj-table" :head="HEAD" :ticks="false">
-                <div class="pj-row pj-head mp-label">
-                    <span>{{ t('registry.col.version') }}</span><span>{{ t('registry.col.channel') }}</span><span>{{ t('registry.col.status') }}</span>
-                    <span>{{ t('registry.col.game') }}</span><span>{{ t('registry.col.fuse') }}</span><span class="num">{{ t('registry.col.size') }}</span>
-                    <span class="num">{{ t('registry.col.downloads') }}</span><span class="num">{{ t('registry.col.released') }}</span><span /><span /><span />
-                </div>
-                <div class="pj-scroll mp-scroll">
-                    <div v-if="!files.length" class="mp-empty">{{ t('registry.project.noFiles') }}</div>
-                    <div v-for="f in files" :key="f.id" class="pj-item" :class="{ alert: f.status === 'rejected' || f.state === 'invalid' }">
-                        <div class="pj-row">
-                            <span class="pj-ver mp-mono">
-                                {{ f.version ?? '—' }}
-                                <span v-if="latestApproved?.id === f.id" class="mp-chip mp-chip--live">{{ t('registry.project.latest') }}</span>
+                <div class="mp-table-box">
+                    <div class="mp-table pj-columns">
+                        <div class="mp-sub pj-row pj-head mp-label">
+                            <span class="pj-c-version">{{ t('registry.col.version') }}</span>
+                            <span class="pj-c-channel">{{ t('registry.col.channel') }}</span>
+                            <span class="pj-c-status">{{ t('registry.col.status') }}</span>
+                            <span class="pj-c-game">{{ t('registry.col.game') }}</span>
+                            <span class="pj-c-fuse">{{ t('registry.col.fuse') }}</span>
+                            <span class="pj-c-size num">{{ t('registry.col.size') }}</span>
+                            <span v-tip="t('registry.col.downloads')" class="pj-c-downloads num">
+                                <span class="mp-col-text">{{ t('registry.col.downloads') }}</span>
+                                <Icons class="mp-col-icon" kind="download" size="small" />
                             </span>
-                            <span><ChannelChip :channel="f.channel" /></span>
-                            <span><StatusChip :status="f.status" :state="f.state" /></span>
-                            <span class="mp-mono pj-cell">{{ gameRange(f) }}</span>
-                            <span class="mp-mono pj-cell">{{ f.min_fuse_version ? `≥ ${f.min_fuse_version}` : '—' }}</span>
-                            <span class="mp-mono pj-cell num">{{ formatBytes(f.size_bytes) }}</span>
-                            <span class="mp-mono pj-cell num">{{ f.downloads ? f.downloads.toLocaleString() : '—' }}</span>
-                            <span class="mp-mono pj-cell num">{{ formatDate(f.published_at ?? f.created_at) }}</span>
-                            <span class="pj-action">
-                                <eButton
-                                    v-if="(f.status === 'draft' || f.status === 'rejected') && f.state === 'ready'"
-                                    size="half"
-                                    variant="primary"
-                                    :label="f.status === 'rejected' ? t('registry.action.resubmit') : t('registry.action.submit')"
-                                    :system-state="busyId === f.id ? 'processing' : 'idle'"
-                                    @click="submit(f)"
-                                />
-                            </span>
-                            <eButton v-tip="t('registry.menu.edit')" size="slim" variant="primary" icon="settings" @click="emit('edit', f.id)" />
-                            <eContextMenu :options="menu(f)" placement="bottom" trigger-icon="more" />
+                            <span class="pj-c-released">{{ t('registry.col.released') }}</span>
                         </div>
-                        <p v-if="f.state === 'invalid'" class="pj-note">⚠ {{ errorText(t, f.invalid_reason ?? 'package_invalid') }}</p>
-                        <p v-else-if="f.status === 'rejected'" class="pj-note">⚠ {{ t('registry.overview.reviewNote') }} · {{ creator.noteFor('file', f.id)?.reason ?? t('registry.overview.noReason') }}</p>
+                        <div class="mp-sub pj-scroll mp-scroll">
+                            <div v-if="!files.length" class="mp-empty">{{ t('registry.project.noFiles') }}</div>
+                            <div v-for="f in files" :key="f.id" class="mp-sub pj-item" :class="{ alert: f.status === 'rejected' || f.state === 'invalid' }">
+                                <div class="mp-sub pj-row">
+                                    <span class="pj-c-version pj-ver mp-mono">
+                                        {{ f.version ?? '—' }}
+                                        <span v-if="latestApproved?.id === f.id" class="mp-chip mp-chip--live">{{ t('registry.project.latest') }}</span>
+                                    </span>
+                                    <span class="pj-c-channel"><ChannelChip :channel="f.channel" /></span>
+                                    <span class="pj-c-status"><StatusChip :status="f.status" :state="f.state" /></span>
+                                    <span v-truncate-title class="pj-c-game mp-mono pj-cell">{{ gameRange(f) }}</span>
+                                    <span class="pj-c-fuse mp-mono pj-cell">{{ f.min_fuse_version ? `≥ ${f.min_fuse_version}` : '—' }}</span>
+                                    <span class="pj-c-size mp-mono pj-cell num">{{ formatBytes(f.size_bytes) }}</span>
+                                    <span class="pj-c-downloads mp-mono pj-cell num">{{ f.downloads ? formatNumber(f.downloads) : '—' }}</span>
+                                    <span v-truncate-title class="pj-c-released mp-mono pj-cell">{{ formatDate(f.published_at ?? f.created_at) }}</span>
+                                    <span class="pj-action">
+                                        <eButton
+                                            v-if="(f.status === 'draft' || f.status === 'rejected') && f.state === 'ready'"
+                                            size="half"
+                                            variant="primary"
+                                            :label="f.status === 'rejected' ? t('registry.action.resubmit') : t('registry.action.submit')"
+                                            :system-state="busyId === f.id ? 'processing' : 'idle'"
+                                            @click="submit(f)"
+                                        />
+                                    </span>
+                                    <span class="pj-edit"><eButton v-tip="t('registry.menu.edit')" size="slim" variant="primary" icon="settings" @click="emit('edit', f.id)" /></span>
+                                    <span class="pj-menu"><eContextMenu :options="menu(f)" placement="bottom" trigger-icon="more" /></span>
+                                </div>
+                                <p v-if="f.state === 'invalid'" class="pj-note">⚠ {{ errorText(t, f.invalid_reason ?? 'package_invalid') }}</p>
+                                <p v-else-if="f.status === 'rejected'" class="pj-note">⚠ {{ t('registry.overview.reviewNote') }} · {{ creator.noteFor('file', f.id)?.reason ?? t('registry.overview.noReason') }}</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </HudFrame>
@@ -378,18 +390,68 @@ async function copy(text: string) {
     padding: 0 var(--space-3) var(--space-2);
 }
 
+/* Version, channel, status, game, FUSE, size, downloads, released, action, edit, menu. */
+.pj-columns {
+    grid-template-columns: minmax(max-content, 1fr) repeat(8, auto) 48px 32px;
+}
+
 .pj-scroll {
-    flex: 1;
+    align-content: start;
     min-height: 0;
     overflow-y: auto;
 }
 
+.pj-scroll > .mp-empty {
+    grid-column: 1 / -1;
+}
+
 .pj-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) 0.8fr 1.1fr 0.9fr 0.7fr 0.7fr 0.7fr 0.9fr 150px 48px 32px;
     align-items: center;
-    gap: var(--space-2);
     padding: var(--space-2);
+}
+
+/*
+ * Four pairs of cells share a column: version and channel, status and date, game and FUSE, size and downloads.
+ * The submit button gets a line of its own, because only a draft or a rejected version has one.
+ */
+@container (max-width: 1080px) {
+    .pj-columns {
+        grid-template-columns: minmax(max-content, 1fr) repeat(3, auto) 48px 32px;
+        column-gap: var(--space-4);
+    }
+
+    .pj-row {
+        row-gap: var(--space-1);
+    }
+
+    .pj-row > .pj-c-version { grid-area: 1 / 1; }
+    .pj-row > .pj-c-channel { grid-area: 2 / 1; }
+    .pj-row > .pj-c-status { grid-area: 1 / 2; }
+    .pj-row > .pj-c-released { grid-area: 2 / 2; }
+    .pj-row > .pj-c-game { grid-area: 1 / 3; }
+    .pj-row > .pj-c-fuse { grid-area: 2 / 3; }
+    .pj-row > .pj-c-size { grid-area: 1 / 4; }
+    .pj-row > .pj-c-downloads { grid-area: 2 / 4; }
+    .pj-row > .pj-edit { grid-area: 1 / 5 / span 2; }
+    .pj-row > .pj-menu { grid-area: 1 / 6 / span 2; }
+    .pj-row > .pj-action { grid-area: 3 / 1 / auto / -1; }
+
+    .pj-action:empty {
+        display: none;
+    }
+
+    .pj-head {
+        row-gap: 0;
+        align-content: center;
+    }
+
+    .mp-col-text {
+        display: none;
+    }
+
+    .mp-col-icon {
+        display: inline-flex;
+    }
 }
 
 /* Fills the header band of the frame exactly. */
@@ -409,6 +471,9 @@ async function copy(text: string) {
     background: rgba(102, 35, 43, 0.35);
 }
 
+.pj-c-status {
+    display: flex;
+}
 
 .pj-ver {
     display: flex;
@@ -431,7 +496,12 @@ async function copy(text: string) {
     justify-content: flex-end;
 }
 
+/* No width of its own, so that a long reason does not widen the columns. */
 .pj-note {
+    grid-column: 1 / -1;
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
     margin: 0;
     padding: 0 var(--space-2) var(--space-2);
     font-family: var(--font-microcopy);

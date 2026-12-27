@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion-v'
 import { useAuthStore } from '../../stores/auth'
 import { useAppStore } from '../../stores/app'
 import { useI18n } from '../../composables/useI18n'
+import { splitLegalLinks, type LegalLink } from '../../utils/legalLinks'
 import eInputField from '../inputs/eInputField.vue'
 import eButton from '../inputs/eButton.vue'
 import eCheckbox from '../inputs/eCheckbox.vue'
@@ -28,9 +29,19 @@ const showsProviders = computed(() => isStage1.value || isSignUp.value)
 
 const recoverySent = ref(false)
 
-const activeLegal = ref<'tos' | 'privacy' | null>(null)
-function openLegal(which: 'tos' | 'privacy') { activeLegal.value = which }
+const activeLegal = ref<LegalLink | null>(null)
+function openLegal(which: LegalLink) { activeLegal.value = which }
 function closeLegal() { activeLegal.value = null }
+
+const legalParts = computed(() =>
+    splitLegalLinks(t(isSignUp.value ? 'appauth.legalSignUp' : 'appauth.legalSignIn')),
+)
+
+const telemetryParts = computed(() => {
+    const brand = t('common.brandName')
+    const [before = '', after = ''] = t('appauth.telemetryConsent').split(brand)
+    return { before, brand, after }
+})
 
 function handleContinue() {
     if (!auth.email.trim()) {
@@ -235,9 +246,7 @@ async function handleRecovery() {
         <div v-if="isSignUp" class="telemetry">
             <div class="consent-row">
                 <eCheckbox v-model="appStore.analyticsConsent" :width="12" :height="12" />
-                <span class="consent-label">
-                    Help improve <span class="brand-highlight">FUSE</span> for everyone
-                </span>
+                <span class="consent-label">{{ telemetryParts.before }}<span class="brand-highlight">{{ telemetryParts.brand }}</span>{{ telemetryParts.after }}</span>
             </div>
             <div class="consent-row">
                 <eCheckbox v-model="appStore.diagnosticsConsent" :width="12" :height="12" />
@@ -246,10 +255,10 @@ async function handleRecovery() {
         </div>
 
         <p v-if="!isRecovery" class="legal-disclaimer">
-            <template v-if="isSignUp">Creating an account means you're okay with our<br></template>
-            <span class="legal-link" @click="openLegal('tos')">{{ t('appauth.termsOfService') }}</span>
-            and
-            <span class="legal-link" @click="openLegal('privacy')">{{ t('appauth.privacyPolicy') }}</span>.
+            <template v-for="(part, i) in legalParts" :key="i">
+                <span v-if="part.link" class="legal-link" @click="openLegal(part.link)">{{ part.text }}</span>
+                <template v-else>{{ part.text }}</template>
+            </template>
         </p>
     </div>
 
@@ -525,6 +534,7 @@ async function handleRecovery() {
     color: var(--text-main);
     line-height: 1.5;
     text-align: center;
+    white-space: pre-line;
 }
 
 .legal-link {

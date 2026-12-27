@@ -22,6 +22,9 @@ import {
 } from "../screens";
 import { clearSelection, inspectorPos, lockAspect, selectedId } from "../stageState";
 import type { OverlayRect } from "../types";
+import { useI18n } from "../../composables/useI18n";
+
+const { t } = useI18n();
 
 const PANEL_W = 264;
 const MARGIN = 24;
@@ -84,7 +87,7 @@ function align(mode: Align): void {
 const builtinSections = computed<InspectorSection[]>(() => [
   {
     id: "fuse.position",
-    label: "Position",
+    label: t("stageui.inspector.position"),
     order: 0,
     builtin: true,
     controls: [
@@ -93,24 +96,24 @@ const builtinSections = computed<InspectorSection[]>(() => [
         id: "align",
         builtin: true,
         buttons: [
-          { id: "left", text: "", icon: "alignLeft", variant: "ghost", tooltip: "Align left" },
-          { id: "center-h", text: "", icon: "alignHorizontalCenter", variant: "ghost", tooltip: "Align horizontal centre" },
-          { id: "right", text: "", icon: "alignRight", variant: "ghost", tooltip: "Align right" },
-          { id: "top", text: "", icon: "alignTop", variant: "ghost", tooltip: "Align top" },
-          { id: "center-v", text: "", icon: "alignVerticalCenter", variant: "ghost", tooltip: "Align vertical centre" },
-          { id: "bottom", text: "", icon: "alignBottom", variant: "ghost", tooltip: "Align bottom" },
+          { id: "left", text: "", icon: "alignLeft", variant: "ghost", tooltip: t("stageui.inspector.alignLeft") },
+          { id: "center-h", text: "", icon: "alignHorizontalCenter", variant: "ghost", tooltip: t("stageui.inspector.alignCenterH") },
+          { id: "right", text: "", icon: "alignRight", variant: "ghost", tooltip: t("stageui.inspector.alignRight") },
+          { id: "top", text: "", icon: "alignTop", variant: "ghost", tooltip: t("stageui.inspector.alignTop") },
+          { id: "center-v", text: "", icon: "alignVerticalCenter", variant: "ghost", tooltip: t("stageui.inspector.alignCenterV") },
+          { id: "bottom", text: "", icon: "alignBottom", variant: "ghost", tooltip: t("stageui.inspector.alignBottom") },
         ],
       },
       { type: "vec2", id: "pos", label: "X / Y", builtin: true, labels: ["X", "Y"], step: 1 },
       {
         type: "number",
         id: "rot",
-        label: "Rotation",
+        label: t("stageui.inspector.rotation"),
         builtin: true,
         min: -360,
         max: 360,
         unit: "°",
-        tooltip: "Clockwise degrees about the overlay's centre",
+        tooltip: t("stageui.inspector.rotationTip"),
       },
       {
         type: "buttonRow",
@@ -118,16 +121,16 @@ const builtinSections = computed<InspectorSection[]>(() => [
         builtin: true,
         buttons: [
           // No rotate glyph in Icons.vue yet - `reload` is the closest circular arrow.
-          { id: "rot90", text: "", icon: "reload", variant: "ghost", tooltip: "Rotate 90° clockwise" },
-          { id: "flip-h", text: "", icon: "flipHorizontal", variant: "ghost", tooltip: "Flip horizontal" },
-          { id: "flip-v", text: "", icon: "flipVertical", variant: "ghost", tooltip: "Flip vertical" },
+          { id: "rot90", text: "", icon: "reload", variant: "ghost", tooltip: t("stageui.inspector.rotate90") },
+          { id: "flip-h", text: "", icon: "flipHorizontal", variant: "ghost", tooltip: t("stageui.inspector.flipH") },
+          { id: "flip-v", text: "", icon: "flipVertical", variant: "ghost", tooltip: t("stageui.inspector.flipV") },
         ],
       },
     ],
   },
   {
     id: "fuse.layout",
-    label: "Layout",
+    label: t("stageui.inspector.layout"),
     order: 1,
     builtin: true,
     controls: [
@@ -139,12 +142,12 @@ const builtinSections = computed<InspectorSection[]>(() => [
         labels: ["W", "H"],
         min: 1,
         disabledWhen: { key: "__rive", truthy: true },
-        tooltip: isRive.value ? "Rive overlays size their own canvas" : undefined,
+        tooltip: isRive.value ? t("stageui.inspector.riveSizeTip") : undefined,
       },
       {
         type: "toggle",
         id: "lockAspect",
-        label: "Lock aspect",
+        label: t("stageui.inspector.lockAspect"),
         builtin: true,
         disabledWhen: { key: "__rive", truthy: true },
       },
@@ -152,21 +155,21 @@ const builtinSections = computed<InspectorSection[]>(() => [
   },
   {
     id: "fuse.appearance",
-    label: "Appearance",
+    label: t("stageui.inspector.appearance"),
     order: 2,
     builtin: true,
     controls: [
       {
         type: "slider",
         id: "opacity",
-        label: "Opacity",
+        label: t("stageui.inspector.opacity"),
         builtin: true,
         min: 0,
         max: 100,
         step: 1,
         unit: "%",
         default: 100,
-        tooltip: "Double-click the track to reset to 100%",
+        tooltip: t("stageui.inspector.opacityTip"),
       },
     ],
   },
@@ -319,10 +322,10 @@ onBeforeUnmount(() => window.removeEventListener("resize", onResize));
         @pointerup="onHeaderUp"
       >
         <div class="ins-title-group">
-          <span class="ins-title">{{ descriptor.kind === "rive" ? "Rive" : "Frame" }}</span>
+          <span class="ins-title">{{ descriptor.kind === "rive" ? "Rive" : t("stageui.inspector.frame") }}</span>
           <span class="ins-sub">{{ descriptor.overlayId }}</span>
         </div>
-        <button type="button" class="ins-close" title="Deselect (Esc)" @click="clearSelection">
+        <button type="button" class="ins-close" :title="t('stageui.inspector.deselect')" @click="clearSelection">
           <Icons kind="cross" size="small" color="var(--ico)" />
         </button>
       </header>

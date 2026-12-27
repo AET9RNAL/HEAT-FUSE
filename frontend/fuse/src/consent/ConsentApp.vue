@@ -5,6 +5,11 @@ import Icons, { type IconKind } from "../components/ui/Icons.vue";
 import StagePanel from "../overlay/components/StagePanel.vue";
 import StageButton from "../overlay/inspector/controls/StageButton.vue";
 import { Dynamics } from "../composables/useMotion";
+import { useI18n } from "../composables/useI18n";
+import { useScopeText } from "../composables/useScopeText";
+
+const { t } = useI18n();
+const { scopeLabel, scopeDescription } = useScopeText();
 
 interface ConsentScope {
   id: string;
@@ -25,10 +30,10 @@ interface ConsentRequest {
 const CLOSED = "inset(0% 50% 0% 50%)";
 const OPEN = "inset(0% 0% 0% 0%)";
 
-const STATE_BADGE: Record<string, { text: string; icon: IconKind }> = {
-  granted: { text: "Allowed", icon: "checkmark" },
-  denied: { text: "Denied", icon: "cross" },
-  prompt: { text: "Not answered", icon: "warning" },
+const STATE_ICON: Record<string, IconKind> = {
+  granted: "checkmark",
+  denied: "cross",
+  prompt: "warning",
 };
 
 const request = ref<ConsentRequest | null>(null);
@@ -155,7 +160,7 @@ onBeforeUnmount(() => {
         class="consent"
         role="dialog"
         aria-modal="true"
-        :aria-label="`${request.plugin.name} permissions`"
+        :aria-label="t('consent.cardLabel', { name: request.plugin.name })"
         :initial="{ clipPath: CLOSED }"
         :animate="{ clipPath: OPEN }"
         :exit="{ clipPath: CLOSED }"
@@ -166,8 +171,10 @@ onBeforeUnmount(() => {
             <span class="brand-seg brand-mark">
               <Icons kind="app-icon" size="normal" color="var(--text-main)" />
             </span>
-            <span class="brand-seg brand-name">Permissions</span>
-            <span class="brand-seg brand-mode">{{ reviewing ? "Change" : "Request" }}</span>
+            <span class="brand-seg brand-name">{{ t("components.plugin.permissions.tab") }}</span>
+            <span class="brand-seg brand-mode">{{
+              reviewing ? t("components.plugin.permissions.changeShort") : t("consent.request")
+            }}</span>
           </header>
 
           <section class="consent-plugin">
@@ -185,7 +192,7 @@ onBeforeUnmount(() => {
                 <span class="meta-version">v{{ version }}</span>
               </span>
             </div>
-            <p class="consent-lead">{{ reviewing ? "Change what this plugin can use." : "Wants permission to use:" }}</p>
+            <p class="consent-lead">{{ reviewing ? t("consent.changeLead") : t("consent.wants") }}</p>
           </section>
 
           <ul
@@ -198,24 +205,24 @@ onBeforeUnmount(() => {
             <li v-for="scope in request.scopes" :key="scope.id" class="consent-scope">
               <div class="scope-head">
                 <Icons :kind="iconFor(scope)" size="small" color="var(--warning-color)" />
-                <span class="scope-label">{{ scope.label }}</span>
+                <span class="scope-label">{{ scopeLabel(scope) }}</span>
                 <span
-                  v-if="reviewing && scope.state && STATE_BADGE[scope.state]"
+                  v-if="reviewing && scope.state && STATE_ICON[scope.state]"
                   class="scope-badge"
                   :class="scope.state"
                 >
-                  <Icons :kind="STATE_BADGE[scope.state].icon" size="small" color="currentColor" />
-                  <span>{{ STATE_BADGE[scope.state].text }}</span>
+                  <Icons :kind="STATE_ICON[scope.state]" size="small" color="currentColor" />
+                  <span>{{ t(`components.plugin.permissions.state.${scope.state}`) }}</span>
                 </span>
               </div>
 
-              <p class="scope-description">{{ scope.description }}</p>
+              <p class="scope-description">{{ scopeDescription(scope) }}</p>
 
               <!-- The author's own claim, kept apart from what FUSE says the permission does. -->
               <div v-if="scope.reason" class="scope-claim">
                 <span class="claim-by">
                   <Icons kind="user" size="small" color="var(--text-muted)" />
-                  <span>Why {{ author || "the author" }} asks</span>
+                  <span>{{ author ? t("consent.why", { author }) : t("consent.whyUnknown") }}</span>
                 </span>
                 <p class="claim-text">{{ scope.reason }}</p>
               </div>
@@ -223,8 +230,8 @@ onBeforeUnmount(() => {
           </ul>
 
           <footer class="consent-actions">
-            <StageButton text="Deny" :disabled="sending" @click="decide(false)" />
-            <StageButton text="Allow" variant="accent" :disabled="sending" @click="decide(true)" />
+            <StageButton :text="t('consent.deny')" :disabled="sending" @click="decide(false)" />
+            <StageButton :text="t('consent.allow')" variant="accent" :disabled="sending" @click="decide(true)" />
           </footer>
         </StagePanel>
       </motion.div>

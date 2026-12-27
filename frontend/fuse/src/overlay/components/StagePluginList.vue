@@ -12,6 +12,9 @@ import { overlays, stageRoster } from "../overlayClient";
 import { pluginListOpen, pluginListPos, selectOverlay, selectedId } from "../stageState";
 import { areaAt, areaOf, displays, keepInside, mainScreen, panelMaxHeight } from "../screens";
 import { hiddenOverlays } from "../hiddenOverlays";
+import { useI18n } from "../../composables/useI18n";
+
+const { t, has } = useI18n();
 
 const PANEL_W = 300;
 
@@ -37,10 +40,20 @@ function toggle(id: string): void {
   expanded.value = new Set(expanded.value);
 }
 
-function stageLabel(p: (typeof stageRoster.value)[number]): string {
+type RosterPlugin = (typeof stageRoster.value)[number];
+
+function stageLabel(p: RosterPlugin): string {
   if (!p.requires_calibration) return "—";
-  if (!p.current_stage) return `${p.calibration_stages} stage${p.calibration_stages > 1 ? "s" : ""}`;
-  return `${p.current_stage}/${p.calibration_stages}`;
+  if (p.current_stage) return `${p.current_stage}/${p.calibration_stages}`;
+  const count = p.calibration_stages;
+  return t(count > 1 ? "stageui.plugins.stages" : "stageui.plugins.stagesOne", { count });
+}
+
+/** The state comes from the runtime, which can be newer than the App and send one with no text here. */
+function stateLabel(p: RosterPlugin): string {
+  const state = p.in_setup ? "setup" : p.state;
+  const key = `stageui.plugins.state.${state}`;
+  return has(key) ? t(key) : state;
 }
 
 function overlayLabel(overlayId: string): string {
@@ -55,8 +68,7 @@ const offStage = computed(() => new Map(hiddenOverlays.value.map((h) => [h.overl
 
 function offStageTip(overlayId: string): string {
   const d = offStage.value.get(overlayId);
-  const where = d ? `display ${d.index}` : "a display";
-  return `On ${where}, outside the stage. Add the display with the toolbar's display picker, or select the overlay and use Align.`;
+  return d ? t("stageui.plugins.offStageTip", { n: d.index }) : t("stageui.plugins.offStageAnyTip");
 }
 
 const MARGIN = 24;
@@ -126,14 +138,14 @@ function onHeaderUp(): void {
         @pointermove="onHeaderMove"
         @pointerup="onHeaderUp"
       >
-        <span class="pl-title">Plugins</span>
+        <span class="pl-title">{{ t("appnav.plugins") }}</span>
         <span class="pl-count">{{ rows.length }}</span>
-        <button type="button" class="pl-close" title="Close" @click="pluginListOpen = false">
+        <button type="button" class="pl-close" :title="t('common.close')" @click="pluginListOpen = false">
           <Icons kind="cross" size="small" color="var(--ico)" />
         </button>
       </header>
 
-      <input v-model="query" class="pl-search" type="text" placeholder="Filter" />
+      <input v-model="query" class="pl-search" type="text" :placeholder="t('stageui.plugins.filter')" />
 
       <div class="pl-body">
         <div v-for="p in rows" :key="p.plugin_id" class="pl-group">
@@ -151,10 +163,10 @@ function onHeaderUp(): void {
             <span class="row-name">{{ p.name }}</span>
             <span class="row-ver">{{ p.version }}</span>
             <span
-              v-tip="p.requires_calibration ? 'Calibration stage' : 'No calibration'"
+              v-tip="t(p.requires_calibration ? 'stageui.plugins.stageTip' : 'stageui.plugins.noStageTip')"
               class="row-stage"
             >{{ stageLabel(p) }}</span>
-            <span class="row-state" :class="p.state">{{ p.in_setup ? "setup" : p.state }}</span>
+            <span class="row-state" :class="p.state">{{ stateLabel(p) }}</span>
           </button>
 
           <div v-if="expanded.has(p.plugin_id)" class="pl-children">
@@ -169,12 +181,12 @@ function onHeaderUp(): void {
             >
               <Icons kind="overlay" size="small" color="var(--ico)" />
               <span class="child-name">{{ overlayLabel(oid) }}</span>
-              <span v-if="offStage.has(oid)" v-tip="offStageTip(oid)" class="child-off">Off stage</span>
+              <span v-if="offStage.has(oid)" v-tip="offStageTip(oid)" class="child-off">{{ t("stageui.plugins.offStage") }}</span>
             </button>
-            <p v-if="!p.overlay_ids.length" class="pl-empty">No overlays</p>
+            <p v-if="!p.overlay_ids.length" class="pl-empty">{{ t("stageui.plugins.noOverlays") }}</p>
           </div>
         </div>
-        <p v-if="!rows.length" class="pl-empty">Nothing loaded</p>
+        <p v-if="!rows.length" class="pl-empty">{{ t("stageui.plugins.empty") }}</p>
       </div>
     </StagePanel>
   </aside>

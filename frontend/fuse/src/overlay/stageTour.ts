@@ -129,7 +129,7 @@ function demoOverlay(): OverlayDescriptor {
   };
 }
 
-// Labels and descriptions match runtime/src/host/permissions.ts. Not editable, so no consent request goes out.
+// Not editable, so no consent request goes out.
 function demoPlugin(): StagePlugin {
   const { t } = useI18n();
   return {
@@ -147,8 +147,8 @@ function demoPlugin(): StagePlugin {
     permissions: [
       {
         id: "network",
-        label: "Networking",
-        description: "Connect to the internet and to local services on this PC.",
+        label: t("permissionscopes.network.label"),
+        description: t("permissionscopes.network.description"),
         level: "dangerous",
         icon: "cloud",
         state: "prompt",
@@ -157,8 +157,8 @@ function demoPlugin(): StagePlugin {
       },
       {
         id: "storage",
-        label: "Local storage",
-        description: "Keep its own data on this PC.",
+        label: t("permissionscopes.storage.label"),
+        description: t("permissionscopes.storage.description"),
         level: "normal",
         icon: "folder",
         state: "granted",

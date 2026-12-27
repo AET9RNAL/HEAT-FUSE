@@ -78,6 +78,8 @@ interface Window {
     layout: () => Promise<StageLayout | null>
     onLayout: (cb: (layout: StageLayout) => void) => void
     selectDisplays: (ids: string[]) => Promise<boolean>
+    language: () => Promise<string>
+    onLanguage: (cb: (language: string) => void) => void
   }
   /** App window only: the displays the stage covers, saved on this PC. */
   stageDisplaysAPI?: {
@@ -90,6 +92,8 @@ interface Window {
     decide: (requestId: string, grants: Record<string, boolean>) => Promise<void>
     closed: (requestId: string) => void
     cardRect: (rect: { x: number; y: number; width: number; height: number } | null) => void
+    language: () => Promise<string>
+    onLanguage: (cb: (language: string) => void) => void
   }
   splashAPI?: {
     done: () => void
@@ -100,6 +104,9 @@ interface Window {
     decrypt: (buf: { type: 'Buffer'; data: number[] }) => Promise<string>
   }
   appAPI: {
+    /** Language tags in the user's order of preference, such as "de-DE". */
+    systemLanguages: string[]
+    setLanguage: (language: string, tray: { show: string; quit: string }) => void
     onSuspended: (cb: () => void) => void
     onResumed: (cb: () => void) => void
     setAutostart: (value: boolean) => Promise<void>

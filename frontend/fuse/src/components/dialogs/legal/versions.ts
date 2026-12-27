@@ -12,14 +12,12 @@ export const LEGAL_VERSIONS: Record<LegalDocKind, string> = {
     privacy: '2026-12-26',
 }
 
-// UTC, because the version has no time of day. A local time zone west of UTC shows midnight UTC as the day before.
-const EFFECTIVE_DATE = new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-})
-
-export function formatEffectiveDate(version: string): string {
-    return EFFECTIVE_DATE.format(new Date(`${version}T00:00:00Z`))
+export function formatEffectiveDate(version: string, locale = 'en-GB'): string {
+    return new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        // The version has no time of day. A local time zone west of UTC shows midnight UTC as the day before.
+        timeZone: 'UTC',
+    }).format(new Date(`${version}T00:00:00Z`))
 }

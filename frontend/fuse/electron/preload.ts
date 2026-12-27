@@ -2,7 +2,11 @@ import { ipcRenderer, contextBridge, webUtils } from 'electron'
 
 // Set by Electron main per window. The stage page also runs plugin Vue overlays,
 // so it gets only what the stage itself needs. A window without one gets nothing.
-const SURFACE = process.argv.find((a) => a.startsWith('--fuse-surface='))?.slice('--fuse-surface='.length) ?? 'none'
+const SURFACE = windowArgument('--fuse-surface=') ?? 'none'
+
+function windowArgument(prefix: string): string | undefined {
+  return process.argv.find((a) => a.startsWith(prefix))?.slice(prefix.length)
+}
 
 if (SURFACE === 'stage') {
   contextBridge.exposeInMainWorld('stageAPI', {
@@ -25,6 +29,10 @@ if (SURFACE === 'stage') {
     onCursorHeld: (cb: (held: boolean) => void): void => {
       ipcRenderer.on('stage:cursor-held', (_e, held) => cb(!!held))
     },
+    language: (): Promise<string> => ipcRenderer.invoke('stage:language'),
+    onLanguage: (cb: (language: string) => void): void => {
+      ipcRenderer.on('stage:language-changed', (_e, language) => cb(language))
+    },
   })
 }
 
@@ -46,6 +54,10 @@ if (SURFACE === 'consent') {
     /** Where the card is in the page, so only it takes clicks; null while there's none. */
     cardRect: (rect: { x: number; y: number; width: number; height: number } | null): void =>
       ipcRenderer.send('consent:card-rect', rect),
+    language: (): Promise<string> => ipcRenderer.invoke('consent:language'),
+    onLanguage: (cb: (language: string) => void): void => {
+      ipcRenderer.on('consent:language-changed', (_e, language) => cb(language))
+    },
   })
 }
 
@@ -71,6 +83,11 @@ exposeApp('safeStorageAPI', {
 })
 
 exposeApp('appAPI', {
+  // A value and not a call: the settings store needs it before the first paint.
+  systemLanguages: windowArgument('--fuse-languages=')?.split(',') ?? [],
+  /** Main passes the language to the stage and the consent view, and shows the tray labels. */
+  setLanguage: (language: string, tray: { show: string; quit: string }): void =>
+    ipcRenderer.send('app:set-language', language, tray),
   onSuspended: (cb: () => void) => ipcRenderer.on('app:suspended', cb),
   onResumed: (cb: () => void) => ipcRenderer.on('app:resumed', cb),
   onDeepLink: (cb: (route: string, params: Record<string, string>) => void) =>

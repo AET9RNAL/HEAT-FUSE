@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { motion } from 'motion-v'
 import { useRegistryStore } from '../../stores/registry'
 import { useI18n } from '../../composables/useI18n'
-import { CHANNEL_COLORS, fileType, type RegistryProject, type RegistryTag, type Channel, type PluginType } from '../../utils/registry-api'
+import { CHANNEL_COLORS, fileType, formatNumber, type RegistryProject, type RegistryTag, type Channel, type PluginType } from '../../utils/registry-api'
 import ProjectIcon from './ProjectIcon.vue'
 import CompatTag from './CompatTag.vue'
 import NewCorner from './NewCorner.vue'
@@ -114,10 +114,10 @@ function onCreator(e: MouseEvent) {
 
             <div class="card-stats">
                 <Icons kind="views" class="stat-icon" />
-                <span class="stat">{{ preview ? '—' : project.views.toLocaleString() }}</span>
+                <span class="stat">{{ preview ? '—' : formatNumber(project.views) }}</span>
                 <span class="stat-sep">·</span>
                 <Icons kind="download" class="stat-icon" />
-                <span class="stat">{{ preview ? '—' : project.downloads.toLocaleString() }}</span>
+                <span class="stat">{{ preview ? '—' : formatNumber(project.downloads) }}</span>
                 <CompatTag v-if="hasCompat" class="card-compat" :game="compatGame" :fuse="compatFuse" :plugin-type="compatType" />
             </div>
         </div>

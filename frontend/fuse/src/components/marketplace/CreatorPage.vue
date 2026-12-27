@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRegistryStore } from '../../stores/registry'
 import { useI18n } from '../../composables/useI18n'
-import { formatDate } from '../../utils/registry-api'
+import { formatDate, formatNumber } from '../../utils/registry-api'
 import ProjectIcon from './ProjectIcon.vue'
 import RegistryCard from './RegistryCard.vue'
 import HudFrame from './HudFrame.vue'
@@ -18,7 +18,7 @@ const data = computed(() => registry.creator!)
 
 const stats = computed<ReadoutCell[]>(() => [
     { label: t('registry.stat.projects'), value: String(data.value.profile.projects).padStart(2, '0') },
-    { label: t('registry.stat.downloads'), value: data.value.profile.downloads.toLocaleString() },
+    { label: t('registry.stat.downloads'), value: formatNumber(data.value.profile.downloads) },
     { label: t('registry.stat.joined'), value: formatDate(data.value.profile.created_at) },
 ])
 </script>

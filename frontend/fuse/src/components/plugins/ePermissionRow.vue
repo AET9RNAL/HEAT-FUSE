@@ -5,6 +5,7 @@ import Icons, { type IconKind } from '../ui/Icons.vue'
 import ePermissionKey, { type PermissionKeyState } from './ePermissionKey.vue'
 import type { PluginPermission } from '../../stores/plugins'
 import { useI18n } from '../../composables/useI18n'
+import { useScopeText } from '../../composables/useScopeText'
 
 const props = defineProps<{
     scope: PluginPermission
@@ -19,6 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{ review: [] }>()
 
 const { t } = useI18n()
+const { scopeLabel, scopeDescription } = useScopeText()
 
 const icon = computed<IconKind>(() => (props.scope.icon as IconKind | undefined) || 'permission')
 
@@ -51,8 +53,8 @@ const look = computed(() => ({
     >
         <span class="tile"><Icons :kind="icon" size="normal" color="var(--text-main)" /></span>
         <span class="body">
-            <span class="label">{{ scope.label }}</span>
-            <span class="hint">{{ scope.description }}</span>
+            <span class="label">{{ scopeLabel(scope) }}</span>
+            <span class="hint">{{ scopeDescription(scope) }}</span>
             <span v-if="scope.reason" class="claim">
                 <span class="mono">{{ t('components.plugin.permissions.says', { plugin: pluginName }) }}</span>
                 <span class="why">{{ scope.reason }}</span>

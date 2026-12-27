@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { supabase, supabaseConfigured } from '../composables/supabase-client'
 import { useAppStore } from './app'
 import { eventBus } from '../events/eventBus'
+import { useI18n } from '../composables/useI18n'
+import { authErrorKey } from '../utils/authError'
 
 export type AuthState = 'login' | 'signup'
 export type ScreenState =
@@ -23,6 +25,13 @@ export const ERROR_TIMEOUT = 5 // seconds
 export const MIN_PASSWORD_LENGTH = 6
 
 export const useAuthStore = defineStore('auth', () => {
+    const { t } = useI18n()
+
+    function errorText(err: any, fallbackKey: string): string {
+        const key = authErrorKey(err)
+        return key ? t(key) : err.message || err.error_description || t(fallbackKey)
+    }
+
     const state = ref<AuthState>('login')
     const screen = ref<ScreenState>('main')
     const email = ref<Email>('')
@@ -142,7 +151,7 @@ export const useAuthStore = defineStore('auth', () => {
             eventBus.emit('auth:success')
             return { success: true, data }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Unknown error')
+            setError(errorText(err, 'autherror.unknown'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -161,14 +170,14 @@ export const useAuthStore = defineStore('auth', () => {
             if (signUpError) throw signUpError
             // Check if user already exists (Supabase returns empty identities array)
             if (data.user && data.user.identities?.length === 0) {
-                throw new Error('An account with this email already exists')
+                throw new Error(t('autherror.emailTaken'))
             }
             success.value = true
             password.value = ''
             setScreen('otp')
             return { success: true, data }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Unknown error')
+            setError(errorText(err, 'autherror.unknown'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -187,7 +196,7 @@ export const useAuthStore = defineStore('auth', () => {
             eventBus.emit('auth:logout')
             return { success: true }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Unknown error')
+            setError(errorText(err, 'autherror.unknown'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -205,7 +214,7 @@ export const useAuthStore = defineStore('auth', () => {
             eventBus.emit('auth:logout')
             return { success: true }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Unknown error')
+            setError(errorText(err, 'autherror.unknown'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -226,7 +235,7 @@ export const useAuthStore = defineStore('auth', () => {
             if (resetError) throw resetError
             return { success: true }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Failed to send reset email')
+            setError(errorText(err, 'autherror.sendReset'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -243,7 +252,7 @@ export const useAuthStore = defineStore('auth', () => {
             if (resetError) throw resetError
             return { success: true }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Failed to send reset email')
+            setError(errorText(err, 'autherror.sendReset'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -259,7 +268,7 @@ export const useAuthStore = defineStore('auth', () => {
                 const description = params.error_description
                     ? decodeURIComponent(params.error_description.replace(/\+/g, ' '))
                     : params.error
-                throw new Error(description)
+                throw Object.assign(new Error(description), { code: params.error_code })
             }
 
             if (params.code) {
@@ -276,12 +285,12 @@ export const useAuthStore = defineStore('auth', () => {
                 if (sessionError) throw sessionError
                 if (implicitData.session) session.value = implicitData.session
             } else {
-                throw new Error('Invalid recovery link. Please try again.')
+                throw new Error(t('autherror.recoveryInvalid'))
             }
             eventBus.emit('auth:success')
             setScreen('reset-password')
         } catch (err: any) {
-            setError(err.message || 'Failed to process recovery link. Please try again.')
+            setError(errorText(err, 'autherror.recoveryFailed'))
         } finally {
             loading.value = false
         }
@@ -294,15 +303,16 @@ export const useAuthStore = defineStore('auth', () => {
             const { error: fnError } = await supabase.functions.invoke('delete-account')
             if (fnError) {
                 const body = await (fnError as any).context?.json?.().catch(() => null)
-                throw new Error(body?.error || fnError.message)
+                throw body?.error ? new Error(body.error) : fnError
             }
             session.value = null
             clearForm()
             eventBus.emit('auth:logout')
             return { success: true }
         } catch (err: any) {
-            setError(err.message || 'Failed to delete account')
-            return { success: false, error: err.message }
+            const message = errorText(err, 'autherror.deleteAccount')
+            setError(message)
+            return { success: false, error: message }
         } finally {
             loading.value = false
         }
@@ -319,7 +329,7 @@ export const useAuthStore = defineStore('auth', () => {
             resumeAfterAuth()
             return { success: true }
         } catch (err: any) {
-            setError(err.message || 'Failed to update password')
+            setError(errorText(err, 'autherror.updatePassword'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -343,7 +353,7 @@ export const useAuthStore = defineStore('auth', () => {
             clearForm()
             return { success: true, data }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Invalid code')
+            setError(errorText(err, 'autherror.invalidCode'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -367,7 +377,7 @@ export const useAuthStore = defineStore('auth', () => {
             if (resendError) throw resendError
             return { success: true }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Failed to resend code')
+            setError(errorText(err, 'autherror.resendCode'))
             return { success: false, error: err }
         } finally {
             loading.value = false
@@ -410,7 +420,7 @@ export const useAuthStore = defineStore('auth', () => {
             // Logged-In? NO - the boot flow decides between welcome and onboarding.
             return { success: false }
         } catch (err: any) {
-            setError(err.message || err.error_description || 'Session restoration failed')
+            setError(errorText(err, 'autherror.restore'))
             return { success: false, error: err }
         } finally {
             loading.value = false

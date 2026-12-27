@@ -102,6 +102,14 @@ const REVEAL = { duration: 0, delay: delay + 0.24 }
     height: 46px;
     margin-bottom: var(--space-3);
     flex-shrink: 0;
+    container-type: inline-size;
+}
+
+/* The serial is an ornament, so the title gets its space in a narrow window. */
+@container (max-width: 720px) {
+    .hud-aside > .hud-code {
+        display: none;
+    }
 }
 
 .hud-head-surface {

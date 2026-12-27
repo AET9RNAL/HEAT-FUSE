@@ -2,41 +2,83 @@
 import { computed, nextTick, ref, watch } from "vue";
 import Icons from "./Icons.vue";
 import eRichText from "./eRichText.vue";
-import { tip } from "../../directives/vTip";
+import { isVideo, tip } from "../../directives/vTip";
+import { placeTip, tipRoom } from "../../utils/tipPlacement";
 
-/** The least space between the box and the window edge. */
-const EDGE = 8;
+const DEFAULT_MEDIA_WIDTH = 240;
+/** Media does not shrink the box below this height. Next to a tall anchor, the box covers the anchor instead. */
+const MIN_MEDIA_BOX_HEIGHT = 240;
 
 const box = ref<HTMLElement | null>(null);
-/** The clamped left edge, or null while the box waits for its measurement. */
-const left = ref<number | null>(null);
+/** The top left corner, or null while the box waits for its measurement. */
+const position = ref<{ left: number; top: number } | null>(null);
+const mediaFailed = ref(false);
+
+const media = computed(() => (mediaFailed.value ? null : tip.media));
+const mediaWidth = computed(() => media.value?.width ?? DEFAULT_MEDIA_WIDTH);
+const shown = computed(() => tip.visible && (!!tip.text || !!media.value));
+
+function place(): void {
+  if (!box.value) return;
+  position.value = placeTip(
+    tip.anchor,
+    { width: box.value.offsetWidth, height: box.value.offsetHeight },
+    { width: window.innerWidth, height: window.innerHeight },
+  );
+}
+
+async function dropMedia(): Promise<void> {
+  mediaFailed.value = true;
+  await nextTick();
+  place();
+}
 
 watch(
-  () => [tip.visible, tip.text, tip.x, tip.y],
+  () => [tip.visible, tip.text, tip.media, tip.anchor],
   async () => {
-    left.value = null;
-    if (!tip.visible || !tip.text) return;
+    position.value = null;
+    mediaFailed.value = false;
     await nextTick();
-    const width = box.value?.offsetWidth ?? 0;
-    left.value = Math.max(EDGE, Math.min(tip.x - width / 2, window.innerWidth - EDGE - width));
+    place();
   },
 );
 
-// Until it is measured, the box sits hidden at the left edge: near the right edge a fixed box shrinks to the space
-// that is left, and the measured width would be too narrow.
-const style = computed(() => ({
-  left: `${left.value ?? 0}px`,
-  top: `${tip.y}px`,
-  transform: tip.below ? "none" : "translateY(-100%)",
-  visibility: left.value === null ? ("hidden" as const) : ("visible" as const),
+const boxStyle = computed(() => ({
+  left: `${position.value?.left ?? 0}px`,
+  top: `${position.value?.top ?? 0}px`,
+  visibility: position.value ? ("visible" as const) : ("hidden" as const),
+  "--tip-media-width": media.value ? `${mediaWidth.value}px` : "0px",
+  "--tip-room": `${Math.max(MIN_MEDIA_BOX_HEIGHT, tipRoom(tip.anchor, window.innerHeight))}px`,
+}));
+
+const mediaStyle = computed(() => ({
+  width: `${mediaWidth.value}px`,
+  height: media.value?.height ? `${media.value.height}px` : "auto",
 }));
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="tip.visible && tip.text" ref="box" class="stage-tip" :style="style">
-      <Icons kind="about" size="small" color="var(--text-muted)" />
-      <eRichText class="tip-text" :text="tip.text" />
+    <div v-if="shown" ref="box" class="stage-tip" :class="{ 'has-media': media }" :style="boxStyle">
+      <!-- A file with no fixed height changes the box size when it loads, so the box needs a new position. -->
+      <video
+        v-if="media && isVideo(media)"
+        class="tip-media"
+        :src="media.src"
+        :style="mediaStyle"
+        muted
+        autoplay
+        loop
+        playsinline
+        disablepictureinpicture
+        @loadedmetadata="place"
+        @error="dropMedia"
+      />
+      <img v-else-if="media" class="tip-media" :src="media.src" :style="mediaStyle" alt="" @load="place" @error="dropMedia" />
+      <div v-if="tip.text" class="tip-row">
+        <Icons kind="about" size="small" color="var(--text-muted)" />
+        <eRichText class="tip-text" :text="tip.text" />
+      </div>
     </div>
   </Teleport>
 </template>
@@ -47,9 +89,11 @@ const style = computed(() => ({
   /* Above every app layer; modals reach 10000. */
   z-index: 100000;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: var(--space-2);
-  max-width: 260px;
+  /* Not the automatic width: near the right edge, that one shrinks the box to the space that is left. */
+  width: max-content;
+  max-width: min(100vw - 40px, max(260px, var(--tip-media-width)));
   padding: var(--space-2);
   background: hsla(142, 1%, 6%, 0.96);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -59,6 +103,28 @@ const style = computed(() => ({
   border-radius: 8px 0 8px 0;
 }
 
+/* The media gives up height so that the whole text fits and the box does not cover its anchor. */
+.stage-tip.has-media {
+  max-height: calc(var(--tip-room) - 2 * var(--space-2) - 2px);
+}
+
+.tip-media {
+  display: block;
+  flex: 0 1 auto;
+  align-self: center;
+  max-width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.tip-row {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* pre-line: a line break in the text starts a new line, so that a tooltip can list steps. */
 .tip-text {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -66,5 +132,6 @@ const style = computed(() => ({
   font-size: var(--main-font-size-4);
   line-height: 1.4;
   color: var(--text-muted);
+  white-space: pre-line;
 }
 </style>

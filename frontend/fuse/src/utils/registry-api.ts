@@ -1,5 +1,8 @@
 // Calls and types of the plugin registry (Supabase schema `registry`, edge functions `registry-*`).
 import { supabase } from '../composables/supabase-client'
+import { useI18n } from '../composables/useI18n'
+
+const { formatLocale } = useI18n()
 
 export const CDN_URL = ((import.meta.env.VITE_CDN_URL as string | undefined) || 'https://cdn.wotheatfuse.com').replace(/\/$/, '')
 
@@ -224,17 +227,22 @@ export function compareVersions(a: string | null, b: string | null): number {
     return 0
 }
 
+/** `decimals` is the exact number of digits after the decimal separator. */
+export function formatNumber(value: number, decimals = 0): string {
+    return value.toLocaleString(formatLocale.value, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+}
+
 export function formatBytes(bytes: number | null | undefined): string {
     if (!bytes) return '—'
     if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    if (bytes < 1024 ** 3) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    return `${(bytes / 1024 ** 3).toFixed(2)} GB`
+    if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024, 1)} KB`
+    if (bytes < 1024 ** 3) return `${formatNumber(bytes / 1024 / 1024, 1)} MB`
+    return `${formatNumber(bytes / 1024 ** 3, 2)} GB`
 }
 
 export function formatDate(iso: string | null | undefined): string {
     if (!iso) return '—'
-    return new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(iso))
+    return new Intl.DateTimeFormat(formatLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(iso))
 }
 
 export const CHANNEL_COLORS: Record<Channel, string> = { release: '#84ffb1', beta: '#7dd3fc', alpha: '#fde68a' }

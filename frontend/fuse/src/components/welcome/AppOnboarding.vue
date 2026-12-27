@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion-v'
 import { useAppStore } from '../../stores/app'
 import { useAuthStore } from '../../stores/auth'
 import { useI18n } from '../../composables/useI18n'
+import { useGamePathTip } from '../../composables/useGamePathTip'
 import eSetting, { type SettingStatus } from '../ui/eSetting.vue'
 import eButton from '../inputs/eButton.vue'
 import Icons from '../ui/Icons.vue'
@@ -27,6 +28,8 @@ const gameDirPath = computed({
     get: () => store.gameDirPaths[store.gamePlatform] ?? '',
     set: (val: string) => store.setGameDirPath(store.gamePlatform, val),
 })
+
+const pathTip = useGamePathTip()
 
 // null = no path, or a path the debugger check couldn't read.
 const debuggerEnabled = ref<boolean | null>(null)
@@ -200,6 +203,7 @@ onUnmounted(() => { if (finishTimer) clearTimeout(finishTimer) })
                         :status="gameDirStatus"
                         :value="gameDirPath"
                         :placeholder="t('apponboarding.pathPlaceholder')"
+                        :tip="pathTip"
                         @update:value="pickGameDir"
                     />
                     <p v-if="gameDirPath && debuggerEnabled === null" class="stage-error">

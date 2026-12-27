@@ -4,7 +4,7 @@ import { useRegistryStore } from '../../stores/registry'
 import { useI18n } from '../../composables/useI18n'
 import { renderMarkdown } from '../../composables/useMarkdown'
 import { eventBus } from '../../events/eventBus'
-import { formatBytes, formatDate, compareVersions, fileType, type RegistryFile, type RegistryDependency } from '../../utils/registry-api'
+import { formatBytes, formatDate, formatNumber, compareVersions, fileType, type RegistryFile, type RegistryDependency } from '../../utils/registry-api'
 import ProjectIcon from './ProjectIcon.vue'
 import ChannelChip from './ChannelChip.vue'
 import CompatTag from './CompatTag.vue'
@@ -33,8 +33,8 @@ const BAND = 34
 const pad = (n: number) => String(n).padStart(2, '0')
 
 const stats = computed<ReadoutCell[]>(() => [
-    { label: t('registry.stat.downloads'), value: project.value.downloads.toLocaleString() },
-    { label: t('registry.stat.views'), value: project.value.views.toLocaleString() },
+    { label: t('registry.stat.downloads'), value: formatNumber(project.value.downloads) },
+    { label: t('registry.stat.views'), value: formatNumber(project.value.views) },
     { label: t('registry.stat.versions'), value: pad(registry.files.length) },
     { label: t('registry.stat.latest'), value: latest.value?.version ?? '—' },
     { label: t('registry.stat.updated'), value: formatDate(latest.value?.published_at ?? project.value.updated_at) },
@@ -177,29 +177,40 @@ function openDep(d: RegistryDependency) { void registry.openProject(d.project_id
 
             <!-- Versions: the column header row fills the band. -->
             <HudFrame class="pp-versions" :head="BAND" :ticks="false" :delay="0.24">
-                <div class="pp-vrow pp-vhead mp-label">
-                    <span>{{ t('registry.col.version') }}</span><span>{{ t('registry.col.channel') }}</span>
-                    <span>{{ t('registry.col.game') }}</span><span>{{ t('registry.col.fuse') }}</span>
-                    <span class="num">{{ t('registry.col.size') }}</span><span class="num">{{ t('registry.col.downloads') }}</span>
-                    <span class="num">{{ t('registry.col.released') }}</span><span />
-                </div>
-                <div v-if="registry.loadingProject" class="mp-empty">{{ t('components.loading') }}</div>
-                <div v-else-if="!versions.length" class="mp-empty">{{ t('appdiscover.noVersions') }}</div>
-                <div v-for="f in versions" :key="f.id" class="pp-vrow">
-                    <span class="mp-mono pp-ver">{{ f.version }}</span>
-                    <span><ChannelChip :channel="f.channel" /></span>
-                    <span class="mp-mono pp-cell" :class="{ hit: registry.playerGameVersion && f.game_versions.includes(registry.playerGameVersion) }">{{ gameRange(f) }}</span>
-                    <span class="mp-mono pp-cell">{{ f.min_fuse_version ? `≥ ${f.min_fuse_version}` : '—' }}</span>
-                    <span class="mp-mono pp-cell num">{{ formatBytes(f.size_bytes) }}</span>
-                    <span class="mp-mono pp-cell num">{{ f.downloads.toLocaleString() }}</span>
-                    <span class="mp-mono pp-cell num">{{ formatDate(f.published_at) }}</span>
-                    <eButton
-                        size="half"
-                        :label="labelOf(f)"
-                        :system-state="registry.planning === f.id || stateOf(f) === 'downloading' ? 'processing' : 'idle'"
-                        :disabled="stateOf(f) === 'installed'"
-                        @click="registry.requestInstall(f.id)"
-                    />
+                <div class="mp-table-box">
+                    <div class="mp-table pp-table">
+                        <div class="mp-sub pp-vrow pp-vhead mp-label">
+                            <span class="pp-c-version">{{ t('registry.col.version') }}</span>
+                            <span class="pp-c-channel">{{ t('registry.col.channel') }}</span>
+                            <span class="pp-c-game">{{ t('registry.col.game') }}</span>
+                            <span class="pp-c-fuse">{{ t('registry.col.fuse') }}</span>
+                            <span class="pp-c-size num">{{ t('registry.col.size') }}</span>
+                            <span v-tip="t('registry.col.downloads')" class="pp-c-downloads num">
+                                <span class="mp-col-text">{{ t('registry.col.downloads') }}</span>
+                                <Icons class="mp-col-icon" kind="download" size="small" />
+                            </span>
+                            <span class="pp-c-released num">{{ t('registry.col.released') }}</span>
+                        </div>
+                        <div v-if="registry.loadingProject" class="mp-empty">{{ t('components.loading') }}</div>
+                        <div v-else-if="!versions.length" class="mp-empty">{{ t('appdiscover.noVersions') }}</div>
+                        <div v-for="f in versions" :key="f.id" class="mp-sub pp-vrow">
+                            <span class="pp-c-version mp-mono pp-ver">{{ f.version }}</span>
+                            <span class="pp-c-channel"><ChannelChip :channel="f.channel" /></span>
+                            <span v-truncate-title class="pp-c-game mp-mono pp-cell" :class="{ hit: registry.playerGameVersion && f.game_versions.includes(registry.playerGameVersion) }">{{ gameRange(f) }}</span>
+                            <span class="pp-c-fuse mp-mono pp-cell">{{ f.min_fuse_version ? `≥ ${f.min_fuse_version}` : '—' }}</span>
+                            <span class="pp-c-size mp-mono pp-cell num">{{ formatBytes(f.size_bytes) }}</span>
+                            <span class="pp-c-downloads mp-mono pp-cell num">{{ formatNumber(f.downloads) }}</span>
+                            <span class="pp-c-released mp-mono pp-cell num">{{ formatDate(f.published_at) }}</span>
+                            <eButton
+                                class="pp-install"
+                                size="half"
+                                :label="labelOf(f)"
+                                :system-state="registry.planning === f.id || stateOf(f) === 'downloading' ? 'processing' : 'idle'"
+                                :disabled="stateOf(f) === 'installed'"
+                                @click="registry.requestInstall(f.id)"
+                            />
+                        </div>
+                    </div>
                 </div>
             </HudFrame>
         </div>
@@ -366,15 +377,54 @@ function openDep(d: RegistryDependency) { void registry.openProject(d.project_id
     flex-shrink: 0;
 }
 
+/* Version, channel, game, FUSE, size, downloads, released, install. The space that is left goes between them. */
+.pp-table {
+    grid-template-columns: repeat(8, auto);
+    grid-template-rows: none;
+    justify-content: space-between;
+}
+
+.pp-table > .mp-empty {
+    grid-column: 1 / -1;
+}
+
 .pp-vrow {
-    display: grid;
-    grid-template-columns:
-        minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.8fr)
-        minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1fr) 140px;
     align-items: center;
-    gap: var(--space-2);
     padding: var(--space-2) 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* Three pairs of cells share a column: version and channel, game and FUSE, size and downloads. */
+@container (max-width: 880px) {
+    .pp-table {
+        grid-template-columns: repeat(5, auto);
+    }
+
+    .pp-vrow {
+        row-gap: var(--space-1);
+    }
+
+    .pp-vrow > .pp-c-version { grid-area: 1 / 1; }
+    .pp-vrow > .pp-c-channel { grid-area: 2 / 1; }
+    .pp-vrow > .pp-c-game { grid-area: 1 / 2; }
+    .pp-vrow > .pp-c-fuse { grid-area: 2 / 2; }
+    .pp-vrow > .pp-c-size { grid-area: 1 / 3; }
+    .pp-vrow > .pp-c-downloads { grid-area: 2 / 3; }
+    .pp-vrow > .pp-c-released { grid-area: 1 / 4 / span 2; }
+    .pp-vrow > .pp-install { grid-area: 1 / 5 / span 2; }
+
+    .pp-vhead {
+        row-gap: 0;
+        align-content: center;
+    }
+
+    .mp-col-text {
+        display: none;
+    }
+
+    .mp-col-icon {
+        display: inline-flex;
+    }
 }
 
 .pp-vrow:last-child {

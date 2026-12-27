@@ -6,6 +6,9 @@ import { computed, watch } from "vue";
 import { formatCombo, hostHotkeys, overlays } from "./overlayClient";
 import { pushNotification, removeNotification } from "./notifications";
 import { areaOf, displays, overlayAreas, stageOffset, type Area, type DisplayArea } from "./screens";
+import { useI18n } from "../composables/useI18n";
+
+const { t } = useI18n();
 
 export interface HiddenOverlay {
   overlayId: string;
@@ -70,12 +73,13 @@ export function initHiddenOverlayNotice(): void {
       timer = window.setTimeout(() => {
         if (key === readSeen()) return;
         writeSeen(key);
-        const n = hiddenOverlays.value.length;
+        const count = hiddenOverlays.value.length;
+        const combo = formatCombo(hostHotkeys.lock);
         pushNotification({
           id: NOTICE_ID,
           source: "FUSE",
-          title: "Overlays outside the stage",
-          message: `${n} ${n > 1 ? "overlays are" : "overlay is"} on a display that the stage does not cover. Press ${formatCombo(hostHotkeys.lock)}, then add the display in the toolbar.`,
+          title: t("stageui.notices.hiddenTitle"),
+          message: t(count > 1 ? "stageui.notices.hidden" : "stageui.notices.hiddenOne", { count, combo }),
           type: "warning",
           icon: "monitor",
           duration: 15000,

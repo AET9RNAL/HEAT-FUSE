@@ -5,6 +5,9 @@ import Icons from "../../../components/ui/Icons.vue";
 import { Dynamics } from "../../../composables/useMotion";
 import type { Option } from "../types";
 import { areaAt } from "../../screens";
+import { useI18n } from "../../../composables/useI18n";
+
+const { t } = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -134,7 +137,7 @@ onBeforeUnmount(() => {
             v-model="query"
             class="menu-search"
             type="text"
-            placeholder="Search"
+            :placeholder="t('components.select.search')"
             @click.stop
           />
           <button
@@ -145,7 +148,7 @@ onBeforeUnmount(() => {
             :class="{ active: o.value === modelValue }"
             @click.stop="pick(o)"
           >{{ o.label }}</button>
-          <div v-if="!filtered.length" class="menu-empty">No matches</div>
+          <div v-if="!filtered.length" class="menu-empty">{{ t("components.select.noMatches") }}</div>
         </motion.div>
       </AnimatePresence>
     </Teleport>

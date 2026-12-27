@@ -12,12 +12,15 @@ import { canRedo, canUndo, redo, undo } from "../history";
 import { calibStage, formatCombo, hostHotkeys, overlays, sendHostRequest, stagePlugins, viewport } from "../overlayClient";
 import { dim, grid, pluginListOpen, selectedId, type SnapMode } from "../stageState";
 import { replayStageTour } from "../stageTour";
+import { useI18n } from "../../composables/useI18n";
 
-const SNAP_MODES: { value: SnapMode; label: string; tip: string }[] = [
-  { value: "smart", label: "Smart", tip: "Snap to other overlays' edges and centres" },
-  { value: "grid", label: "Grid", tip: "Snap to the grid step" },
-  { value: "off", label: "Off", tip: "No snapping (hold Alt to bypass temporarily)" },
-];
+const { t } = useI18n();
+
+const snapModes = computed<{ value: SnapMode; label: string; tip: string }[]>(() => [
+  { value: "smart", label: t("stageui.toolbar.smart"), tip: t("stageui.toolbar.smartTip") },
+  { value: "grid", label: t("stageui.toolbar.gridMode"), tip: t("stageui.toolbar.gridModeTip") },
+  { value: "off", label: t("stageui.toolbar.off"), tip: t("stageui.toolbar.offTip") },
+]);
 
 const snapOpen = ref(false);
 
@@ -29,7 +32,7 @@ const canvas = computed(() => {
 const count = computed(() => overlays.size);
 const selCount = computed(() => (selectedId.value ? 1 : 0));
 
-const snapLabel = computed(() => SNAP_MODES.find((m) => m.value === grid.mode)?.label ?? "Smart");
+const snapLabel = computed(() => (snapModes.value.find((m) => m.value === grid.mode) ?? snapModes.value[0]).label);
 
 // Ctrl+L walks every active plugin's stages before it locks, so the button says
 // which of the two the next press does.
@@ -43,14 +46,15 @@ const maxStages = computed(() =>
 
 const hasNextStage = computed(() => calibStage.value < maxStages.value);
 const doneLabel = computed(() =>
-  hasNextStage.value ? `Next · ${calibStage.value}/${maxStages.value}` : "Done",
+  hasNextStage.value
+    ? t("stageui.toolbar.nextCount", { current: calibStage.value, total: maxStages.value })
+    : t("stageui.toolbar.done"),
 );
-const doneTip = computed(() => {
-  const combo = formatCombo(hostHotkeys.lock);
-  return hasNextStage.value
-    ? `Advance to the next calibration stage (${combo})`
-    : `Lock the overlays and leave calibration (${combo})`;
-});
+const doneTip = computed(() =>
+  t(hasNextStage.value ? "stageui.toolbar.nextTip" : "stageui.toolbar.doneTip", {
+    combo: formatCombo(hostHotkeys.lock),
+  }),
+);
 </script>
 
 <template>
@@ -58,7 +62,7 @@ const doneTip = computed(() => {
     <StagePanel class="bar" :cut="12" blur>
       <div class="bar-inner">
         <motion.button
-          v-tip="'Show the alignment grid'"
+          v-tip="t('stageui.toolbar.grid')"
           type="button"
           class="bar-btn"
           :class="{ active: grid.visible }"
@@ -80,20 +84,20 @@ const doneTip = computed(() => {
           :min="2"
           :max="512"
           suffix="px"
-          title="Grid step"
+          :title="t('stageui.toolbar.gridStep')"
           @update:model-value="grid.size = $event"
         />
 
         <div class="snap-wrap">
           <motion.button
-            v-tip="'Snap mode'"
+            v-tip="t('stageui.toolbar.snapTip')"
             type="button"
             class="bar-btn wide"
             :while-press="{ scale: 0.95 }"
             :transition="Dynamics.quick"
             @click="snapOpen = !snapOpen"
           >
-            <span class="bar-text" :class="{ on: grid.mode !== 'off' }">Snap: {{ snapLabel }}</span>
+            <span class="bar-text" :class="{ on: grid.mode !== 'off' }">{{ t("stageui.toolbar.snap", { mode: snapLabel }) }}</span>
           </motion.button>
           <AnimatePresence>
             <motion.div
@@ -105,7 +109,7 @@ const doneTip = computed(() => {
               :transition="Dynamics.quick"
             >
               <button
-                v-for="m in SNAP_MODES"
+                v-for="m in snapModes"
                 :key="m.value"
                 v-tip="m.tip"
                 type="button"
@@ -120,7 +124,7 @@ const doneTip = computed(() => {
         <span class="sep"></span>
 
         <motion.button
-          v-tip="'Undo the last transform (Ctrl+Z)'"
+          v-tip="t('stageui.toolbar.undo')"
           type="button"
           class="bar-btn"
           :disabled="!canUndo"
@@ -131,7 +135,7 @@ const doneTip = computed(() => {
           <Icons kind="arrow-left" size="small" color="var(--ico)" />
         </motion.button>
         <motion.button
-          v-tip="'Redo (Ctrl+Y)'"
+          v-tip="t('stageui.toolbar.redo')"
           type="button"
           class="bar-btn mirror"
           :disabled="!canRedo"
@@ -144,7 +148,7 @@ const doneTip = computed(() => {
 
         <span class="sep"></span>
 
-        <div v-tip="'Dim the game behind the overlays while calibrating'" class="dim-wrap">
+        <div v-tip="t('stageui.toolbar.dim')" class="dim-wrap">
           <Icons kind="transparency" size="normal" color="var(--text-muted)" />
           <StageSlider
             class="dim-slider"
@@ -159,7 +163,7 @@ const doneTip = computed(() => {
           />
         </div>
 
-        <span class="readout">{{ canvas }} · {{ count }} el · {{ selCount }} sel</span>
+        <span class="readout">{{ t("stageui.toolbar.readout", { canvas, count, selected: selCount }) }}</span>
 
         <span class="sep"></span>
 
@@ -167,7 +171,7 @@ const doneTip = computed(() => {
 
         <motion.button
           v-ftue="'stage-help'"
-          v-tip="'Show the stage tour'"
+          v-tip="t('stageui.toolbar.tour')"
           type="button"
           class="bar-btn"
           :while-press="{ scale: 0.95 }"
@@ -178,7 +182,7 @@ const doneTip = computed(() => {
         </motion.button>
 
         <motion.button
-          v-tip="'Plugins on this stage'"
+          v-tip="t('stageui.toolbar.plugins')"
           type="button"
           class="bar-btn wide"
           :class="{ active: pluginListOpen }"
@@ -189,7 +193,7 @@ const doneTip = computed(() => {
           @click="pluginListOpen = !pluginListOpen"
         >
           <Icons kind="plugin" size="normal" color="var(--ico)" />
-          <span class="bar-text">Plugins</span>
+          <span class="bar-text">{{ t("appnav.plugins") }}</span>
         </motion.button>
 
         <motion.button

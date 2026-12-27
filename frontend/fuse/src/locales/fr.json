@@ -502,7 +502,7 @@
       "live": "En ligne",
       "hidden": "Masqué",
       "review": "En revue",
-      "changes": "Modifications requises",
+      "changes": "À modifier",
       "draft": "Brouillon",
       "withdrawn": "Retiré",
       "checking": "Vérification",
@@ -651,7 +651,7 @@
       "setUsername": "Définir le nom d'utilisateur",
       "whatNext": "Ensuite",
       "next1": "Un modérateur vérifie le plugin.",
-      "next2": "Le statut dans Mes plugins passe à En ligne ou Modifications requises.",
+      "next2": "Le statut dans Mes plugins passe à En ligne ou À modifier.",
       "next3": "Vous activez Listé dans Découvrir quand vous êtes prêt.",
       "check": {
         "listing": "Nom et résumé",
@@ -682,7 +682,7 @@
         "hidden": "Masqués",
         "review": "En revue",
         "draft": "Brouillons",
-        "changes": "Modifications requises"
+        "changes": "À modifier"
       },
       "sort": {
         "action": "Action requise",
@@ -917,8 +917,8 @@
     "verifyEmail": "Vérifier l'e-mail",
     "telemetryConsent": "Aider à améliorer FUSE pour tous",
     "diagnosticsConsent": "Envoyer des rapports de diagnostic",
-    "legalSignIn": "Conditions d'utilisation et politique de confidentialité.",
-    "legalSignUp": "En créant un compte, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.",
+    "legalSignIn": "<tos>Conditions d'utilisation</tos> et <privacy>politique de confidentialité</privacy>.",
+    "legalSignUp": "En créant un compte, vous acceptez nos\n<tos>conditions d'utilisation</tos> et notre <privacy>politique de confidentialité</privacy>.",
     "termsOfService": "Conditions d'utilisation",
     "privacyPolicy": "Politique de confidentialité",
     "legalDeclined": "Pour utiliser votre compte, acceptez les Conditions d'utilisation. Vous êtes maintenant déconnecté.",
@@ -1196,6 +1196,8 @@
     "pathTitle": "Chemin du client de jeu",
     "pathDescription": "Où se trouve votre jeu ?",
     "pathPlaceholder": "Sélectionner un dossier",
+    "pathTipSteam": "1. Faites un clic droit sur HEAT dans votre bibliothèque Steam.\n2. Sélectionnez **Gérer > Parcourir les fichiers locaux**.\n3. Copiez le chemin depuis la barre d'adresse.\n4. Cliquez sur ce paramètre et collez le chemin dans la fenêtre qui s'ouvre.",
+    "pathTipWgc": "1. Ouvrez HEAT dans Wargaming Game Center.\n2. Sélectionnez **Paramètres du jeu > Voir dans le dossier**.\n3. Copiez le chemin depuis la barre d'adresse.\n4. Cliquez sur ce paramètre et collez le chemin dans la fenêtre qui s'ouvre.",
     "goBack": "Retour",
     "next": "Suivant",
     "finish": "Terminer",
@@ -1300,7 +1302,7 @@
     },
     "info": {
       "title": "Onglet d'infos",
-      "body": "L'onglet au-dessus de chaque cadre affiche le nom du plugin et son étape de calibrage.\nChaque plugin tourne dans son propre processus, donc FUSE peut mesurer et afficher sa RAM, son GPU et son CPU. Le badge **INTERACTIVE** indique qu'un overlay prend en charge le mode interactif."
+      "body": "L'onglet au-dessus de chaque cadre affiche le nom du plugin et son étape de calibrage.\nChaque plugin tourne dans son propre processus, donc FUSE peut mesurer et afficher sa RAM, son GPU et son CPU. Le badge **INTERACTIF** indique qu'un overlay prend en charge le mode interactif."
     },
     "perms": {
       "title": "Modèle de permissions de FUSE",
@@ -1320,7 +1322,7 @@
     },
     "done": {
       "title": "Verrouiller les overlays",
-      "body": "**Done**, ou `{lock}`, verrouille les overlays et ferme le mode calibrage. Les overlays verrouillés ne reçoivent pas les clics.\nCertains plugins ont besoin de plusieurs étapes de calibrage : ce bouton affiche alors **Next** jusqu'à la dernière étape."
+      "body": "**Terminé**, ou `{lock}`, verrouille les overlays et ferme le mode calibrage. Les overlays verrouillés ne reçoivent pas les clics.\nCertains plugins ont besoin de plusieurs étapes de calibrage : ce bouton affiche alors **Suivant** jusqu'à la dernière étape."
     },
     "interactive": {
       "title": "Mode interactif",
@@ -1416,6 +1418,251 @@
       "hotkeyInvalid": "CE N'EST PAS UNE COMBINAISON DE TOUCHES",
       "aliasTaken": "{owner} UTILISE CET ALIAS",
       "aliasInvalid": "UTILISEZ 1 À 24 LETTRES, CHIFFRES OU -"
+    }
+  },
+  "appfiles": {
+    "modified": "Modifié",
+    "empty": "Le dossier est vide",
+    "unavailable": "Explorateur de fichiers indisponible",
+    "binary": "Fichier binaire : aperçu impossible"
+  },
+  "applegal": {
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "effective": "En vigueur à compter du {date}",
+    "licenseKicker": "Licence + règles de fair-play",
+    "tosKicker": "Comptes + Marché",
+    "privacyKicker": "Comment FUSE traite vos données"
+  },
+  "tray": {
+    "show": "Afficher",
+    "quit": "Quitter"
+  },
+  "controls": {
+    "unsaved": "Vous avez des modifications non enregistrées",
+    "reset": "Réinitialiser",
+    "resetDefault": "Rétablir la valeur par défaut",
+    "pickColor": "Prélever une couleur à l'écran",
+    "unbound": "Non défini"
+  },
+  "hotkeys": {
+    "reload": "Recharger les plugins à chaud",
+    "quit": "Quitter FUSE",
+    "calibrate": "Basculer calibrage/verrouillage",
+    "interactive": "Basculer le mode interactif"
+  },
+  "connection": {
+    "fuseOff": "FUSE est désactivé",
+    "runtimeError": "le runtime a signalé une erreur"
+  },
+  "autherror": {
+    "unknown": "Erreur inconnue",
+    "credentials": "Identifiants de connexion incorrects",
+    "emailNotConfirmed": "Adresse e-mail non confirmée",
+    "emailTaken": "Un compte existe déjà avec cette adresse e-mail",
+    "emailInvalid": "Cette adresse e-mail n'est pas valide",
+    "weakPassword": "Ce mot de passe est trop faible",
+    "samePassword": "Le nouveau mot de passe doit être différent de l'ancien",
+    "expired": "Le code ou le lien a expiré ou n'est pas valide",
+    "rateLimit": "Trop de requêtes. Réessayez plus tard.",
+    "offline": "FUSE ne peut pas joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "sendReset": "L'e-mail de réinitialisation n'a pas pu être envoyé",
+    "recoveryInvalid": "Lien de récupération non valide. Veuillez réessayer.",
+    "recoveryFailed": "Le lien de récupération n'a pas pu être traité. Veuillez réessayer.",
+    "deleteAccount": "Le compte n'a pas pu être supprimé",
+    "updatePassword": "Le mot de passe n'a pas pu être mis à jour",
+    "invalidCode": "Code non valide",
+    "resendCode": "Le code n'a pas pu être renvoyé",
+    "restore": "La session n'a pas pu être restaurée",
+    "deviceLimit": "Limite d'appareils atteinte. Retirez d'abord un autre appareil.",
+    "removeDevice": "L'appareil n'a pas pu être retiré",
+    "noDevices": "Aucun appareil trouvé."
+  },
+  "consent": {
+    "request": "Demande",
+    "wants": "Demande la permission d'utiliser :",
+    "changeLead": "Modifiez ce que ce plugin peut utiliser.",
+    "why": "Pourquoi {author} le demande",
+    "whyUnknown": "Pourquoi l'auteur le demande",
+    "deny": "Refuser",
+    "allow": "Autoriser",
+    "cardLabel": "Permissions de {name}"
+  },
+  "permissionscopes": {
+    "network": {
+      "label": "Réseau",
+      "description": "Se connecter à Internet et aux services locaux de ce PC."
+    },
+    "audio": {
+      "label": "Son",
+      "description": "Lire des sons à partir de ses propres fichiers."
+    },
+    "storage": {
+      "label": "Stockage local",
+      "description": "Conserver ses propres données sur ce PC."
+    },
+    "files": {
+      "label": "Ses propres fichiers",
+      "description": "Conserver ses propres fichiers dans un dossier de ce PC."
+    },
+    "game_files": {
+      "label": "Fichiers du jeu",
+      "description": "Lire les fichiers et les replays du jeu sur ce PC."
+    },
+    "game_overrides": {
+      "label": "Modification des fichiers du jeu",
+      "description": "Modifier les fichiers du jeu sur ce PC. FUSE écrit les modifications quand le jeu est fermé. Il les retire quand vous désactivez le plugin."
+    },
+    "processes": {
+      "label": "Lancer des programmes",
+      "description": "Lancer des programmes et des threads en arrière-plan sur ce PC. Un programme ou un thread qu'il lance peut s'exécuter en dehors des limites de FUSE."
+    },
+    "secrets": {
+      "label": "Secrets",
+      "description": "Conserver des valeurs chiffrées, comme des jetons de connexion."
+    },
+    "language": {
+      "label": "Langue de l'application",
+      "description": "Voir la langue choisie dans l'application FUSE."
+    },
+    "game_config": {
+      "label": "Connexion au jeu",
+      "description": "Voir le port du débogueur du jeu et si le jeu est configuré pour FUSE."
+    },
+    "game": {
+      "label": "Interface du jeu",
+      "description": "Exécuter des scripts dans l'interface du jeu."
+    }
+  },
+  "stageui": {
+    "info": {
+      "interactive": "INTERACTIF",
+      "stageTip": "Étape de calibrage {current} sur {total}. {combo} passe à l'étape suivante, puis verrouille.",
+      "interactiveTip": "Reçoit les clics et les saisies en mode interactif de FUSE ({combo}).",
+      "storageTip": "Espace que ce plugin occupe sur le disque de ce PC. Le désinstaller libère cet espace.",
+      "storageLimitTip": "Espace que ce plugin occupe sur le disque de ce PC, sur les {limit} qu'un plugin peut conserver. Le désinstaller libère cet espace.",
+      "ramTip": "Mémoire privée utilisée par le processus de ce plugin. L'affichage de ses overlays est compté avec la scène.",
+      "ramSelfTip": "Mémoire que le processus de ce plugin déclare lui-même. L'affichage de ses overlays est compté avec la scène.",
+      "cpuTip": "Part de tous les cœurs du CPU utilisée par le processus de ce plugin. Il répond à FUSE en {ping} ms.",
+      "cpuSelfTip": "Part de tous les cœurs du CPU utilisée par le processus de ce plugin, selon ses propres mesures. Il répond à FUSE en {ping} ms.",
+      "permsTip": "{allowed} permissions autorisées sur {total}.",
+      "undeclared": "Non déclarée",
+      "coreOnly": "Réservée aux plugins de base. Non modifiable.",
+      "allow": "Cliquez pour autoriser."
+    },
+    "state": {
+      "calibrate": "CALIBRAGE {n}",
+      "interactive": "INTERACTIF",
+      "locked": "VERROUILLÉ"
+    },
+    "perf": {
+      "name": "Scène",
+      "calibrateTip": "Étape de calibrage {n}. Déplacez et redimensionnez les overlays. {combo} passe à l'étape suivante, puis verrouille.",
+      "interactiveTip": "Les overlays reçoivent les clics et les saisies. {combo} revient au verrouillage.",
+      "lockedTip": "Les overlays sont verrouillés et laissent passer les clics vers le jeu. {lock} ouvre le calibrage, {interactive} les rend interactifs.",
+      "cpuTip": "Part de tous les cœurs du CPU. Moteur de rendu de la scène : {renderer}, processus GPU : {gpu}.",
+      "ramTip": "Mémoire privée. Moteur de rendu de la scène : {renderer}, processus GPU : {gpu}. La fenêtre de l'application partage le processus GPU.",
+      "gpuTip": "Processus GPU, moteur le plus sollicité ({engine}), selon le calcul du Gestionnaire des tâches. La fenêtre de l'application le partage.",
+      "gpuUnavailable": "La charge du GPU n'est pas disponible sur ce système.",
+      "fpsTip": "Images que la scène dessine chaque seconde, limitées par la fréquence de rafraîchissement de votre écran. La scène partage le GPU avec le jeu : elle dessine donc moins d'images quand le jeu tourne sans limite de FPS. Une baisse signifie que la scène saccade, pas le jeu."
+    },
+    "toolbar": {
+      "grid": "Afficher la grille d'alignement",
+      "gridStep": "Pas de la grille",
+      "snap": "Alignement : {mode}",
+      "snapTip": "Mode d'alignement",
+      "smart": "Intelligent",
+      "smartTip": "Aligner sur les bords et les centres des autres overlays",
+      "gridMode": "Grille",
+      "gridModeTip": "Aligner sur le pas de la grille",
+      "off": "Désactivé",
+      "offTip": "Aucun alignement (maintenez Alt pour l'ignorer temporairement)",
+      "undo": "Annuler la dernière transformation (Ctrl+Z)",
+      "redo": "Rétablir (Ctrl+Y)",
+      "dim": "Assombrir le jeu derrière les overlays pendant le calibrage",
+      "readout": "{canvas} · {count} él. · {selected} sél.",
+      "tour": "Afficher la visite de la scène",
+      "plugins": "Plugins sur cette scène",
+      "nextCount": "Suivant · {current}/{total}",
+      "nextTip": "Passer à l'étape de calibrage suivante ({combo})",
+      "done": "Terminé",
+      "doneTip": "Verrouiller les overlays et quitter le calibrage ({combo})"
+    },
+    "displays": {
+      "button": "Écrans couverts par la scène",
+      "title": "Écrans de la scène",
+      "hint": "Cliquez sur un écran pour l'ajouter ou le retirer",
+      "main": "Principal",
+      "name": "Écran {n}",
+      "covers": "La scène est un seul rectangle : elle couvre donc aussi les écrans {list}.",
+      "coversOne": "La scène est un seul rectangle : elle couvre donc aussi l'écran {list}.",
+      "outside": "{count} overlays se trouvent sur un écran hors de la scène.",
+      "outsideOne": "1 overlay se trouve sur un écran hors de la scène.",
+      "note": "Chaque écran supplémentaire peut réduire les FPS de la scène. FPS max. de la scène = fréquence de rafraîchissement de l'écran principal. La sélection ne doit pas inclure d'écrans rendus par des GPU différents. Cela entraîne un comportement imprévisible et très probablement des problèmes de performances.",
+      "locked": "{name}. La scène a besoin d'au moins un écran.",
+      "picked": "{name}. Sur la scène. Cliquez pour le retirer.",
+      "covered": "{name}. Couvert, car la scène est un seul rectangle. Cliquez pour l'ajouter.",
+      "add": "{name}. Cliquez pour l'ajouter à la scène."
+    },
+    "plugins": {
+      "filter": "Filtrer",
+      "stageTip": "Étape de calibrage",
+      "noStageTip": "Pas de calibrage",
+      "stages": "{count} étapes",
+      "stagesOne": "1 étape",
+      "offStage": "Hors scène",
+      "offStageTip": "Sur l'écran {n}, hors de la scène. Ajoutez l'écran avec le sélecteur d'écrans de la barre d'outils, ou sélectionnez l'overlay et utilisez les boutons d'alignement.",
+      "offStageAnyTip": "Sur un écran hors de la scène. Ajoutez l'écran avec le sélecteur d'écrans de la barre d'outils, ou sélectionnez l'overlay et utilisez les boutons d'alignement.",
+      "noOverlays": "Aucun overlay",
+      "empty": "Rien n'est chargé",
+      "state": {
+        "setup": "mise en place",
+        "calibrate": "calibrage",
+        "locked": "verrouillé",
+        "interactive": "interactif",
+        "active": "actif",
+        "pending": "en attente",
+        "loading": "chargement",
+        "idle": "en veille",
+        "skipped": "ignoré",
+        "disabled": "désactivé",
+        "error": "erreur"
+      }
+    },
+    "inspector": {
+      "frame": "Cadre",
+      "deselect": "Désélectionner (Échap)",
+      "position": "Position",
+      "alignLeft": "Aligner à gauche",
+      "alignCenterH": "Centrer horizontalement",
+      "alignRight": "Aligner à droite",
+      "alignTop": "Aligner en haut",
+      "alignCenterV": "Centrer verticalement",
+      "alignBottom": "Aligner en bas",
+      "rotation": "Rotation",
+      "rotationTip": "Degrés dans le sens horaire autour du centre de l'overlay",
+      "rotate90": "Pivoter de 90° dans le sens horaire",
+      "flipH": "Retourner horizontalement",
+      "flipV": "Retourner verticalement",
+      "layout": "Disposition",
+      "riveSizeTip": "Les overlays Rive définissent eux-mêmes la taille de leur canevas",
+      "lockAspect": "Verrouiller les proportions",
+      "appearance": "Apparence",
+      "opacity": "Opacité",
+      "opacityTip": "Double-cliquez sur la piste pour revenir à 100%"
+    },
+    "notices": {
+      "more": "+{n} de plus",
+      "hiddenTitle": "Overlays hors de la scène",
+      "hidden": "{count} overlays se trouvent sur un écran que la scène ne couvre pas. Appuyez sur {combo}, puis ajoutez l'écran dans la barre d'outils.",
+      "hiddenOne": "1 overlay se trouve sur un écran que la scène ne couvre pas. Appuyez sur {combo}, puis ajoutez l'écran dans la barre d'outils."
+    },
+    "overlay": {
+      "loading": "chargement de l'overlay...",
+      "loadError": "erreur de chargement de l'overlay : {error}",
+      "riveStopped": "l'overlay rive s'est arrêté : {error}",
+      "unsupported": "type d'overlay non pris en charge : {kind}",
+      "webglLost": "Contexte WebGL perdu. La scène a trop de vues WebGL, ou le GPU s'est réinitialisé. Rechargez les plugins pour l'afficher de nouveau."
     }
   }
 }

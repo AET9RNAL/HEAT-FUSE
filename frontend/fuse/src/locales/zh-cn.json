@@ -1,0 +1,1668 @@
+{
+  "common": {
+    "cancel": "取消",
+    "confirm": "确认",
+    "ok": "确定",
+    "brandName": "FUSE",
+    "launcherName": "启动器",
+    "gameName": "WoT:HEAT",
+    "close": "关闭"
+  },
+  "apptitlebar": {
+    "close": "关闭",
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "windowControls": "窗口控制",
+    "updateAvailable": "有可用更新 - 点击下载"
+  },
+  "appnav": {
+    "home": "主页",
+    "discover": "发现",
+    "settings": "设置",
+    "plugins": "插件",
+    "about": "关于",
+    "account": "账号"
+  },
+  "apphome": {
+    "gameChanges": {
+      "title": "游戏改动",
+      "desc": "打开一个插件来选择预设。FUSE 会保留原始文件，因此“全部移除”会将其还原。",
+      "choosePreset": "选择预设",
+      "presetCount": "{count} 个预设",
+      "presetIndex": "{index} / {count}",
+      "plugins": "插件",
+      "source": "来源",
+      "gameFiles": "游戏文件",
+      "withPresets": "{count} 个有预设",
+      "inUse": "{count} 个使用中",
+      "summary": "共 {total} 个，{used} 个使用中",
+      "packLine": "{file} · {count} 个预设",
+      "editsLine": "{file} · {count} 处修改",
+      "moreFiles": "还有 {count} 个文件",
+      "gameRunning": "游戏运行中",
+      "gameClosed": "游戏已关闭",
+      "writesOnClose": "游戏关闭时写入",
+      "fileState": {
+        "waits": "已锁定",
+        "changed": "已修改",
+        "original": "原始",
+        "error": "有问题"
+      },
+      "arrange": "排列",
+      "fit": "适应视图",
+      "empty": "还没有带预设的插件。请在“发现”中寻找。",
+      "linkTip": "拖到 HEAT 可将预设放入游戏",
+      "unlinkTip": "拖到另一个插件可移动连接，拖到空白处可取出预设",
+      "linkSourceTip": "拖到“插件”可将预设放入游戏",
+      "sourcePortTip": "拖到一个插件可将其预设放入游戏",
+      "outputPortTip": "拖到一个插件可将其预设放入游戏",
+      "back": "返回",
+      "picked": "已选择",
+      "plugin": "插件",
+      "kinds": "类型",
+      "byAuthor": "作者：{author}",
+      "all": "全部",
+      "noPreset": "无预设",
+      "originalFiles": "原始文件",
+      "default": "默认",
+      "kind": {
+        "hangar": "机库",
+        "world": "世界",
+        "prefab": "预制体"
+      },
+      "removeAll": "全部移除",
+      "removedTitle": "已移除游戏改动",
+      "removedMessage": "FUSE 会还原游戏的原始文件。",
+      "removedWaitMessage": "游戏关闭时，FUSE 会还原游戏的原始文件。",
+      "removeFailedTitle": "移除失败",
+      "groups": "分组",
+      "pickedOf": "已选择 {picked} / {count}",
+      "groupRule": "每个分组只能选一个预设。新的选择会替换旧的选择。",
+      "allGroups": "所有分组",
+      "pickedCount": "已选择 {count} 个",
+      "otherGroup": "其他预设",
+      "searchPlaceholder": "搜索预设和分组",
+      "clearSearch": "清除搜索",
+      "hitsOf": "{hits} / {count}",
+      "sectionHits": "{hits} / {count}",
+      "noMatch": "没有与“{query}”匹配的预设。",
+      "removingBadge": "正在移除",
+      "blockedBadge": "已阻止",
+      "swapBadge": "替换",
+      "replaces": "将替换 {preset}",
+      "groupsOf": "{picked} / {count} 个分组",
+      "presetsPicked": "已选择 {count} 个预设"
+    },
+    "searchPlaceholder": "搜索插件...",
+    "discover": "发现",
+    "filtering": "筛选",
+    "refresh": "刷新",
+    "updateAll": "全部更新 ({count})",
+    "filters": {
+      "all": "全部",
+      "active": "已启用",
+      "disabled": "已禁用"
+    }
+  },
+  "applaunch": {
+    "launch": "启动",
+    "stop": "停止",
+    "showInExplorer": "在资源管理器中显示",
+    "versionFallback": "m.m.p",
+    "calibratePrompt": "校准",
+    "calibrateHint": "按 {combo} 锁定",
+    "lockedPrompt": "已锁定",
+    "copyObsUrl": "复制 OBS 浏览器源 URL",
+    "copyObsUrlFor": "复制此显示器的 URL ({w}x{h})",
+    "obsUrlCopied": "OBS 浏览器源 URL 已复制到剪贴板",
+    "autoLockOn": "启动时锁定叠加层。点击可改为启动时校准",
+    "autoLockOff": "启动时叠加层等待校准。点击可改为自动锁定",
+    "launchTip": "启动 FUSE 并加载已启用的插件",
+    "stopTip": "停止 FUSE 并从内存中卸载所有插件",
+    "notifications": {
+      "fuseDisabledTitle": "游戏配置不完整",
+      "fuseDisabledMessage": "尚未应用 FUSE 配置",
+      "noGamePathTitle": "需要游戏路径",
+      "noGamePathMessage": "启动前请选择有效的游戏目录。",
+      "portMismatchTitle": "游戏调试器端口错误",
+      "portMismatchMessage": "游戏使用端口 {filePort}，而 FUSE 需要 {appPort}。请重新应用游戏配置。",
+      "crashedTitle": "FUSE 已停止",
+      "crashedMessage": "FUSE 已停止，退出代码为 {code}。请在控制台中查看日志，然后重新启动 FUSE。",
+      "stalledTitle": "与 FUSE 的连接已断开",
+      "stalledMessage": "应用无法重新连接到 FUSE。请停止 FUSE，然后重新启动。"
+    }
+  },
+  "appsettings": {
+    "core": {
+      "title": "核心功能",
+      "platform": "平台",
+      "platformDesc": "你的游戏客户端",
+      "gameDir": "游戏客户端路径",
+      "gameDirDesc": "你的游戏在哪里？",
+      "gameConfig": "设置游戏配置",
+      "gameConfigDesc": "应用 {brandName} 配置"
+    },
+    "sections": {
+      "general": "常规",
+      "qol": "便捷功能",
+      "audio": "音频",
+      "advanced": "高级",
+      "privacy": "隐私与遥测",
+      "language": "语言",
+      "keybinds": "{brandName} 按键绑定",
+      "apps": "应用"
+    },
+    "apps": {
+      "edge": "任务栏位置",
+      "edgeDesc": "任务栏位于主舞台显示器的这一侧边缘",
+      "edgeBottom": "底部",
+      "edgeTop": "顶部",
+      "edgeLeft": "左侧",
+      "edgeRight": "右侧",
+      "autoHide": "隐藏任务栏",
+      "autoHideDesc": "隐藏的任务栏只在控制台打开时显示。不隐藏时，光标离开后任务栏会变暗，最大化的窗口会为它留出空间",
+      "offline": "启动 {brandName} 后才能更改任务栏"
+    },
+    "language": {
+      "label": "应用语言",
+      "desc": "支持此功能的插件也会使用该语言"
+    },
+    "advanced": {
+      "cdpPort": "游戏 CDP 端口",
+      "cdpPortDesc": "{brandName} 用于与游戏交互的端口。仅当其他程序占用该端口时才需要更改。",
+      "cdpPortMismatch": "游戏配置中的端口仍是 {port}。请先关闭再开启游戏配置，以应用此端口。"
+    },
+    "gameConfig": {
+      "changedTitle": "游戏配置已更改",
+      "nowEnabled": "游戏 CDP 已开启。",
+      "nowDisabled": "游戏 CDP 已关闭。",
+      "portNow": "游戏现在使用端口 {port}。"
+    },
+    "hotkeys": {
+      "reloadDesc": "重新加载所有已启用的插件",
+      "quitDesc": "关闭 {brandName}",
+      "calibrateDesc": "在校准和锁定之间切换",
+      "interactiveDesc": "切换叠加层的交互状态",
+      "consoleDesc": "打开应用控制台"
+    },
+    "gameInstallation": {
+      "title": "游戏安装",
+      "platform": "平台",
+      "gameDirectory": "游戏目录路径"
+    },
+    "masterSwitch": {
+      "title": "总开关",
+      "enableFuse": "启用 {brandName}",
+      "enable": "启用",
+      "disable": "禁用"
+    },
+    "general": {
+      "title": "常规",
+      "launchAtStartup": "系统启动时打开应用",
+      "startMinimized": "启动时最小化到托盘",
+      "closeMinimizes": "关闭按钮最小化到托盘",
+      "checkUpdates": "启动时检查更新",
+      "discordRpc": "在 Discord 上显示活动状态",
+      "fileAssoc": "注册 .fuse 文件类型"
+    },
+    "qol": {
+      "title": "便捷功能",
+      "startWithGame": "随游戏启动 FUSE",
+      "hideOnFocusLoss": "游戏不在前台时隐藏叠加层",
+      "stagePerfWidget": "在舞台上显示舞台性能"
+    },
+    "audio": {
+      "title": "音频",
+      "volume": "插件音量",
+      "muted": "将插件静音"
+    },
+    "notifications": {
+      "gameConfigChangedTitle": "游戏配置已更改",
+      "gameConfigChangedMessage": "重启游戏后更改才会生效。",
+      "invalidPathTitle": "游戏目录无效",
+      "invalidPathMessage": "所选文件夹不是有效的游戏安装目录。"
+    },
+    "keybindings": {
+      "title": "FUSE 按键绑定",
+      "columnAction": "操作",
+      "columnBinding": "按键",
+      "rebind": "重新绑定",
+      "latinOnlyTitle": "按键无效",
+      "latinOnly": "只允许使用拉丁字母按键",
+      "invalidCombo": "请使用字母键、数字键或功能键，可单独使用，也可与修饰键组合",
+      "latinLayoutHint": "仅支持拉丁字母键盘布局"
+    },
+    "privacy": {
+      "title": "隐私与遥测",
+      "analyticsConsent": "帮助为所有人改进 FUSE",
+      "diagnosticsConsent": "发送诊断报告",
+      "allowApiAccess": "允许第三方通过 API 访问我的战斗数据"
+    },
+    "developer": {
+      "title": "开发者",
+      "overlayReload": "叠加层实时重载",
+      "overlayReloadDesc": "叠加层从插件源文件夹加载文件。保存文件后会重新加载叠加层。",
+      "sourceDir": "插件源文件夹",
+      "sourceDirDesc": "一个插件文件夹，或包含多个插件文件夹的文件夹。FUSE 通过 manifest.json 找到每个插件。",
+      "pluginReload": "插件重载",
+      "pluginReloadDesc": "插件文件夹中出现新的压缩包时，会重新启动该插件。请配合 npm run dev 使用。",
+      "overlayDevtools": "打开叠加层 DevTools"
+    }
+  },
+  "appabout": {
+    "wip": "开发中",
+    "launcherVersion": "启动器版本",
+    "whatsNew": "更新内容",
+    "tours": "导览",
+    "tourLauncher": "启动器",
+    "tourLauncherTip": "立即显示启动器导览。",
+    "tourStage": "舞台",
+    "tourStageTip": "舞台下次进入校准模式时显示舞台导览。",
+    "disclaimer": "Heat Fuse 是非官方的社区项目，与 Wargaming 没有关联，也未获得 Wargaming 的认可或赞助。",
+    "supportLinks": "支持与链接",
+    "linkGithub": "项目 GitHub",
+    "linkCoffee": "BuyMeACoffee",
+    "linkDiscord": "Discord（私信）",
+    "linkBehance": "我的 Behance",
+    "legal": "法律信息",
+    "linkTerms": "条款与条件",
+    "statsTitle": "有趣的统计数据",
+    "statComponents": "VUE 组件",
+    "statLines": "代码行数",
+    "statDays": "诞生至今天数",
+    "statPlugins": "已发布的插件",
+    "statDownloads": "插件市场下载量",
+    "builtWith": "构建工具",
+    "credits": "UI/UX、品牌设计与开发：AETERNAL",
+    "communityCredits": "社区致谢",
+    "creditTesting": "功能测试",
+    "creditTranslation": "翻译",
+    "creditPlugins": "插件开发",
+    "creditFeedback": "反馈与错误报告",
+    "creditRequests": "功能请求与想法",
+    "creditInspirations": "灵感与想法",
+    "creditSpecial": "特别感谢"
+  },
+  "appdiscover": {
+    "browse": "浏览",
+    "myPlugins": "我的插件",
+    "creation": "准备好向世界展示你的作品了吗？",
+    "searchPlaceholder": "搜索插件...",
+    "noResults": "未找到插件",
+    "allTags": "全部",
+    "sorting": "排序",
+    "sort": {
+      "views": "浏览量",
+      "downloads": "下载量",
+      "updated": "最近更新",
+      "name": "名称"
+    },
+    "install": "安装",
+    "installing": "正在安装...",
+    "installed": "已安装",
+    "installError": "安装失败",
+    "update": "更新",
+    "swap": "替换",
+    "signInToInstall": "登录后安装",
+    "viewDetails": "详情",
+    "back": "返回",
+    "by": "作者：",
+    "versions": "版本",
+    "noVersions": "尚未发布任何版本。",
+    "dependencies": "依赖项",
+    "changelog": "更新日志",
+    "compatibility": "兼容性",
+    "gameVersions": "游戏版本",
+    "fuseVersions": "FUSE 版本",
+    "optional": "可选",
+    "downloads": "次下载",
+    "views": "次浏览",
+    "publish": "发布",
+    "unpublish": "取消发布",
+    "createProject": "新建插件",
+    "editProject": "编辑",
+    "editProjectTip": "编辑项目详情",
+    "deleteProject": "删除项目",
+    "editVersion": "编辑版本",
+    "deleteVersion": "删除版本",
+    "uploadVersion": "新版本",
+    "myPluginsEmpty": "你还没有已发布的插件。",
+    "confirmDelete": "要删除吗？",
+    "deleteConfirm": "是，删除",
+    "versionType": {
+      "alpha": "Alpha 版",
+      "beta": "Beta 版",
+      "release": "正式版"
+    },
+    "form": {
+      "name": "插件名称",
+      "summary": "简短摘要",
+      "description": "描述 (markdown)",
+      "versionNumber": "版本号",
+      "versionType": "发布类型",
+      "changelog": "更新日志",
+      "gameVersions": "兼容的游戏版本",
+      "fuseVersions": "兼容的 FUSE 版本",
+      "tagsLabel": "标签",
+      "cancel": "取消",
+      "save": "保存",
+      "upload": "上传文件",
+      "noFileSelected": "未选择文件",
+      "iconLabel": "图标"
+    },
+    "notify": {
+      "projectCreated": "插件项目已创建。",
+      "projectUpdated": "插件已更新。",
+      "versionCreated": "版本已创建。请上传你的 .fuse 文件。",
+      "versionFinalized": "版本已发布。",
+      "publishedOn": "插件现已公开。",
+      "publishedOff": "插件现已隐藏。"
+    }
+  },
+  "registry": {
+    "pluginId": "插件 ID",
+    "copyTip": "复制",
+    "copied": "已复制 {value}",
+    "updateTo": "更新到 {version}",
+    "installFailed": "安装失败",
+    "account": {
+      "noUsername": "未设置",
+      "usernameTip": "用户名是你的创作者资料的一部分。请在“发现”>“我的插件”中选择你的名称进行编辑。"
+    },
+    "card": {
+      "by": "作者：{name}",
+      "untitled": "插件名称",
+      "noSummary": "用一行文字介绍插件",
+      "new": "新"
+    },
+    "install": {
+      "install": "安装",
+      "downloading": "正在安装...",
+      "installed": "已安装",
+      "update": "更新",
+      "replace": "替换",
+      "retry": "重试"
+    },
+    "notify": {
+      "installed": "已安装。FUSE 会在下次启动时加载它。",
+      "installedMany": "已安装。FUSE 会在下次启动时加载它们。",
+      "updatedTitle": "已更新 {count} 个插件",
+      "installedWithDeps": "已安装，包含 {count} 个依赖项。FUSE 会在下次启动时加载它们。",
+      "alreadyInstalled": "此版本及其依赖项均已安装。"
+    },
+    "gate": {
+      "title": {
+        "install": "停止 FUSE 以进行安装",
+        "update": "停止 FUSE 以进行更新"
+      },
+      "busyTitle": {
+        "install": "正在安装",
+        "update": "正在更新"
+      },
+      "step": {
+        "stop": "停止",
+        "install": "安装",
+        "update": "更新",
+        "launch": "启动"
+      },
+      "body": "FUSE 只在启动时读取插件。\n请在 FUSE 关闭时安装和更新插件。",
+      "stoppingBody": "FUSE 正在停止。FUSE 关闭后会开始下载。",
+      "installingBody": "FUSE 已关闭。正在下载。\nFUSE 会在下次启动时加载该插件。",
+      "cancel": "取消",
+      "action": {
+        "install": "停止并安装",
+        "update": "停止并更新"
+      },
+      "stopping": "正在停止 FUSE",
+      "progress": {
+        "install": "正在安装 {share}%",
+        "update": "正在更新 {share}%"
+      }
+    },
+    "confirm": {
+      "kicker": "安装",
+      "title": "安装 {name}？",
+      "titleMany": "更新 {count} 个插件？",
+      "installs": "将安装",
+      "alsoInstalls": "还将安装（必需）",
+      "kept": "已安装",
+      "worksWith": "可配合使用（可选，不会安装）",
+      "blocked": "安装被阻止",
+      "gameWarning": "部分文件未标注支持游戏版本 {version}，但仍有可能正常运行。",
+      "total": "{count} 个文件 · {size}",
+      "install": "全部安装",
+      "reason": {
+        "incompatible": "不兼容。请先将其移除。",
+        "file_unavailable": "该文件不可用。",
+        "dependency_unavailable": "此依赖项没有已发布的文件。",
+        "pin_conflict": "两个插件需要不同的版本。",
+        "error": "错误"
+      }
+    },
+    "stat": {
+      "downloads": "下载量",
+      "views": "浏览量",
+      "versions": "版本",
+      "latest": "最新",
+      "updated": "更新时间",
+      "projects": "项目",
+      "joined": "加入时间",
+      "plugins": "插件",
+      "live": "已上线",
+      "awaiting": "等待你处理"
+    },
+    "page": {
+      "noDescription": "创作者没有添加描述。",
+      "requires": "需要",
+      "noRequirements": "没有依赖项。",
+      "worksWith": "可配合使用",
+      "incompatible": "不兼容",
+      "usedBy": "被以下插件使用 · {count}"
+    },
+    "col": {
+      "plugin": "插件",
+      "status": "状态",
+      "latest": "最新",
+      "version": "版本",
+      "channel": "渠道",
+      "game": "游戏",
+      "fuse": "FUSE",
+      "size": "大小",
+      "downloads": "下载量",
+      "views": "浏览量",
+      "updated": "更新时间",
+      "released": "发布时间"
+    },
+    "channel": {
+      "release": "正式版",
+      "beta": "Beta 版",
+      "alpha": "Alpha 版"
+    },
+    "channelHint": {
+      "release": "面向所有人的稳定版本。",
+      "beta": "功能已完整，但仍可能存在错误。",
+      "alpha": "面向测试人员的早期版本。可能出现不兼容的改动。"
+    },
+    "pluginType": {
+      "runtime": "Runtime",
+      "override": "Override",
+      "hybrid": "混合（Runtime 和 Override 功能）"
+    },
+    "pluginTypeHint": {
+      "runtime": "Runtime 类 FUSE 插件",
+      "override": "Override 类 FUSE 插件",
+      "hybrid": "混合类 FUSE 插件"
+    },
+    "relation": {
+      "required": "必需",
+      "optional": "可选",
+      "incompatible": "不兼容"
+    },
+    "status": {
+      "live": "已上线",
+      "hidden": "已隐藏",
+      "review": "审核中",
+      "changes": "需要修改",
+      "draft": "草稿",
+      "withdrawn": "已撤回",
+      "checking": "检查中",
+      "invalid": "无效"
+    },
+    "compat": {
+      "gameTip": "标注支持的游戏版本：{list}",
+      "gameNone": "未标注支持的游戏版本",
+      "fuseTip": "需要 FUSE {version} 或更高版本",
+      "fuseNone": "无 FUSE 最低版本要求",
+      "gameUnknown": "未标注支持你的游戏版本 {version}，但仍有可能正常运行",
+      "gameIncompatible": "游戏文件已变更：该插件需要作者更新",
+      "fuseIncompatible": "需要 FUSE {version} 或更高版本。你的版本是 {current}",
+      "type": {
+        "runtime": "Runtime",
+        "override": "Override",
+        "hybrid": "混合"
+      },
+      "typeTip": {
+        "runtime": "在 FUSE 中运行",
+        "override": "覆盖游戏资源",
+        "hybrid": "在 FUSE 中运行并覆盖游戏资源"
+      }
+    },
+    "creator": {
+      "kicker": "创作者",
+      "empty": "该创作者没有展示中的插件。"
+    },
+    "slug": {
+      "ok": "可用",
+      "format": "a-z、0-9 和连字符，3 到 64 个字符",
+      "reserved": "保留字",
+      "taken": "已被占用",
+      "checking": "正在检查..."
+    },
+    "md": {
+      "write": "编写",
+      "preview": "预览",
+      "bold": "粗体",
+      "italic": "斜体",
+      "code": "代码",
+      "list": "列表",
+      "color": "颜色。点击后输入十六进制值。",
+      "underline": "下划线",
+      "strike": "删除线",
+      "center": "居中",
+      "image": "图片或短片（.webm、.mp4）。放在同一行可并排显示。每个新行会另起一排。短片会静音循环播放。"
+    },
+    "gameVersions": {
+      "add": "添加版本",
+      "hint": "建议的版本。接受任何 X.Y.Z 或 X.Y.Z.W 格式的值。",
+      "yours": "你的游戏版本"
+    },
+    "icon": {
+      "title": "图标",
+      "none": "没有图标。“发现”会显示名称的首字符。",
+      "set": "“发现”会显示此图标。",
+      "rules": "PNG、JPG、GIF 或 WebP · 最大 2 MB · 最大 2048 × 2048",
+      "upload": "上传图标",
+      "replace": "替换图标",
+      "remove": "移除图标"
+    },
+    "listing": {
+      "name": "名称",
+      "nameHint": "请勿添加游戏名称，或 plugin、mod 之类的词",
+      "slug": "Slug",
+      "slugHint": "根据名称生成 · a-z、0-9 和连字符",
+      "summary": "摘要",
+      "summaryHint": "一行文字。“发现”会将其显示在名称下方。",
+      "description": "描述",
+      "tags": "标签",
+      "tagsCount": "{count} / 3",
+      "previewKicker": "预览 · “发现”卡片",
+      "previewHint": "会随你的输入更新。",
+      "saved": "展示信息已保存。"
+    },
+    "build": {
+      "package": "插件包",
+      "drop": "将 .fuse 文件拖放到此处，或点击选择",
+      "dropRules": ".fuse 插件包 · 受你的文件大小上限限制",
+      "inspecting": "正在读取",
+      "uploading": "正在上传",
+      "checking": "正在检查",
+      "verified": "已验证",
+      "invalid": "无效",
+      "failed": "失败",
+      "replace": "替换文件",
+      "fromManifest": "从清单读取",
+      "requires": "需要",
+      "gameVersions": "游戏版本",
+      "changelog": "更新日志",
+      "channel": "渠道",
+      "pluginType": "插件类型",
+      "typeFromManifest": "清单",
+      "typeDiffers": "清单声明了另一种类型。请检查你的选择。",
+      "typeLocked": "文件进入审核后，类型将被锁定。"
+    },
+    "dep": {
+      "title": "依赖项",
+      "rows": "{count} 行",
+      "empty": "没有依赖项。请添加此插件所需的插件。",
+      "anyVersion": "任意版本",
+      "add": "添加依赖项",
+      "addTitle": "添加依赖项",
+      "fromManifest": "从清单添加",
+      "remove": "移除",
+      "project": "项目",
+      "projectHint": "项目 ID、slug 或名称",
+      "projectSub": "该行存储的是项目 ID。名称仅用于显示。",
+      "version": "版本",
+      "relation": "关系",
+      "duplicate": "该项目已在列表中。",
+      "uncovered": "清单需要 {ids}，但没有“必需”行指向它。",
+      "relationHint": {
+        "required": "随此插件一起安装。运行时需要它。",
+        "optional": "可与此插件配合使用。玩家可自行决定是否安装。",
+        "incompatible": "安装了那个插件时，会阻止此插件的安装。"
+      }
+    },
+    "wizard": {
+      "step": {
+        "listing": "展示信息",
+        "build": "构建版本",
+        "review": "核对"
+      },
+      "stepHint": {
+        "listing": "名称、摘要、图标、标签",
+        "build": "上传 .fuse 插件包",
+        "review": "检查并提交"
+      },
+      "stepOf": "第 {n} 步，共 {total} 步",
+      "ready": "可以提交",
+      "next": "下一步：{step}",
+      "saveDraft": "保存草稿",
+      "submit": "提交审核",
+      "draftSaved": "草稿已保存。",
+      "submitted": "已提交审核。",
+      "errorTitle": "未保存",
+      "previewAfter": "审核通过后，玩家会看到这样的内容。",
+      "version": "版本 {version}",
+      "file": "文件",
+      "checksum": "校验和",
+      "beforeSubmit": "提交之前",
+      "required": "必需",
+      "optional": "可选",
+      "setUsername": "设置用户名",
+      "whatNext": "接下来会发生什么",
+      "next1": "审核员会检查插件。",
+      "next2": "“我的插件”中的状态会变为“已上线”或“需要修改”。",
+      "next3": "准备好后，你可以在“发现”中开启“已展示”。",
+      "check": {
+        "listing": "名称和摘要",
+        "tags": "至少一个标签",
+        "icon": "图标",
+        "package": "插件包已验证",
+        "dependencies": "清单中的依赖项都有“必需”行",
+        "changelog": "更新日志",
+        "username": "创作者用户名"
+      }
+    },
+    "overview": {
+      "noUsername": "没有用户名",
+      "editProfile": "编辑资料",
+      "newPlugin": "新建插件",
+      "console": "创作者控制台",
+      "projects": "项目",
+      "shown": "{shown} / {total}",
+      "usernameBanner": "发布前请设置用户名。玩家会在你的插件上看到它。",
+      "search": "搜索你的插件",
+      "reviewNote": "审核说明",
+      "noReason": "审核员没有给出理由。",
+      "emptyTitle": "还没有插件",
+      "emptyBody": "创建展示信息，上传 .fuse 插件包，然后提交审核。",
+      "filter": {
+        "all": "全部",
+        "live": "已上线",
+        "hidden": "已隐藏",
+        "review": "审核中",
+        "draft": "草稿",
+        "changes": "需要修改"
+      },
+      "sort": {
+        "action": "需要处理",
+        "updated": "更新时间",
+        "downloads": "下载量",
+        "name": "名称"
+      }
+    },
+    "action": {
+      "fix": "修复问题",
+      "submit": "提交审核",
+      "resubmit": "重新提交",
+      "publish": "发布",
+      "version": "新版本",
+      "upload": "上传构建版本",
+      "queued": "排队中 · {date}"
+    },
+    "menu": {
+      "open": "打开",
+      "listing": "编辑展示信息",
+      "copyId": "复制项目 ID",
+      "copyRef": "复制引用",
+      "discover": "在“发现”中查看",
+      "hide": "在“发现”中隐藏",
+      "publish": "在“发现”中展示",
+      "delete": "删除项目",
+      "edit": "编辑版本",
+      "withdraw": "撤回",
+      "cancelReview": "取消审核",
+      "deleteFile": "删除文件",
+      "deleteFileConfirm": "删除版本 {version}？"
+    },
+    "deleteProject": {
+      "title": "删除项目",
+      "body": "这会删除 {name} 及其草稿。此操作不可撤销",
+      "prompt": "输入 slug 以确认",
+      "hold": "按住以删除",
+      "hold1": "按住",
+      "hold2": "继续按住",
+      "hold3": "正在删除",
+      "deleted": "{name} 已删除。",
+      "failed": "未删除"
+    },
+    "project": {
+      "vis": {
+        "label": "发现",
+        "listed": "已展示",
+        "hidden": "已隐藏",
+        "locked": "未通过审核",
+        "tip": {
+          "listed": "已在“发现”中展示。点击可隐藏。链接和安装仍然有效。",
+          "hidden": "已在“发现”中隐藏。点击可展示。",
+          "locked": "插件首次通过审核后，你才能展示它。"
+        }
+      },
+      "viewInDiscover": "在“发现”中查看",
+      "listingTab": "展示信息",
+      "upload": "上传版本",
+      "latest": "最新",
+      "noFiles": "还没有版本。请上传 .fuse 插件包。"
+    },
+    "version": {
+      "saved": "版本已保存。"
+    },
+    "profile": {
+      "title": "资料",
+      "kicker": "公开资料",
+      "picture": "头像",
+      "upload": "上传",
+      "remove": "移除",
+      "rules": "PNG、JPG 或 GIF · 最大 2 MB · 最大 2048 × 2048",
+      "imageBusy": "正在检查图片...",
+      "username": "用户名",
+      "usernameHint": "不可重复，不区分大小写 · 字母、数字和 _",
+      "bio": "简介",
+      "bioHint": "向玩家介绍你的一段简短文字。",
+      "public": "玩家可以在“发现”中以及通过 FUSE API 看到此资料。",
+      "limits": "上传限制",
+      "maxFile": "最大文件大小",
+      "storage": "存储空间",
+      "storageOf": "{used} / {quota}",
+      "limitsNote": "审核员可以提高这些限制。已撤回的文件仍会计入，因为它们的链接依然有效。",
+      "previewCreator": "创作者页面",
+      "previewLine": "{projects} 个项目 · {downloads} 次下载 · 加入于 {joined}",
+      "unsaved": "有未保存的更改",
+      "allSaved": "所有更改均已保存",
+      "discard": "放弃",
+      "save": "保存更改",
+      "saved": "资料已保存。",
+      "name": {
+        "ok": "可用",
+        "format": "3 到 24 个字母、数字或 _",
+        "taken": "已被占用",
+        "checking": "正在检查..."
+      }
+    },
+    "error": {
+      "not_authenticated": "请先登录。",
+      "banned": "你的账号无法上传。",
+      "rate_limited": "请求过多。请等待一分钟。",
+      "not_found": "未找到。",
+      "forbidden": "你不是此项目的所有者。",
+      "slug_taken": "另一个项目正在使用此 slug。",
+      "slug_format": "slug 只能使用 a-z、0-9 和连字符，长度为 3 到 64 个字符。",
+      "slug_reserved": "此 slug 是保留字。",
+      "plugin_id_locked": "审核通过后，插件 ID 无法更改。",
+      "file_locked": "已通过审核的文件无法更改。",
+      "username_format": "用户名须为 3 到 24 个字母、数字或 _。",
+      "username_taken": "另一位创作者正在使用此用户名。",
+      "username_required": "请先在资料中设置用户名。",
+      "bio_length": "简介超过了 160 个字符。",
+      "name_length": "名称长度必须为 2 到 64 个字符。",
+      "summary_length": "摘要超过了 120 个字符。",
+      "summary_required": "请添加摘要。",
+      "tags_required": "请至少添加一个标签。",
+      "too_many_tags": "最多使用 3 个标签。",
+      "game_version_format": "游戏版本须使用 X.Y.Z 或 X.Y.Z.W 格式。",
+      "dependency_unpublished": "有一个依赖项没有已发布的文件。",
+      "dependency_not_found": "有一个依赖项的项目不存在。",
+      "dependency_file_invalid": "固定的文件不是该项目的已发布文件。",
+      "dependency_cycle": "“必需”依赖项形成了循环，又回到了此插件。",
+      "self_dependency": "插件不能依赖自身。",
+      "duplicate_dependency": "有一个项目在列表中出现了两次。",
+      "too_many_dependencies": "最多使用 32 个依赖项。",
+      "file_not_ready": "插件包检查尚未完成。",
+      "file_unavailable": "该文件不可用。",
+      "file_too_large": "文件超过了你的文件大小上限。",
+      "quota_exceeded": "此次上传超过了你的存储配额。",
+      "duplicate_file": "注册库中已有完全相同的文件。",
+      "duplicate_file_own": "{project}（版本 {version}）中已有完全相同的文件。请在那里删除它，或上传其他构建版本。",
+      "upload_expired": "上传链接已过期。请重新上传文件。",
+      "project_published": "已发布的项目无法删除。请改为隐藏它。",
+      "project_in_use": "其他插件依赖此项目。",
+      "file_in_use": "其他插件固定使用此文件。",
+      "hash_mismatch": "上传的字节与校验和不匹配。",
+      "package_invalid": "该文件不是有效的 .fuse 插件包。",
+      "plugin_id_invalid": "清单中的 plugin_id 缺失或无效。",
+      "plugin_id_mismatch": "清单中的 plugin_id 与此项目不同。",
+      "plugin_id_taken": "此 plugin_id 属于另一个项目。",
+      "version_invalid": "清单中的版本缺失或无效。",
+      "version_exists": "此项目已有该版本。",
+      "path_unsafe": "插件包中含有不安全的文件路径。",
+      "entry_encrypted": "插件包中含有加密条目。",
+      "zip_bomb": "插件包解压后的大小不安全。",
+      "manifest_missing": "插件包中没有 manifest.json。",
+      "manifest_ambiguous": "插件包中有多个 manifest.json。",
+      "manifest_too_large": "manifest.json 过大。",
+      "manifest_invalid": "manifest.json 不是有效的 JSON。",
+      "entry_missing": "清单中既没有 entry，也没有 override 部分。",
+      "plugin_type_invalid": "插件类型无效。",
+      "plugin_type_locked": "文件进入审核后，插件类型无法更改。",
+      "plugin_type_mismatch": "该插件包会修改游戏文件。请选择“Override”或“混合”作为类型。",
+      "game_versions_required": "修改游戏文件的插件至少需要一个游戏版本。",
+      "min_host_version_invalid": "清单中的 min_host_version 无效。",
+      "min_host_version_missing": "Override 或混合类型的清单需要 min_host_version。",
+      "game_versions_missing": "Override 或混合类型的清单需要 game_versions。",
+      "game_versions_invalid": "清单中的 game_versions 必须是 X.Y.Z 或 X.Y.Z.W 格式的版本列表。",
+      "preset_kind_invalid": "每个 override 预设都需要 kind：hangar、world 或 prefab。",
+      "preset_default_ambiguous": "每个分组中只能有一个 override 预设设置 \"default\": true。",
+      "preset_group_unknown": "每个 override 预设的分组都必须在 override.groups 中，并具有唯一的 id。",
+      "compression_unsupported": "插件包使用了不支持的压缩方式。",
+      "processing_timeout": "检查耗时过长。请稍后打开该版本查看结果。",
+      "image_type": "请使用 PNG、JPG、GIF 或 WebP。",
+      "image_size": "图片超过了 2 MB。",
+      "image_unreadable": "无法读取该图片。",
+      "image_type_mismatch": "文件类型与其内容不符。",
+      "image_dimensions": "图片超过了 2048 × 2048。",
+      "image_timeout": "图片检查耗时过长。请重试。",
+      "not_a_package": "请选择 .fuse 文件。",
+      "checksum_mismatch": "下载的文件与校验和不匹配。未安装任何内容。",
+      "size_mismatch": "下载的文件大小不正确。未安装任何内容。",
+      "download_failed": "下载失败。请检查网络连接。",
+      "upload_failed": "上传失败。请检查网络连接。",
+      "dependency_unavailable": "有一个依赖项没有已发布的文件。",
+      "pin_conflict": "两个插件需要同一依赖项的不同版本。"
+    }
+  },
+  "appwelcome": {
+    "tagline": "",
+    "getStarted": "开始使用"
+  },
+  "appauth": {
+    "signIn": "登录",
+    "signUp": "注册",
+    "welcomeBack": "欢迎回来",
+    "signUpPrompt": "创建账号",
+    "email": "邮箱",
+    "password": "密码",
+    "forgotPassword": "忘记密码？",
+    "passwordMustInclude": "密码必须包含：",
+    "passwordMinLength": "至少 6 个字符",
+    "passwordUppercase": "至少一个大写字母",
+    "passwordNumber": "至少一个数字",
+    "passwordSpecial": "至少一个特殊字符",
+    "otpTitle": "查看你的邮箱",
+    "otpSubtext1": "我们已向你的邮箱发送了 6 位数验证码。",
+    "otpSubtext2": "请在下方输入，以验证你的账号。",
+    "otpSending": "正在发送邮件...",
+    "otpSent": "邮件已发送",
+    "otpDelivered": "邮件已送达",
+    "otpBounced": "邮件被退回",
+    "resendCode": "重新发送验证码",
+    "forgotPasswordTitle": "重置密码",
+    "forgotPasswordSubtext": "输入你的邮箱，我们会发送重置链接。",
+    "forgotPasswordSend": "发送重置链接",
+    "forgotPasswordSentTitle": "查看你的收件箱",
+    "forgotPasswordSentSubtext": "我们已向你的邮箱发送了密码重置链接。",
+    "logIn": "登录",
+    "skipForNow": "暂时跳过",
+    "noAccount": "没有账号？",
+    "createOne": "创建一个",
+    "haveAccount": "已有 FUSE 账号？",
+    "logInLink": "登录",
+    "signInWithGoogle": "使用 Google 登录",
+    "signInWithWargaming": "使用 Wargaming 登录",
+    "signUpWithGoogle": "使用 Google 注册",
+    "signUpWithWargaming": "使用 Wargaming 注册",
+    "providerUnavailable": "敬请期待",
+    "or": "或",
+    "emailLabel": "邮箱",
+    "passwordLabel": "密码",
+    "edit": "编辑",
+    "forgot": "忘记了？",
+    "back": "返回",
+    "backToLogIn": "返回登录",
+    "backToSignUp": "返回注册",
+    "welcomeToFuse": "欢迎使用 FUSE",
+    "createAccount": "创建你的账号",
+    "recoveryTitleLine1": "妈妈总是说",
+    "recoveryTitleLine2": "我是特别的",
+    "recoveryBody": "输入你注册时使用的邮箱地址，我们会向你发送一次性密码",
+    "verifyEmail": "验证邮箱",
+    "telemetryConsent": "帮助为所有人改进 FUSE",
+    "diagnosticsConsent": "发送诊断报告",
+    "legalSignIn": "<tos>服务条款</tos>和<privacy>隐私政策</privacy>。",
+    "legalSignUp": "创建账号即表示你同意我们的\n<tos>服务条款</tos>和<privacy>隐私政策</privacy>。",
+    "termsOfService": "服务条款",
+    "privacyPolicy": "隐私政策",
+    "legalDeclined": "要使用你的账号，请接受服务条款。你现在已退出登录。",
+    "legalSaveFailed": "FUSE 无法保存你的答复。请检查网络连接并重试。",
+    "emailRequired": "请输入邮箱地址以继续",
+    "recoveryUnknownEmail": "我们找不到使用该地址的账号"
+  },
+  "resetPassword": {
+    "title": "设置新密码",
+    "subtitle": "为你的账号选择一个强密码。",
+    "newPassword": "新密码",
+    "confirmPassword": "确认密码",
+    "passwordMismatch": "密码不一致",
+    "submit": "更新密码",
+    "cancel": "取消"
+  },
+  "appaccount": {
+    "title": "账号",
+    "account": "账号",
+    "profileInfo": "资料",
+    "profileInfoDesc": "你的账号信息。",
+    "emailAddress": "邮箱地址",
+    "creationDate": "注册时间",
+    "deviceManagement": "设备",
+    "deviceManagementDesc": "管理已登录你账号的设备。",
+    "authSecurity": "安全",
+    "authSecurityDesc": "管理你的账号安全设置。",
+    "changePassword": "更改密码",
+    "signOutAll": "退出所有设备",
+    "signOutAllHeader": "退出所有设备？",
+    "signOutAllDesc": "所有设备上的所有会话都将终止。",
+    "currentDevice": "此设备",
+    "lastActive": "上次活动",
+    "unknown": "未知",
+    "revoke": "移除",
+    "copied": "已复制！",
+    "copy": "复制",
+    "username": "用户名",
+    "usernamePlaceholder": "设置用户名",
+    "usernameUnsaved": "用户名更改未保存",
+    "usernameSave": "保存",
+    "dangerZone": "危险区域",
+    "dangerZoneDesc": "永久且不可撤销的操作。",
+    "deleteAccount": "删除账号",
+    "deleteAccountDesc": "永久删除你的账号及所有相关数据。",
+    "deleteAccountConfirmTitle": "此操作无法撤销。",
+    "deleteAccountConfirmDesc": "你的账号、设备和所有数据都将被永久删除。",
+    "deleteAccountConfirm": "删除我的账号",
+    "deleteAccountCancel": "取消",
+    "apiAccess": "API 访问",
+    "apiAccessDesc": "管理第三方通过 API 对你的战斗数据的访问。",
+    "apiAccessOptIn": "允许 API 访问",
+    "apiAccessOptInDesc": "启用后，外部应用可以通过 API 查询你的战斗会话和采样数据。",
+    "apiKeyLabel": "密钥名称",
+    "apiKeyLabelPlaceholder": "例如：我的 Discord 机器人",
+    "apiKeyMint": "创建密钥",
+    "apiKeyCreated": "API 密钥已创建",
+    "apiKeyCreatedDesc": "请立即复制此密钥。之后将无法再次获取。",
+    "apiKeyRevoke": "吊销",
+    "apiKeyRevokeTip": "吊销此 API 密钥",
+    "signOutAllTip": "在每台设备上退出登录"
+  },
+  "components": {
+    "loading": "正在加载...",
+    "error": "出错了",
+    "button": {
+      "processing": "处理中",
+      "success": "完成",
+      "error": "失败",
+      "confirm": "确认？"
+    },
+    "status": {
+      "none": "无",
+      "initializing": "正在初始化",
+      "connecting": "正在连接",
+      "running": "运行中",
+      "error": "错误"
+    },
+    "notification": {
+      "defaultTitle": "通知",
+      "dependencyErrorTitle": "依赖项错误",
+      "dependencyErrorMessage": "已跳过 \"{plugin}\" - 它需要 \"{dependency}\"。请安装缺少的依赖项，然后重启 FUSE。",
+      "dismiss": "关闭"
+    },
+    "dirSelector": {
+      "placeholder": "选择目录..."
+    },
+    "select": {
+      "search": "搜索",
+      "noMatches": "没有匹配项"
+    },
+    "pluginList": {
+      "columnPlugin": "插件",
+      "columnVersion": "版本",
+      "columnStatus": "状态",
+      "columnActions": "操作",
+      "emptyNoPlugins": "未发现插件",
+      "emptyNoMatch": "没有匹配的插件"
+    },
+    "plugin": {
+      "by": "作者：",
+      "status": {
+        "active": "已启用",
+        "error": "错误",
+        "pending": "排队中",
+        "loading": "正在加载",
+        "skipped": "已跳过",
+        "disabled": "已禁用",
+        "idle": "随其应用启动"
+      },
+      "menu": {
+        "settings": "设置",
+        "settingsBlocked": {
+          "fuseOff": "开启 FUSE 后才能更改设置。",
+          "disabled": "开启该插件后才能更改其设置。",
+          "starting": "插件正在启动。运行后即可打开其设置。",
+          "error": "插件因错误而停止。再次运行后即可打开其设置。",
+          "skipped": "FUSE 没有启动此插件，因此其设置不可用。",
+          "idle": "打开该插件的应用后才能更改其设置。",
+          "noSettings": "此插件没有设置。"
+        },
+        "keybinds": "按键绑定",
+        "gameChanges": "游戏改动",
+        "permissions": "权限",
+        "permissionsBlocked": {
+          "fuseOff": "开启 FUSE 后才能更改权限。",
+          "none": "此插件不请求任何权限。"
+        },
+        "showInExplorer": "在资源管理器中显示",
+        "delete": "删除"
+      },
+      "reloadWarningTitle": "需要重新加载",
+      "reloadWarningMessage": "在你按 Ctrl+R 重新加载或重启 FUSE 之前，插件更改可能不会生效。",
+      "delete": {
+        "title": "删除插件",
+        "dependents": "下次启动时跳过",
+        "via": "通过 {name}",
+        "alone": "没有其他插件需要它",
+        "stops": "FUSE 重启时，已启用的插件会停止",
+        "failed": "FUSE 无法移动该文件。",
+        "count": "{count} 个插件",
+        "countOne": "1 个插件",
+        "hold1": "按住",
+        "hold2": "继续按住",
+        "hold3": "正在删除"
+      },
+      "tabBlocked": "插件再次运行之前不可用。",
+      "config": {
+        "tab": "配置",
+        "empty": "此插件没有设置。",
+        "footer": "保存后会将更改发送给正在运行的插件",
+        "count": "{count} 项设置",
+        "countOne": "1 项设置"
+      },
+      "keybinds": {
+        "tab": "按键绑定",
+        "empty": "此插件没有按键绑定。",
+        "press": "请按下新按键",
+        "notSet": "未设置",
+        "hold": "按住按键。单独一个修饰键也可以。",
+        "footer": "点击一行可设置其按键 · 保存后会发送给插件",
+        "capturing": "请按下新按键 · 按 Esc 停止",
+        "count": "{count} 个按键绑定",
+        "countOne": "1 个按键绑定"
+      },
+      "permissions": {
+        "tab": "权限",
+        "change": "点击更改。",
+        "changeShort": "更改",
+        "coreOnly": "只有核心插件才能获得此权限。你无法更改它。",
+        "startFuse": "开启 FUSE 后才能更改权限。",
+        "waiting": "请在舞台上的卡片中作答 · FUSE 只保存卡片中的答复",
+        "waitingShort": "等待中",
+        "footer": "点击一行可在舞台上打开其卡片 · 只能通过卡片更改",
+        "says": "{plugin} 的说明",
+        "denied": "已拒绝 {count} 项",
+        "allowed": "已允许 {count}/{total}",
+        "group": {
+          "dangerous": "需要同意",
+          "normal": "默认开启",
+          "core": "仅限 FUSE"
+        },
+        "state": {
+          "granted": "已允许",
+          "denied": "已拒绝",
+          "prompt": "未答复",
+          "undeclared": "不可用"
+        }
+      },
+      "overrides": {
+        "tab": "游戏改动",
+        "presets": "预设",
+        "footer": "每个分组一个预设 · 游戏关闭时，FUSE 会写入所选内容",
+        "footerSingle": "一次只能选一个预设 · 游戏关闭时，FUSE 会写入所选内容",
+        "startFuse": "开启 FUSE 后才能选择预设。",
+        "waitingConsent": "请在舞台上的权限卡片中作答以继续。",
+        "pickFailed": "FUSE 未选择该预设：{reason}",
+        "notifyApplyTitle": "重启游戏以应用",
+        "notifyRemoveTitle": "重启游戏以移除",
+        "notifyMessage": "游戏关闭时，FUSE 会为 {plugins} 修改游戏文件。下次启动游戏时你会看到改动。",
+        "short": {
+          "unknown": "FUSE 已关闭",
+          "none": "无预设",
+          "pluginOff": "插件已关闭",
+          "waitGame": "请重启游戏",
+          "applying": "正在应用",
+          "applied": "已应用",
+          "inGame": "已在游戏中",
+          "removeWait": "请重启游戏",
+          "removing": "正在移除",
+          "outdated": "需要更新",
+          "failed": "未应用"
+        },
+        "text": {
+          "unknown": "开启 FUSE 后才能查看和更改游戏文件的状态。",
+          "none": "游戏使用自己的文件。",
+          "pluginOff": "开启该插件，即可将 {preset} 放入游戏。",
+          "waitGame": "游戏关闭时，FUSE 会将 {preset} 写入游戏文件。下次启动游戏时你会看到它。",
+          "applying": "FUSE 正在将 {preset} 写入游戏文件。",
+          "applied": "{preset} 已在游戏文件中。启动游戏后你会看到它。",
+          "inGame": "{preset} 已在游戏中。",
+          "removeWait": "游戏关闭时，FUSE 会从游戏文件中移除自己的改动。下次启动游戏时你会看到原始文件。",
+          "removing": "FUSE 正在从游戏文件中移除自己的改动。",
+          "outdated": "游戏文件已变更，因此 {preset} 需要作者更新。",
+          "failed": "FUSE 无法将 {preset} 放入游戏。"
+        }
+      }
+    },
+    "updateProgress": {
+      "updating": "正在更新",
+      "installing": "正在安装插件",
+      "installingMany": "正在安装 {count} 个文件",
+      "notifFoundTitle": "发现更新",
+      "notifFoundMessage": "v{version} 可以下载了",
+      "notifDownloadingTitle": "正在下载更新",
+      "notifDownloadingMessage": "正在祈祷什么都别崩溃...",
+      "notifReadyTitle": "更新已就绪",
+      "notifReadyMessage": "正在重启以应用更新...",
+      "notifErrorTitle": "更新失败"
+    },
+    "releaseNotes": {
+      "title": "版本说明",
+      "version": "v{version}",
+      "loading": "正在加载版本说明...",
+      "empty": "此版本没有版本说明。",
+      "viewOnline": "查看版本说明",
+      "close": "关闭"
+    },
+    "contextMenu": {
+      "more": "更多选项"
+    },
+    "console": {
+      "searchPlaceholder": "搜索日志...",
+      "clear": "清空",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyTip": "复制显示的行",
+      "copiedMessage": "已将 {count} 行日志复制到剪贴板。",
+      "empty": "启动运行时后即可接收日志",
+      "filters": {
+        "all": "全部",
+        "error": "错误",
+        "warn": "警告",
+        "info": "信息"
+      }
+    }
+  },
+  "apponboarding": {
+    "titleStage1": "让我们开始吧",
+    "titleStage2": "就快好了",
+    "titleStage3": "一切就绪！",
+    "subtitle": "FUSE 配置",
+    "platformTitle": "平台",
+    "platformDescription": "你的游戏客户端",
+    "pathTitle": "游戏客户端路径",
+    "pathDescription": "你的游戏在哪里？",
+    "pathPlaceholder": "选择文件夹",
+    "pathTipSteam": "1. 在 Steam 库中右键点击 HEAT。\n2. 选择**管理 > 浏览本地文件**。\n3. 从地址栏复制路径。\n4. 点击此设置，然后在打开的窗口中粘贴路径。",
+    "pathTipWgc": "1. 在 Wargaming Game Center 中打开 HEAT。\n2. 选择**游戏设置 > 在文件夹中显示**。\n3. 从地址栏复制路径。\n4. 点击此设置，然后在打开的窗口中粘贴路径。",
+    "goBack": "返回",
+    "next": "下一步",
+    "finish": "完成",
+    "success": "配置成功",
+    "pathInvalid": "该文件夹看起来不像 HEAT 的安装目录",
+    "configTitle": "游戏配置",
+    "configDescription": "为 FUSE 准备 HEAT",
+    "applying": "正在应用配置...",
+    "applyFailed": "无法应用配置",
+    "retry": "重试",
+    "skipForNow": "暂时跳过"
+  },
+  "ftue": {
+    "skip": "跳过",
+    "start": "开始",
+    "back": "返回",
+    "next": "下一步",
+    "done": "完成",
+    "skipHold1": "按住",
+    "skipHold2": "确定吗？",
+    "skipHold3": "好吧",
+    "sample": "DEMO"
+  },
+  "apptour": {
+    "welcome": {
+      "title": "欢迎使用 FUSE",
+      "body": "FUSE 是 WoT:HEAT 的模组运行环境。模组在这里称为**插件**：它们可以改变 HUD、添加叠加层，并为你提供新工具。\n*本导览会用大约两分钟介绍启动器的主要部分。*"
+    },
+    "nav": {
+      "title": "导航",
+      "body": "使用侧边栏前往**主页**、**发现**、**设置**和**关于**。\n你的账号在底部。"
+    },
+    "plugins": {
+      "title": "你的插件",
+      "body": "每个插件都是一段独立的代码，拥有自己的文件和设置。\n你可以在这里开启或关闭插件。要在 FUSE 运行时更改插件设置，请打开它的菜单*（三个点的图标）*并选择**设置**。"
+    },
+    "pluginTypes": {
+      "title": "插件类型",
+      "body": "插件可以添加叠加层、改变游戏内 UI，或为你提供工具和数据。\n**库**为其他插件提供共享代码，因此那些插件依赖于库。*例如，HEATStats 需要 Accessors、FUSE UI 和 Canvas UI。*\n如果某个依赖项未安装，FUSE 会跳过该插件并通知你。"
+    },
+    "search": {
+      "title": "查找插件",
+      "body": "按名称搜索已安装的插件。\n**发现**会打开插件市场，你可以在那里获取新插件。"
+    },
+    "views": {
+      "title": "视图",
+      "body": "在你的**插件**、**FUSE 文件**和实时**控制台**日志之间切换。"
+    },
+    "discover": {
+      "title": "插件市场",
+      "body": "FUSE 是一个社区项目：市场中的插件由社区成员制作，每位作者维护自己的插件。\n**浏览**会显示所有已发布的项目。"
+    },
+    "discoverTools": {
+      "title": "搜索插件市场",
+      "body": "按名称搜索，并应用搜索标签和排序筛选。\n打开项目页面可查看详情、版本和作者的描述。*如果插件需要依赖项，描述中通常会列出。*"
+    },
+    "account": {
+      "title": "账号",
+      "body": "在这里登录或创建账号。\n有了账号，你可以在“发现”的**我的插件**标签页中发布自己的插件，并编辑创作者资料。*安装插件不需要账号。*"
+    },
+    "settings": {
+      "title": "核心设置",
+      "body": "这是设置过程中最重要的部分。\nFUSE 需要这**三项设置**才能在游戏中运行。"
+    },
+    "platform": {
+      "title": "平台",
+      "body": "选择你玩游戏所用的客户端：**Steam** 或 **Wargaming Game Center**。"
+    },
+    "gameDir": {
+      "title": "游戏文件夹",
+      "body": "选择安装游戏的文件夹。\nFUSE 会读取游戏文件，并在此文件夹中应用其配置。"
+    },
+    "gameConfig": {
+      "title": "游戏配置",
+      "body": "将 FUSE 配置应用到游戏。\n游戏更新通常会重置此配置，因此**每次游戏更新后都要重新应用**。缺少配置时，状态会有显示。"
+    },
+    "keybinds": {
+      "title": "{brandName} 按键绑定",
+      "body": "这些按键在 FUSE 运行时有效。下面是默认按键，你可以在这里更改任意按键。\n`Ctrl+L`：在**校准**（移动叠加层并调整大小）和**锁定**（将其固定在原位）之间切换。\n`Ctrl+I`：**交互**模式，叠加层会接收你的点击和按键。\n`Ctrl+R`：重新加载已启用的插件。`Ctrl+P`：关闭 FUSE。"
+    },
+    "launch": {
+      "title": "启动",
+      "body": "设置完成后，点击**启动**会启动 FUSE 并加载已启用的插件。\n面板还会显示 FUSE、启动器和游戏的版本。"
+    },
+    "about": {
+      "title": "关于",
+      "body": "查看启动器版本和更新内容。\n你可以随时从这里重新开始本导览。"
+    }
+  },
+  "stagetour": {
+    "unlock": {
+      "title": "舞台导览",
+      "body": "FUSE 已锁定你的叠加层，因此你的点击会传给游戏。\n按 `{lock}` 打开**校准模式**并开始导览。之后如需跳过导览，请按住 `Esc`。"
+    },
+    "welcome": {
+      "title": "欢迎来到 FUSE 舞台",
+      "body": "FUSE 在这里绘制叠加层，显示在游戏画面之上。\n你现在处于**校准模式**：将每个叠加层放到屏幕上你想要的位置。*本导览使用一个 DEMO 叠加层，结束时 FUSE 会将其移除。*"
+    },
+    "overlay": {
+      "title": "叠加层",
+      "body": "每个边框就是一个叠加层。\n拖动 **DEMO** 边框可移动它。拉动边角可更改其大小。\n边框之间会相互吸附。拖动时按住 `Alt` 可停止吸附。"
+    },
+    "info": {
+      "title": "信息标签",
+      "body": "每个边框上方的标签会显示插件名称及其校准阶段。\n每个插件都在自己的进程中运行，因此 FUSE 可以测量并显示其 RAM、GPU 和 CPU 使用情况。**交互** 徽标表示该叠加层支持交互模式。"
+    },
+    "perms": {
+      "title": "FUSE 权限模型",
+      "body": "**权限保障你的安全，并让你掌握控制权。**插件只能获得它所声明的访问权限，任何有风险的操作都由你决定。\n每个插件都会列出其权限以及需要这些权限的原因。普通权限默认开启。危险权限（例如网络访问）会先通过卡片征求你的答复。点击锁形图标可查看它们。\n*在真实的插件中，点击某项权限可更改你的答复。缺少某项权限时，插件可能会失去部分功能。*"
+    },
+    "inspector": {
+      "title": "检查器",
+      "body": "在这里设置所选边框的精确位置、大小、旋转和不透明度。\n在这些选项下方，插件可以添加自己的设置：*与应用中的设置相同。*"
+    },
+    "toolbar": {
+      "title": "工具栏",
+      "body": "显示**网格**并设置其间距。选择边框的**吸附**方式：吸附到其他边框、吸附到网格，或不吸附。\n使用 `Ctrl+Z` 和 `Ctrl+Y` 撤销和重做。调暗游戏画面可以更清楚地看到边框。"
+    },
+    "plugins": {
+      "title": "舞台上的插件",
+      "body": "此列表显示每个插件、其状态及其叠加层。\n点击列表中的叠加层可选中其边框：边框会亮起，并打开对应的**检查器**。"
+    },
+    "done": {
+      "title": "锁定叠加层",
+      "body": "**完成** 或 `{lock}` 会锁定叠加层并关闭校准模式。锁定的叠加层不接收点击。\n有些插件需要多个校准阶段：此时该按钮会显示 **下一步**，直到最后一个阶段。"
+    },
+    "interactive": {
+      "title": "交互模式",
+      "body": "有些叠加层带有按钮或输入框。在**交互模式**下，边框会接收你的点击。\n现在按 `{interactive}` 试试看。"
+    },
+    "click": {
+      "title": "试一试",
+      "body": "点击 **DEMO** 边框中的按钮。叠加层会接收到点击。"
+    },
+    "apps": {
+      "title": "应用",
+      "body": "有些插件是**应用**：它们是在窗口中打开的工具，无需交互模式即可接收你的点击。\n**任务栏**会显示已固定和已打开的应用，其第一个按钮会打开控制台。光标离开后，任务栏会变暗，并让你的点击传给游戏。\n按 `{console}` 可在任何位置打开控制台。"
+    },
+    "leave": {
+      "title": "返回游戏",
+      "body": "按 `{interactive}` 退出交互模式。随后叠加层会锁定，点击会穿透它们。\n按 `{lock}` 回到校准模式并完成导览。"
+    },
+    "help": {
+      "title": "导览",
+      "body": "点击这里可随时再次查看本导览。",
+      "setupBody": "点击这里可随时再次查看本导览。\n**接下来：设置插件。**导览结束后，FUSE 会逐个启动你的插件。插件可能会先通过卡片请求权限。\n如果插件需要确定叠加层的位置，它会在校准模式下打开。移动叠加层，然后按 `{lock}`。"
+    },
+    "demo": {
+      "name": "DEMO",
+      "count": "计数：{n}",
+      "networkReason": "获取演示用的示例数据。",
+      "storageReason": "保存点击次数。"
+    }
+  },
+  "stageapps": {
+    "window": {
+      "minimize": "最小化",
+      "maximize": "最大化",
+      "restore": "还原",
+      "close": "关闭",
+      "loading": "正在加载",
+      "starting": "正在启动",
+      "stoppedTitle": "应用已停止",
+      "stoppedNote": "{plugin} 已退出。窗口会保留原来的位置。",
+      "restart": "重新启动",
+      "loadError": "视图未能加载：{error}"
+    },
+    "taskbar": {
+      "startTip": "打开控制台 ({combo})",
+      "showDesktop": "显示桌面",
+      "open": "打开",
+      "show": "显示",
+      "newWindow": "打开新窗口",
+      "pin": "固定到任务栏",
+      "unpin": "从任务栏取消固定",
+      "closeAll": "关闭所有窗口",
+      "quit": "退出应用"
+    },
+    "console": {
+      "placeholder": "搜索应用",
+      "favorites": "收藏",
+      "suggestions": "建议",
+      "all": "所有应用",
+      "results": "结果 · {n}",
+      "type": "应用",
+      "noMatchTitle": "没有与“{query}”匹配的应用",
+      "noMatchNote": "搜索范围包括名称、别名、插件 ID 和关键词。",
+      "noAppsTitle": "还没有应用",
+      "noAppsNote": "带有应用的插件会将其添加到这里。请在插件市场中寻找。",
+      "hint": "↑↓ 选择   ESC 关闭",
+      "openApp": "打开应用",
+      "actions": "操作"
+    },
+    "actions": {
+      "open": "打开应用",
+      "newWindow": "打开新窗口",
+      "addFavorite": "添加到收藏",
+      "removeFavorite": "从收藏中移除",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "pin": "固定到任务栏",
+      "unpin": "从任务栏取消固定",
+      "closeAll": "关闭所有窗口",
+      "quit": "退出应用",
+      "configure": "配置命令…",
+      "filter": "搜索操作"
+    },
+    "configure": {
+      "title": "配置命令",
+      "settings": "打开命令设置",
+      "setHotkey": "设置热键…",
+      "setAlias": "设置别名…",
+      "record": "请按下组合键",
+      "recordHint": "BACKSPACE 移除 · ESC 取消",
+      "aliasPlaceholder": "别名",
+      "aliasHint": "1–24 个英文字母、数字或 -  ·  ENTER 保存",
+      "hotkeyTaken": "{owner} 正在使用",
+      "hotkeyInvalid": "不是有效的组合键",
+      "aliasTaken": "{owner} 已使用此别名",
+      "aliasInvalid": "请使用 1–24 个英文字母、数字或 -"
+    }
+  },
+  "appfiles": {
+    "modified": "修改时间",
+    "empty": "文件夹为空",
+    "unavailable": "文件浏览器不可用",
+    "binary": "二进制文件，无法预览"
+  },
+  "applegal": {
+    "accept": "接受",
+    "reject": "拒绝",
+    "effective": "{date}起生效",
+    "licenseKicker": "许可 + 公平竞技规则",
+    "tosKicker": "账号 + 插件市场",
+    "privacyKicker": "FUSE 如何处理你的数据"
+  },
+  "tray": {
+    "show": "显示",
+    "quit": "退出"
+  },
+  "controls": {
+    "unsaved": "你有未保存的更改",
+    "reset": "重置",
+    "resetDefault": "恢复默认值",
+    "pickColor": "从屏幕取色",
+    "unbound": "未设置"
+  },
+  "hotkeys": {
+    "reload": "热重载插件",
+    "quit": "退出 FUSE",
+    "calibrate": "切换校准/锁定",
+    "interactive": "切换交互模式"
+  },
+  "connection": {
+    "fuseOff": "FUSE 已关闭",
+    "runtimeError": "运行时返回了错误"
+  },
+  "autherror": {
+    "unknown": "未知错误",
+    "credentials": "登录凭据无效",
+    "emailNotConfirmed": "邮箱尚未验证",
+    "emailTaken": "使用此邮箱的账号已存在",
+    "emailInvalid": "此邮箱地址无效",
+    "weakPassword": "此密码强度太弱",
+    "samePassword": "新密码必须与旧密码不同",
+    "expired": "验证码或链接已过期或无效",
+    "rateLimit": "请求过多。请稍后再试。",
+    "offline": "FUSE 无法连接到服务器。请检查网络连接后重试。",
+    "sendReset": "无法发送重置邮件",
+    "recoveryInvalid": "恢复链接无效。请重试。",
+    "recoveryFailed": "无法处理恢复链接。请重试。",
+    "deleteAccount": "无法删除账号",
+    "updatePassword": "无法更新密码",
+    "invalidCode": "验证码无效",
+    "resendCode": "无法重新发送验证码",
+    "restore": "无法恢复会话",
+    "deviceLimit": "已达到设备数量上限。请先移除其他设备。",
+    "removeDevice": "无法移除设备",
+    "noDevices": "未找到设备。"
+  },
+  "consent": {
+    "request": "请求",
+    "wants": "请求使用以下权限：",
+    "changeLead": "更改此插件可以使用的内容。",
+    "why": "{author} 请求权限的原因",
+    "whyUnknown": "作者请求权限的原因",
+    "deny": "拒绝",
+    "allow": "允许",
+    "cardLabel": "{name} 的权限"
+  },
+  "permissionscopes": {
+    "network": {
+      "label": "网络",
+      "description": "连接互联网和此电脑上的本地服务。"
+    },
+    "audio": {
+      "label": "声音",
+      "description": "播放其自身文件中的声音。"
+    },
+    "storage": {
+      "label": "本地存储",
+      "description": "在此电脑上保存其自身的数据。"
+    },
+    "files": {
+      "label": "自有文件",
+      "description": "在此电脑的一个文件夹中保存其自身的文件。"
+    },
+    "game_files": {
+      "label": "游戏文件",
+      "description": "读取此电脑上的游戏文件和回放。"
+    },
+    "game_overrides": {
+      "label": "更改游戏文件",
+      "description": "更改此电脑上的游戏文件。FUSE 会在游戏关闭时写入更改。当你关闭该插件时，FUSE 会撤销这些更改。"
+    },
+    "processes": {
+      "label": "启动程序",
+      "description": "在此电脑上启动程序和后台线程。由它启动的程序或线程可能不受 FUSE 的限制。"
+    },
+    "secrets": {
+      "label": "机密数据",
+      "description": "保存加密的值，例如登录令牌。"
+    },
+    "language": {
+      "label": "应用语言",
+      "description": "查看 FUSE 应用设置的语言。"
+    },
+    "game_config": {
+      "label": "游戏连接",
+      "description": "查看游戏的调试器端口，以及游戏是否已为 FUSE 完成设置。"
+    },
+    "game": {
+      "label": "游戏界面",
+      "description": "在游戏界面中运行脚本。"
+    }
+  },
+  "stageui": {
+    "info": {
+      "interactive": "交互",
+      "stageTip": "校准阶段 {current}/{total}。{combo} 进入下一阶段，最后一个阶段之后锁定。",
+      "interactiveTip": "在 FUSE 交互模式（{combo}）下接收点击和输入。",
+      "storageTip": "此插件在此电脑磁盘上占用的空间。卸载后会释放该空间。",
+      "storageLimitTip": "此插件在此电脑磁盘上占用的空间，每个插件最多可占用 {limit}。卸载后会释放该空间。",
+      "ramTip": "此插件的进程使用的专用内存。绘制其叠加层的内存计入舞台。",
+      "ramSelfTip": "此插件的进程自行报告的内存。绘制其叠加层的内存计入舞台。",
+      "cpuTip": "此插件的进程占用全部 CPU 核心的比例。它响应 FUSE 需要 {ping} 毫秒。",
+      "cpuSelfTip": "此插件的进程自行报告的占用全部 CPU 核心的比例。它响应 FUSE 需要 {ping} 毫秒。",
+      "permsTip": "已允许 {allowed} 项权限，共 {total} 项。",
+      "undeclared": "未声明",
+      "coreOnly": "仅限核心插件。无法更改。",
+      "allow": "点击以允许。"
+    },
+    "state": {
+      "calibrate": "校准 {n}",
+      "interactive": "交互",
+      "locked": "已锁定"
+    },
+    "perf": {
+      "name": "舞台",
+      "calibrateTip": "校准阶段 {n}。移动叠加层并调整其大小。{combo} 进入下一阶段，最后一个阶段之后锁定。",
+      "interactiveTip": "叠加层会接收点击和输入。{combo} 恢复锁定。",
+      "lockedTip": "叠加层已锁定，点击会传给游戏。{lock} 进入校准，{interactive} 使叠加层可交互。",
+      "cpuTip": "占用全部 CPU 核心的比例。舞台渲染器 {renderer}，GPU 进程 {gpu}。",
+      "ramTip": "专用内存。舞台渲染器 {renderer}，GPU 进程 {gpu}。应用窗口共用该 GPU 进程。",
+      "gpuTip": "GPU 进程中最繁忙的引擎（{engine}），计算方式与任务管理器相同。应用窗口共用该进程。",
+      "gpuUnavailable": "此系统无法提供 GPU 负载。",
+      "fpsTip": "舞台每秒绘制的帧数，上限为显示器的刷新率。舞台与游戏共用 GPU，因此当游戏在没有 FPS 限制的情况下运行时，舞台绘制的帧数会减少。帧数下降表示舞台卡顿，而不是游戏卡顿。"
+    },
+    "toolbar": {
+      "grid": "显示对齐网格",
+      "gridStep": "网格间距",
+      "snap": "吸附：{mode}",
+      "snapTip": "吸附模式",
+      "smart": "智能",
+      "smartTip": "吸附到其他叠加层的边缘和中心",
+      "gridMode": "网格",
+      "gridModeTip": "吸附到网格间距",
+      "off": "关闭",
+      "offTip": "不吸附（按住 Alt 可暂时跳过吸附）",
+      "undo": "撤销上一次变换 (Ctrl+Z)",
+      "redo": "重做 (Ctrl+Y)",
+      "dim": "校准时调暗叠加层后面的游戏画面",
+      "readout": "{canvas} · {count} 个元素 · 已选 {selected}",
+      "tour": "显示舞台导览",
+      "plugins": "此舞台上的插件",
+      "nextCount": "下一步 · {current}/{total}",
+      "nextTip": "进入下一个校准阶段 ({combo})",
+      "done": "完成",
+      "doneTip": "锁定叠加层并退出校准 ({combo})"
+    },
+    "displays": {
+      "button": "舞台覆盖的显示器",
+      "title": "舞台显示器",
+      "hint": "点击显示器可添加或移除",
+      "main": "主",
+      "name": "显示器 {n}",
+      "covers": "舞台是一个完整的矩形，因此也会覆盖显示器 {list}。",
+      "coversOne": "舞台是一个完整的矩形，因此也会覆盖显示器 {list}。",
+      "outside": "{count} 个叠加层位于舞台之外的显示器上。",
+      "outsideOne": "1 个叠加层位于舞台之外的显示器上。",
+      "note": "每增加一台显示器都可能降低舞台 FPS。舞台最大 FPS = 主显示器的刷新率。所选显示器不得由不同的 GPU 渲染。否则会导致不可预测的行为，并且很可能出现性能问题。",
+      "locked": "{name}。舞台至少需要一台显示器。",
+      "picked": "{name}。已在舞台上。点击可移除。",
+      "covered": "{name}。已被覆盖，因为舞台是一个完整的矩形。点击可添加。",
+      "add": "{name}。点击可添加到舞台。"
+    },
+    "plugins": {
+      "filter": "筛选",
+      "stageTip": "校准阶段",
+      "noStageTip": "无需校准",
+      "stages": "{count} 个阶段",
+      "stagesOne": "1 个阶段",
+      "offStage": "舞台外",
+      "offStageTip": "位于舞台之外的显示器 {n} 上。使用工具栏中的显示器选择器添加该显示器，或选中叠加层并使用对齐按钮。",
+      "offStageAnyTip": "位于舞台之外的显示器上。使用工具栏中的显示器选择器添加该显示器，或选中叠加层并使用对齐按钮。",
+      "noOverlays": "无叠加层",
+      "empty": "未加载任何内容",
+      "state": {
+        "setup": "准备中",
+        "calibrate": "校准",
+        "locked": "已锁定",
+        "interactive": "交互",
+        "active": "活动",
+        "pending": "等待中",
+        "loading": "加载中",
+        "idle": "空闲",
+        "skipped": "已跳过",
+        "disabled": "已禁用",
+        "error": "错误"
+      }
+    },
+    "inspector": {
+      "frame": "边框",
+      "deselect": "取消选择 (Esc)",
+      "position": "位置",
+      "alignLeft": "左对齐",
+      "alignCenterH": "水平居中",
+      "alignRight": "右对齐",
+      "alignTop": "顶部对齐",
+      "alignCenterV": "垂直居中",
+      "alignBottom": "底部对齐",
+      "rotation": "旋转",
+      "rotationTip": "围绕叠加层中心顺时针旋转的角度",
+      "rotate90": "顺时针旋转 90°",
+      "flipH": "水平翻转",
+      "flipV": "垂直翻转",
+      "layout": "布局",
+      "riveSizeTip": "Rive 叠加层会自行决定画布大小",
+      "lockAspect": "锁定宽高比",
+      "appearance": "外观",
+      "opacity": "不透明度",
+      "opacityTip": "双击滑轨可恢复为 100%"
+    },
+    "notices": {
+      "more": "还有 {n} 条",
+      "hiddenTitle": "舞台之外的叠加层",
+      "hidden": "{count} 个叠加层位于舞台未覆盖的显示器上。按 {combo}，然后在工具栏中添加该显示器。",
+      "hiddenOne": "1 个叠加层位于舞台未覆盖的显示器上。按 {combo}，然后在工具栏中添加该显示器。"
+    },
+    "overlay": {
+      "loading": "正在加载叠加层...",
+      "loadError": "叠加层加载错误：{error}",
+      "riveStopped": "Rive 叠加层已停止：{error}",
+      "unsupported": "不支持的叠加层类型：{kind}",
+      "webglLost": "WebGL 上下文丢失。舞台上的 WebGL 视图过多，或者 GPU 已重置。重新加载插件即可再次绘制。"
+    }
+  }
+}
