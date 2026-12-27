@@ -31,12 +31,16 @@ function words(id: string): string[] {
   return id.split("_").filter(Boolean);
 }
 
+/** The SDK names that the generated plugin.ts imports. A class with one of these names is a duplicate declaration. */
+const SDK_IMPORTS = new Set(["FusePlugin", "FuseContext"]);
+
 function className(name: string): string {
   const pascal = name
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
     .map((w) => w[0]!.toUpperCase() + w.slice(1))
     .join("");
+  if (SDK_IMPORTS.has(pascal)) return `My${pascal}`;
   return /^[A-Za-z]/.test(pascal) ? pascal : `Plugin${pascal}`;
 }
 

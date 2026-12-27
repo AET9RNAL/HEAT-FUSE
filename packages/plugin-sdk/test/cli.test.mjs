@@ -82,6 +82,19 @@ test("init makes a plugin that packs into an archive the runtime can load", asyn
   assert.doesNotMatch(fs.readFileSync(path.join(extracted, "my_plugin", "plugin.js"), "utf-8"), /sourceMappingURL/);
 });
 
+test("init gives the plugin class a name that plugin.ts does not import from the SDK", (t) => {
+  const root = tempDir(t);
+  for (const [id, cls] of [["fuse_plugin", "MyFusePlugin"], ["fuse_context", "MyFuseContext"]]) {
+    const dir = path.join(root, id);
+    const init = run(["init", dir], root);
+    assert.equal(init.code, 0, init.out);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")).entry, `plugin:${cls}`);
+    assert.match(fs.readFileSync(path.join(dir, "plugin.ts"), "utf-8"), new RegExp(`^export class ${cls} extends FusePlugin \\{$`, "m"));
+    const pack = run(["pack", dir, "--out", path.join(root, "plugins")], root);
+    assert.equal(pack.code, 0, pack.out);
+  }
+});
+
 test("init keeps the files that exist and refuses a folder with a manifest", (t) => {
   const dir = tempDir(t);
   write(path.join(dir, "package.json"), '{ "name": "mine" }\n');

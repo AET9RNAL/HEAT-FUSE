@@ -10,6 +10,10 @@ Each change that a plugin author can see adds a line under **Unreleased**: a new
 
 ## Unreleased
 
+### Fixed
+
+- `fuse-plugin init` for a plugin with the name `fuse_plugin` or `fuse_context` makes a plugin that compiles. Before, the plugin class had the same name as an SDK import. Now its name starts with `My`, for example `MyFusePlugin`.
+
 ## 5.5.0
 
 ### Added
