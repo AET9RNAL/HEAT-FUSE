@@ -4,7 +4,7 @@ export type ButtonSize = 'slim' | 'half' | 'full' | 'flex'
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'accent'
 export type SystemState = 'idle' | 'processing' | 'success' | 'error'
 export type ButtonMode = 'default' | 'confirm' | 'hold' | 'toggle'
-// danger semantics for actions that destroy data.
+// The tone colors only the layers that the variant draws. danger is for actions that destroy data.
 export type ButtonTone = 'default' | 'danger'
 </script>
 
@@ -211,30 +211,63 @@ const contentKey = computed(() => `${props.systemState}:${armed.value}:${toggleO
 
 const danger = computed(() => props.tone === 'danger')
 
-const borderColor = computed(() => {
-    if (armed.value || danger.value) return 'var(--error-base)'
-    return props.variant === 'primary' ? 'var(--base-600)' : 'rgba(0, 0, 0, 0)'
-})
+type BodyKind = 'fill' | 'solid' | 'none'
 
-const fillColor = computed(() => {
-    if (armed.value) return 'rgba(102, 35, 43, 0.85)'
-    if (danger.value) return 'rgba(102, 35, 43, 0.6)'
+interface Look {
+    body: string
+    hover: string
+    label: string
+    /** Empty draws the icon image in its own color. Set a color only where the image color does not match the label. */
+    icon: string
+}
+
+interface Palette {
+    stroke: string
+    fill: Look
+    solid: Look
+    none: Look
+}
+
+const LAYERS: Record<ButtonVariant, { stroke: boolean; body: BodyKind }> = {
+    primary:   { stroke: true,  body: 'fill' },
+    secondary: { stroke: false, body: 'fill' },
+    tertiary:  { stroke: false, body: 'none' },
+    accent:    { stroke: false, body: 'solid' },
+}
+
+const PALETTE: Record<ButtonTone, Palette> = {
+    default: {
+        stroke: 'var(--base-600)',
+        fill:  { body: 'rgba(10, 10, 10, 0.6)', hover: 'rgba(30, 30, 28, 0.75)', label: 'var(--text-main)', icon: '' },
+        solid: { body: 'rgb(132, 255, 177)', hover: 'rgb(168, 255, 200)', label: 'var(--black-1)', icon: '' },
+        none:  { body: 'rgba(10, 10, 10, 0)', hover: 'rgba(255, 255, 255, 0.06)', label: 'var(--text-main)', icon: '' },
+    },
+    danger: {
+        stroke: 'var(--error-base)',
+        fill:  { body: 'rgba(102, 35, 43, 0.6)', hover: 'rgba(102, 35, 43, 0.9)', label: 'var(--text-main)', icon: '' },
+        solid: { body: 'var(--error-base)', hover: 'var(--error-highlight)', label: 'var(--black-1)', icon: 'var(--black-1)' },
+        none:  { body: 'rgba(10, 10, 10, 0)', hover: 'rgba(255, 106, 98, 0.08)', label: 'var(--error-highlight)', icon: 'var(--error-highlight)' },
+    },
+}
+
+// An armed confirm shows the red primary look on every variant, so the second click reads as the destructive step.
+const ARMED: Look = { body: 'rgba(102, 35, 43, 0.85)', hover: 'rgba(102, 35, 43, 0.85)', label: 'var(--text-main)', icon: '' }
+const TOGGLE_ON: Look = { body: 'var(--accent-200)', hover: 'var(--accent-200)', label: 'var(--black-1)', icon: 'var(--black-1)' }
+
+const layers = computed(() => LAYERS[props.variant])
+
+const look = computed<Look>(() => {
+    if (armed.value) return ARMED
+    if (toggleOn.value) return TOGGLE_ON
+    const base = PALETTE[props.tone][layers.value.body]
     // Toggle's wrap carries the body fill, so the inset surface is clear until active.
-    if (props.mode === 'toggle') return toggleOn.value ? 'var(--accent-200)' : 'rgba(10, 10, 10, 0)'
-    if (props.variant === 'accent') return 'rgb(132, 255, 177)'
-    if (props.variant === 'tertiary') return 'rgba(10, 10, 10, 0)'
-    return 'rgba(10, 10, 10, 0.6)'
+    return props.mode === 'toggle' ? { ...base, body: 'rgba(10, 10, 10, 0)' } : base
 })
 
-const hoverFill = computed(() => {
-    if (danger.value) return 'rgba(102, 35, 43, 0.9)'
-    if (props.variant === 'accent') return 'rgb(168, 255, 200)'
-    if (props.variant === 'tertiary') return 'rgba(255, 255, 255, 0.06)'
-    return 'rgba(30, 30, 28, 0.75)'
+const borderColor = computed(() => {
+    if (armed.value) return PALETTE.danger.stroke
+    return layers.value.stroke ? PALETTE[props.tone].stroke : 'rgba(0, 0, 0, 0)'
 })
-
-// Only recolour the glyph in states that need it; the plain img stays untouched otherwise.
-const iconColor = computed(() => (toggleOn.value ? 'var(--black-1)' : ''))
 </script>
 
 <template>
@@ -250,8 +283,8 @@ const iconColor = computed(() => (toggleOn.value ? 'var(--black-1)' : ''))
             class="ebutton"
             :disabled="!isInteractive"
             :initial="false"
-            :animate="{ backgroundColor: fillColor }"
-            :whileHover="isInteractive && !armed && !toggleOn ? { backgroundColor: hoverFill } : {}"
+            :animate="{ backgroundColor: look.body, color: look.label }"
+            :whileHover="isInteractive && !armed && !toggleOn ? { backgroundColor: look.hover } : {}"
             :whileTap="isInteractive ? { scale: 0.94 } : {}"
             :transition="{ duration: 0.15 }"
             @click="handleClick"
@@ -294,7 +327,7 @@ const iconColor = computed(() => (toggleOn.value ? 'var(--black-1)' : ''))
                         v-if="stateContent.icon"
                         :kind="stateContent.icon"
                         :size="iconSize"
-                        :color="iconColor"
+                        :color="look.icon"
                         :class="{ spinning: systemState === 'processing' }"
                     />
                 </motion.div>

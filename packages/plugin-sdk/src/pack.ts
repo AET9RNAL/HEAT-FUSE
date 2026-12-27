@@ -10,6 +10,8 @@ import { isStageSource, packageName, vendorModules, type StageSource } from "./v
 const PACKED = ["js", "assets", "ui", "components", "overrides"];
 /** Files an overlay loads at run time. Code in other forms is bundled into the entry module. */
 const OVERLAY_FILE = /\.(vue|mjs|css|riv)$/;
+/** License texts at the plugin root ship with the archive, because MIT, Apache-2.0 and a LicenseRef- license need their text in each copy. */
+const LICENSE_FILE = /^(LICEN[CS]E|COPYING|NOTICE)(-[\w-]+)?(\.(md|txt))?$/i;
 /** Plugin folders that never ship. */
 export const NOT_PACKED: ReadonlySet<string> = new Set(["node_modules", "tools", "test", "tests"]);
 /** Native and optional modules that a plugin loads at run time, not from its bundle. */
@@ -282,7 +284,9 @@ export function collectFiles(srcDir: string, pluginId: string, outDir: string | 
     addDir(path.join(srcDir, entry.name), `${pluginId}/${entry.name}`, files, OVERLAY_FILE);
   }
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith(".vue")) files[`${pluginId}/${entry.name}`] = fs.readFileSync(path.join(srcDir, entry.name));
+    if (entry.isFile() && (entry.name.endsWith(".vue") || LICENSE_FILE.test(entry.name))) {
+      files[`${pluginId}/${entry.name}`] = fs.readFileSync(path.join(srcDir, entry.name));
+    }
   }
   return files;
 }

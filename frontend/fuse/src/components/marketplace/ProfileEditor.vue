@@ -22,7 +22,8 @@ const { t } = useI18n()
 const username = ref('')
 const bio = ref('')
 const saving = ref(false)
-const imageBusy = ref(false)
+const imageAction = ref<'upload' | 'remove' | null>(null)
+const imageBusy = computed(() => imageAction.value !== null)
 
 function reset() {
     username.value = creator.profile?.username ?? ''
@@ -64,7 +65,7 @@ async function save() {
 async function uploadAvatar() {
     const path = await window.registryAPI.pickFile('image')
     if (!path) return
-    imageBusy.value = true
+    imageAction.value = 'upload'
     try {
         const img = await creator.inspectImage(path, 'avatar')
         if (img.problem) throw new Error(img.problem)
@@ -72,15 +73,15 @@ async function uploadAvatar() {
     } catch (err) {
         eventBus.emit('notification', { title: t('registry.profile.picture'), message: errorText(t, err), type: 'error' })
     } finally {
-        imageBusy.value = false
+        imageAction.value = null
     }
 }
 
 async function removeAvatar() {
-    imageBusy.value = true
+    imageAction.value = 'remove'
     try { await creator.removeImage('avatar', null) }
     catch (err) { eventBus.emit('notification', { title: t('registry.profile.picture'), message: errorText(t, err), type: 'error' }) }
-    finally { imageBusy.value = false }
+    finally { imageAction.value = null }
 }
 
 const usedShare = computed(() => {
@@ -111,8 +112,24 @@ const usedShare = computed(() => {
                             <ProjectIcon :icon-key="creator.profile?.avatar_key" :name="username || '?'" :size="56" />
                             <div class="pf-avatar-text">
                                 <div class="pf-avatar-actions">
-                                    <button class="mp-link" :disabled="imageBusy" @click="uploadAvatar">{{ t('registry.profile.upload') }}</button>
-                                    <button v-if="creator.profile?.avatar_key" class="mp-link" :disabled="imageBusy" @click="removeAvatar">{{ t('registry.profile.remove') }}</button>
+                                    <eButton
+                                        size="half"
+                                        variant="primary"
+                                        :label="t('registry.profile.upload')"
+                                        :disabled="imageBusy"
+                                        :system-state="imageAction === 'upload' ? 'processing' : 'idle'"
+                                        @click="uploadAvatar"
+                                    />
+                                    <eButton
+                                        v-if="creator.profile?.avatar_key"
+                                        size="half"
+                                        variant="tertiary"
+                                        tone="danger"
+                                        :label="t('registry.profile.remove')"
+                                        :disabled="imageBusy"
+                                        :system-state="imageAction === 'remove' ? 'processing' : 'idle'"
+                                        @click="removeAvatar"
+                                    />
                                 </div>
                                 <span class="mp-label">{{ imageBusy ? t('registry.profile.imageBusy') : t('registry.profile.rules') }}</span>
                             </div>
@@ -264,12 +281,7 @@ const usedShare = computed(() => {
 
 .pf-avatar-actions {
     display: flex;
-    gap: var(--space-5);
-}
-
-.pf-avatar-actions .mp-link {
-    font-size: var(--main-font-size-3);
-    color: var(--text-main);
+    gap: var(--space-2);
 }
 
 .pf-side {

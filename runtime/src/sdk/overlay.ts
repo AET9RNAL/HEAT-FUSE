@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import type { OverlayInspector } from "./inspector.js";
 
 export type OverlayKind = "rive" | "vue";

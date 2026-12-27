@@ -4,6 +4,7 @@ import { logger, setDiagnosticsConsent } from '../utils/logger'
 import { supabase } from '../composables/supabase-client'
 import { eventBus } from '../events/eventBus'
 import { debounce } from '../utils/debounce'
+import { LEGAL_VERSIONS } from '../components/dialogs/legal/versions'
 
 // "ua", not ISO "uk": the plugins' catalogs use the same code (they alias "uk" to it).
 export type AppLanguage = 'en' | 'fr' | 'ru' | 'ua'
@@ -35,8 +36,10 @@ export const useAppStore = defineStore('app', () => {
     const gameRunning = ref<boolean>(false)
     const backendVersion = ref<string>('')
     const gameVersion = ref<string>('')
-    const licenseAccepted = ref<boolean>(false)
-    
+    // The Terms & Conditions version that this device accepted. Each new version shows the gate again.
+    const licenseAcceptedVersion = ref<string>('')
+    const licenseAccepted = computed(() => licenseAcceptedVersion.value === LEGAL_VERSIONS.license)
+
     const onboardingComplete = ref<boolean>(false)
     const analyticsConsent = ref<boolean>(false)
     const diagnosticsConsent = ref<boolean>(false)
@@ -471,6 +474,7 @@ export const useAppStore = defineStore('app', () => {
         gameConfigValid,
         gameRunning,
         gameVersion,
+        licenseAcceptedVersion,
         licenseAccepted,
         onboardingComplete,
         analyticsConsent,
@@ -525,7 +529,7 @@ export const useAppStore = defineStore('app', () => {
             'cdpPort',
             'gameVersion',
             'backendVersion',
-            'licenseAccepted',
+            'licenseAcceptedVersion',
             'onboardingComplete',
             'analyticsConsent',
             'diagnosticsConsent',

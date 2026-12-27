@@ -36,6 +36,9 @@ Options for dev:
 Options for init:
   --id <id>        The plugin_id. Default: made from the folder name.
   --name <name>    The display name. Default: made from the plugin_id.
+  --license <spdx> The license of the plugin as an SPDX expression, for
+                   example MIT. Default: none, so users can only install
+                   and use the plugin.
 
   -v, --version    Show the SDK version.
   -h, --help       Show this help.
@@ -147,12 +150,15 @@ async function check(dirs: string[]): Promise<number> {
   return problems ? 1 : 0;
 }
 
-function init(dirs: string[], values: { id?: string; name?: string }): number {
+function init(dirs: string[], values: { id?: string; name?: string; license?: string }): number {
   if (dirs.length > 1) throw new Error("init takes one dir");
   const dir = path.resolve(dirs[0] ?? ".");
-  const r = initPlugin(dir, { id: values.id, name: values.name, sdkPackage: pkg.name, sdkVersion: pkg.version });
+  const r = initPlugin(dir, { id: values.id, name: values.name, license: values.license, sdkPackage: pkg.name, sdkVersion: pkg.version });
   console.log(`made ${r.pluginId} in ${dir}: ${r.written.join(", ")}`);
   if (r.kept.length) console.log(`kept the files that exist: ${r.kept.join(", ")}`);
+  if (!values.license?.trim()) {
+    console.log(`no license: users can only install and use the plugin. To give more rights, set "license" in manifest.json and package.json.`);
+  }
   const rel = path.relative(process.cwd(), dir);
   const cd = rel ? `\n  cd ${/\s/.test(rel) ? `"${rel}"` : rel}` : "";
   console.log(`
@@ -174,6 +180,7 @@ async function main(argv: string[]): Promise<number> {
       release: { type: "boolean" },
       id: { type: "string" },
       name: { type: "string" },
+      license: { type: "string" },
       version: { type: "boolean", short: "v" },
       help: { type: "boolean", short: "h" },
     },

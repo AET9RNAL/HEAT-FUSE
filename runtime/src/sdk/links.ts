@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 export interface PluginLinks {
   /**
    * Open an https page in the user's browser. Honoured once per user action in

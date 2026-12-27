@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Plugin audio: sounds from a plugin's own assets, played on the stage window.
  * OBS browser sources stay silent - OBS already captures desktop audio.

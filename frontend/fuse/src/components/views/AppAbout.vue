@@ -2,6 +2,7 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import { motion } from 'motion-v'
 import Icons, { type IconKind } from '../ui/Icons.vue'
+import eLegalDoc, { type LegalDocKind } from '../dialogs/eLegalDoc.vue'
 import eBadge from '../ui/eBadge.vue'
 import eCounter from '../ui/eCounter.vue'
 import eSocialLink from '../ui/eSocialLink.vue'
@@ -50,6 +51,13 @@ const links: SocialLink[] = [
     { kind: 'discord',     label: 'appabout.linkDiscord', url: 'https://discord.com/users/678198830767931431m' },
     { kind: 'bhance',      label: 'appabout.linkBehance', url: 'https://www.behance.net/maksymhnatiuk' },
 ]
+
+const legalLinks = computed<{ doc: LegalDocKind; label: string }[]>(() => [
+    { doc: 'license', label: t('appabout.linkTerms') },
+    { doc: 'tos',     label: t('appauth.termsOfService') },
+    { doc: 'privacy', label: t('appauth.privacyPolicy') },
+])
+const openLegal = ref<LegalDocKind | null>(null)
 
 // Counted at build time by scripts/source-stats.mjs
 declare const __SOURCE_STATS__: { vueComponents: number; linesOfCode: number }
@@ -189,7 +197,21 @@ const hoveredTool = ref<IconKind | null>(null)
       </div>
 
       <p class="credits">{{ t('appabout.credits') }}</p>
+
+      <nav class="legal" :aria-label="t('appabout.legal')">
+        <button
+          v-for="link in legalLinks"
+          :key="link.doc"
+          class="legal-link"
+          type="button"
+          @click="openLegal = link.doc"
+        >
+          {{ link.label }}
+        </button>
+      </nav>
     </section>
+
+    <eLegalDoc :doc="openLegal" @close="openLegal = null" />
   </div>
 </template>
 
@@ -435,5 +457,32 @@ const hoveredTool = ref<IconKind | null>(null)
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+}
+
+.legal {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-4);
+}
+
+.legal-link {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-microcopy);
+    font-size: var(--secondary-font-size-4);
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.legal-link:hover {
+    color: var(--text-main);
+}
+
+.legal-link:focus-visible {
+    outline: 2px solid var(--accent-200);
+    outline-offset: 2px;
 }
 </style>

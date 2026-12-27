@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * A plugin's private database, kept by the runtime in its own SQLite file.
  * Needs the `storage` permission. Documents are JSON; ids are strings.

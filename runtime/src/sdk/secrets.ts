@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Values only this plugin can read, encrypted with the OS account key, e.g.
  * sign-in tokens. Needs the `secrets` permission. Keys: 1-128 letters, digits,

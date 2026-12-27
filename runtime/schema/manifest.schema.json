@@ -1,5 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "SPDX-License-Identifier: MIT",
   "$id": "https://raw.githubusercontent.com/AET9RNAL/HEAT-FUSE/main/runtime/schema/manifest.schema.json",
   "title": "FUSE plugin manifest",
   "description": "The manifest.json at the root of a .fuse package. The runtime loads a manifest that breaks this schema when it can, and writes a warning to the log.",
@@ -16,6 +17,11 @@
     "author": { "type": "string", "description": "Shown in the App's Plugins tab." },
     "description": { "type": "string", "description": "Short summary." },
     "homepage": { "type": "string" },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The license of the plugin as an SPDX expression, for example MIT or GPL-3.0-or-later. For a license that is not on the SPDX list, use LicenseRef-<name> and put the license text in a LICENSE file next to the manifest. Without a license, users get only the right to install and use the plugin through FUSE."
+    },
     "tags": { "type": "array", "items": { "type": "string" } },
     "entry": {
       "type": "string",

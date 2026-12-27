@@ -8,7 +8,7 @@ import eInputField from '../inputs/eInputField.vue'
 import eButton from '../inputs/eButton.vue'
 import eCheckbox from '../inputs/eCheckbox.vue'
 import ePassStrength from './ePassStrength.vue'
-import eLegalModal from '../dialogs/eLegalModal.vue'
+import eLegalDoc from '../dialogs/eLegalDoc.vue'
 import Icons from '../ui/Icons.vue'
 import combinationMark from '../../assets/CombinationMark.svg'
 
@@ -253,107 +253,7 @@ async function handleRecovery() {
         </p>
     </div>
 
-    <AnimatePresence>
-        <eLegalModal
-            v-if="activeLegal === 'tos'"
-            key="tos"
-            title="Terms of Service"
-            subtitle="FUSE Cloud Service"
-            @close="closeLegal"
-        >
-            <p class="intro">
-                These Terms of Service govern your use of the FUSE cloud service (account creation,
-                authentication, cross-device settings sync, and plugin marketplace). The FUSE client
-                software itself is licensed separately under GPLv3 (see the Terms &amp; Conditions screen).
-            </p>
-
-            <h3 class="section-title">Eligibility</h3>
-            <ul class="term-list">
-                <li>You must be at least 13 years old (or the minimum age in your jurisdiction) to create an account.</li>
-                <li>You are responsible for keeping your account credentials confidential and for all activity under your account.</li>
-            </ul>
-
-            <h3 class="section-title">Acceptable Use</h3>
-            <ul class="term-list">
-                <li>You may not use the service to distribute plugins or content that violate the FUSE GPLv3 license additional terms (no cheats, no runtime injection, no automation).</li>
-                <li>You may not attempt to disrupt, overload, or reverse-engineer the cloud backend.</li>
-                <li>You may not impersonate other users or misrepresent your affiliation with FUSE or Wargaming.</li>
-            </ul>
-
-            <h3 class="section-title">Service Availability</h3>
-            <p class="term-intro">
-                The cloud service is provided on a best-effort basis with no uptime guarantee. FUSE is
-                a volunteer-run project and the service may be modified, suspended, or discontinued at
-                any time. The FUSE client will continue to function offline without the cloud service.
-            </p>
-
-            <h3 class="section-title">Termination</h3>
-            <ul class="term-list">
-                <li>You may delete your account at any time from the Account screen.</li>
-                <li>We may suspend or terminate accounts that violate these terms or the FUSE GPLv3 additional terms.</li>
-            </ul>
-
-            <h3 class="section-title">Disclaimer of Warranty</h3>
-            <p class="outro">
-                THE SERVICE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND. TO THE MAXIMUM EXTENT
-                PERMITTED BY LAW, THE FUSE MAINTAINERS DISCLAIM ALL LIABILITY FOR DAMAGES ARISING FROM
-                USE OF, OR INABILITY TO USE, THE SERVICE.
-            </p>
-        </eLegalModal>
-
-        <eLegalModal
-            v-else-if="activeLegal === 'privacy'"
-            key="privacy"
-            title="Privacy Policy"
-            subtitle="How FUSE handles your data"
-            @close="closeLegal"
-        >
-            <p class="intro">
-                This policy describes what data the FUSE cloud service collects, why, and who it is
-                shared with. The FUSE client only contacts these services when you sign in; offline
-                usage does not transmit any personal data.
-            </p>
-
-            <h3 class="section-title">Data We Collect</h3>
-            <ul class="term-list">
-                <li><strong>Account data</strong> &mdash; your email address and a hashed password, stored by Supabase.</li>
-                <li><strong>Device identifiers</strong> &mdash; a hashed fingerprint derived from your CPU model, hostname, and OS, plus your operating system version and local IP. Used to manage signed-in devices and enforce the per-account device limit.</li>
-                <li><strong>Synced settings</strong> &mdash; the preferences you toggle in FUSE (language, autostart, tray behavior, game paths, etc.) are synced to your account so they follow you across devices.</li>
-                <li><strong>Diagnostic data</strong> &mdash; if enabled, anonymized crash reports and error logs to help us fix bugs.</li>
-                <li><strong>Product analytics</strong> &mdash; if enabled, aggregated usage events (which screens are opened, which plugins are toggled) to guide development.</li>
-            </ul>
-
-            <h3 class="section-title">Who Processes Your Data</h3>
-            <ul class="term-list">
-                <li><strong>Supabase</strong> (US) &mdash; authentication and cloud database for account and settings sync.</li>
-                <li><strong>PostHog</strong> (US) &mdash; product analytics (only if you opt in).</li>
-                <li><strong>BetterStack</strong> &mdash; error and warning logs (only if you opt in to diagnostics).</li>
-                <li><strong>GitHub</strong> (US) &mdash; serves application updates.</li>
-                <li><strong>Discord</strong> (US) &mdash; receives Rich Presence data only if you enable Discord integration. No PII is sent.</li>
-            </ul>
-
-            <h3 class="section-title">Your Rights</h3>
-            <ul class="term-list">
-                <li><strong>Access &amp; portability</strong> &mdash; you can view your account data on the Account screen.</li>
-                <li><strong>Erasure</strong> &mdash; deleting your account permanently removes your profile, synced settings, and device list.</li>
-                <li><strong>Consent withdrawal</strong> &mdash; analytics and diagnostics are opt-in and can be disabled at any time in Settings.</li>
-                <li><strong>Contact</strong> &mdash; reach the FUSE maintainers via the project's GitHub repository for any data-related request.</li>
-            </ul>
-
-            <h3 class="section-title">International Transfers</h3>
-            <p class="term-intro">
-                Some of our processors are based in the United States. By using the cloud service you
-                consent to your data being transferred and processed in the US under the safeguards
-                published by each processor (Standard Contractual Clauses where applicable).
-            </p>
-
-            <h3 class="section-title">Retention</h3>
-            <p class="outro">
-                Account data is retained until you delete your account. Diagnostic logs are retained
-                for up to 30 days. Analytics events are retained for up to 12 months.
-            </p>
-        </eLegalModal>
-    </AnimatePresence>
+    <eLegalDoc :doc="activeLegal" @close="closeLegal" />
 </template>
 
 <style scoped>

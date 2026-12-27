@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// The fuse-plugin CLI bundles this file, so it carries the SDK license, not the GPL of the runtime.
 /**
  * Dependency-aware load-order resolver
  *

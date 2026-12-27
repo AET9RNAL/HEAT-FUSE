@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Declarative config schema for the FUSE plugin-manager UI.
  *

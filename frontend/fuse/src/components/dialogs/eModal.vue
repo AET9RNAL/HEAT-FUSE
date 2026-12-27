@@ -6,6 +6,8 @@ import { Dynamics } from '../../composables/useMotion'
 
 const props = withDefaults(defineProps<{
     title: string
+    /** Muted text after the title, such as a date. */
+    meta?: string
     body?: string
     /** Vertical label on the strip. */
     tag?: string
@@ -15,6 +17,7 @@ const props = withDefaults(defineProps<{
     /** danger: a red strip, for an action that removes something. */
     tone?: 'brand' | 'danger'
 }>(), {
+    meta: '',
     body: '',
     tag: '',
     width: 467,
@@ -108,6 +111,14 @@ onUnmounted(() => {
                                 :animate="{ opacity: 1 }"
                                 :transition="REVEAL"
                             >{{ title }}</motion.h2>
+                            <motion.span
+                                v-if="meta"
+                                :key="`meta:${title}`"
+                                class="modal-meta"
+                                :initial="{ opacity: 0 }"
+                                :animate="{ opacity: 1 }"
+                                :transition="REVEAL"
+                            >{{ meta }}</motion.span>
                             <span class="modal-head-dots" aria-hidden="true" />
                             <motion.span
                                 :key="`wipe:${title}`"
@@ -212,6 +223,18 @@ onUnmounted(() => {
     line-height: normal;
     color: var(--text-main);
     text-transform: uppercase;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.modal-meta {
+    flex-shrink: 0;
+    font-family: var(--font-microcopy);
+    font-size: var(--secondary-font-size-4);
+    line-height: 16px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    white-space: nowrap;
     user-select: none;
     -webkit-user-select: none;
 }

@@ -19,6 +19,7 @@ export interface TranslationSchema {
         settings: string
         plugins: string
         about: string
+        account: string
     }
     apphome: {
         searchPlaceholder: string
@@ -116,6 +117,7 @@ export interface TranslationSchema {
             sourceDirDesc: string
             pluginReload: string
             pluginReloadDesc: string
+            overlayDevtools: string
         }
     }
     appabout: {

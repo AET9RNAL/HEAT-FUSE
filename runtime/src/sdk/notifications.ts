@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Stage notifications - toasts shown top-right on the overlay stage, raised by
  * the host or by a plugin through `ctx.notifications`.

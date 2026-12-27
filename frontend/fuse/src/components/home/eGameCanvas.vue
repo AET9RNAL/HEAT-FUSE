@@ -511,7 +511,6 @@ onBeforeUnmount(() => {
                             size="flex"
                             mode="confirm"
                             tone="danger"
-                            variant="secondary"
                             :label="t('apphome.gameChanges.removeAll')"
                             :system-state="removeState"
                             :disabled="!canRemoveAll"

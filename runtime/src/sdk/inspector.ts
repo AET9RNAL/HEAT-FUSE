@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Overlay Inspector schema - the in-stage config surface.
  *

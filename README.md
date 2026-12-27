@@ -6,36 +6,71 @@
 
 ## Terms & Conditions
 
-FUSE is licensed under the [GNU General Public License v3](./LICENSE) with the following additional terms and conditions. By using, modifying, or distributing FUSE, you agree to these terms.
+These terms explain the FUSE software license and the fair play rules for FUSE plugins. In these terms, "we" means AETERNAL ([github.com/AET9RNAL](https://github.com/AET9RNAL)), the operator of FUSE. Effective date: 26 December 2026.
 
-### Permitted Use
+### Software License
 
-- **Run** FUSE alongside WoT:HEAT to display real-time HUD overlays using game information accessible to the user during normal gameplay.
-- **Develop, distribute, and share plugins** (`.fuse` archives) that build overlays, UI reskins, or visual enhancements consistent with the above.
-- **Modify the FUSE source code** for personal or community use, provided all modifications remain under GPLv3 and the source is disclosed.
-- **Redistribute** verbatim or modified copies of FUSE under the terms of GPLv3.
+FUSE is free software under the [GNU General Public License v3](./LICENSE) (GPLv3). The GPLv3 gives you the right to run, study, change and share FUSE. Nothing in these terms limits those rights. FUSE comes with no warranty, as sections 15 and 16 of the GPLv3 state. Third-party components in FUSE keep their own licenses.
 
-### Restrictions
+- **Plugin SDK.** The plugin SDK is under the [MIT License](./packages/plugin-sdk/LICENSE). Each SDK file has the `SPDX-License-Identifier: MIT` header.
+- **Plugin exception.** The [FUSE Plugin Exception](./PLUGIN-EXCEPTION.md) lets you publish a plugin under the license of your choice. Code that you copy from other parts of FUSE stays under the GPLv3.
 
-- **No cheating.** You may not use FUSE, or any derivative thereof, or any separate package of the codebase to read, expose, or exploit game client information that would not normally be available to the user during legitimate gameplay in a way that provides an unfair advantage over other players.
-- **No runtime injection or modification.** You may not use FUSE to inject code into, patch, hook, or otherwise alter the game's native runtime memory, processes, or binaries. Interaction with the game's Coherent Gameface frontend via the CDP is permitted for two purposes: (1) reading game values already visible to the user during legitimate gameplay, and (2) injecting CSS stylesheets or style overrides for cosmetic UI reskinning.
-- **No automation or botting.** You may not use FUSE to automate gameplay actions in a manner that replaces human input for competitive advantage, including but not limited to auto-aim, auto-fire, or scripted decision-making.
-- **No circumvention.** You may not use FUSE to bypass, disable, or interfere with any anti-cheat, integrity, or detection mechanism employed by the game or its operators.
-- **No commercial exploitation of prohibited features.** You may not sell, license, or otherwise monetize any modification that violates the restrictions above.
+Under section 7 of the GPLv3, FUSE adds these terms to its license:
 
-### Prohibitions
+- **Notices.** Keep the copyright notices, the author attributions and the legal notices of FUSE in each copy.
+- **Modified versions.** Mark a modified version as changed. Do not present a modified version as the original FUSE.
+- **Name and logo.** The GPLv3 gives no right to use the FUSE name or logo. Ask us before you use them for a modified version.
 
-The following are strictly prohibited and constitute a material breach of this license:
+### Fair Play Rules
 
-1. **Reverse-engineering** the game client to extract information not exposed through legitimate gameplay interfaces.
-2. **Distributing** modified versions of FUSE that enable any of the restricted activities described above.
-3. **Bundling** FUSE with, or advertising it alongside, tools whose primary purpose is cheating, hacking, or exploiting the game.
-4. **Misrepresenting** FUSE as affiliated with, endorsed by, or approved by Wargaming or World of Tanks: HEAT.
-5. **Removing or altering** the anti-abuse notices, license headers, or attribution present in the FUSE source code or documentation.
+These rules apply to each plugin on the FUSE marketplace and to each FUSE account. A plugin breaks these rules when it gives a player an advantage over other players that the standard game does not give. A plugin must not:
+
+1. **Show hidden battle information.** Do not show information that the game client holds but does not show to the player, such as the positions, states or loadouts of enemy vehicles. Do not add markers, outlines, or armor and weak-spot views in battle that the game does not show.
+2. **Remove cover.** Do not remove or reduce visual or sound cover, such as terrain, buildings, foliage, smoke, fog or effects. Do not make enemy vehicles easier to see or hear than in the standard game.
+3. **Play for the player.** Do not aim, fire, move or make decisions in place of the player. A feature that holds one input, such as cruise control, is permitted if the player starts and stops it and it does not aim, fire or make decisions.
+4. **Change gameplay values.** Do not change vehicle, weapon, shell, ballistics or other values that decide the result of a battle.
+5. **Attack game integrity.** Do not inject code into the game process, or change the game's executable files or memory. Do not bypass or interfere with the anti-cheat, integrity or security systems of the game. Do not access parts of the game servers that the game does not make available to players.
+
+A feature that works in a similar way to a feature above also breaks these rules. If you are not sure about a feature, ask us before you publish it.
+
+### Game Content
+
+- An override plugin contains only the game data that it changes or adds. Do not include unchanged game files.
+- The game and its content belong to Wargaming. The rules of Wargaming for fan content and mods apply to your plugin.
+
+### Your Responsibility
+
+You use FUSE and its plugins at your own risk. The game's terms can restrict or forbid modified files and third-party software. You are responsible for following those terms. Wargaming can act against a game account, and we have no control over such action. A game update can stop FUSE or a plugin from working.
+
+### No Obligation
+
+FUSE is a free project that we develop in our spare time. We have no obligation to give support, updates or fixes. We have no obligation to keep FUSE, the marketplace or the online services available.
 
 ### Enforcement
 
-Violations of these terms automatically terminate your rights under GPLv3 with respect to FUSE, including all patent grants and downstream licensing privileges. The copyright holders reserve the right to pursue legal remedies against violators.
+- We can remove a plugin that breaks these rules from the FUSE marketplace. We can also limit or close the account that published it.
+- Wargaming can review plugins on the marketplace. We can also review a plugin at any time.
+- We can remove a plugin at any time with no notice, also when it follows these rules. When Wargaming asks us to remove a plugin, we remove it. We keep these rights in all cases.
+- These steps do not change your rights under the GPLv3.
+
+### Unofficial Project and Trademarks
+
+FUSE is unofficial and is not endorsed by Wargaming. World of Tanks, WoT: HEAT and the related names, logos and game content are the property of Wargaming.
+
+Other names and logos in FUSE belong to their owners. FUSE uses them only to name the products and services that it works with. This use does not mean that an owner endorses FUSE or has a connection with it. These names and logos include:
+
+- Wargaming and Wargaming Game Center: Wargaming.
+- Steam: Valve Corporation.
+- Windows, Xbox and TypeScript: Microsoft Corporation.
+- Discord: Discord Inc.
+- GitHub: GitHub, Inc.
+- Google: Google LLC.
+- Node.js and Electron: OpenJS Foundation.
+- OBS Studio, Rive, Vue.js, Supabase, Cloudflare, PostHog and Better Stack: their owners.
+
+### Other Terms
+
+The Terms of Service and the Privacy Policy apply to FUSE accounts and to the FUSE online services, which include the marketplace. You can read both in the FUSE App. Contact: contact@wotheatfuse.com.
 
 ---
 
@@ -58,12 +93,14 @@ Get In Touch
 
 - [Getting Started](#getting-started)
 - [Installing Plugins](#installing-plugins)
+- [Game Changes](#game-changes)
 - [Overlay Editor](#overlay-editor)
+- [Apps](#apps)
 - [Hotkeys](#hotkeys)
 - [For Streamers](#for-streamers)
 - [Shipped Plugins](#shipped-plugins)
 
-> **Launch order matters:** enable FUSE in Settings before starting the game if this is your first time. Changes take effect only on a fresh game session.
+> **Launch order matters:** apply the game configuration in **Settings** before you start the game. The game reads its configuration and its files only when it starts.
 
 ---
 
@@ -98,35 +135,69 @@ Get In Touch
 
 # For Players
 
-FUSE runs alongside WoT:HEAT and displays real-time HUD overlays driven by live game data: energy bars, stat cards, cooldown trackers, and more. Plugins are distributed as single `.fuse` files and managed from the FUSE launcher.
+FUSE runs alongside WoT:HEAT. Plugins add overlays and apps that use live game data, change the game's UI, or change game files such as hangars and skins. Each plugin is a single `.fuse` file, and you manage your plugins in the FUSE launcher.
 
 [![Watch the FUSE demo on YouTube](https://img.youtube.com/vi/T4n21eZ9uuY/maxresdefault.jpg)](https://www.youtube.com/watch?v=T4n21eZ9uuY)
 ## Getting Started
 
-1. Install FUSE using the latest installer in Releases.
-2. Open the FUSE launcher.
-3. Go to **Settings**, set your game instance and installation directory, and enable runtime under **Master Switch**. Important: path should resolve to the game's root directory (e.g., `C:\YourPath\HEAT`).
-4. Start WoT:HEAT (or restart it if already running - the runtime requires a fresh game session).
-5. Hit **Launch** in the FUSE launcher. Overlays will appear on screen.
-6. Position your overlays in calibration mode (see [Overlay Editor](#overlay-editor)), then press `Ctrl+L` to lock.
+1. Download the latest installer from [Releases](https://github.com/AET9RNAL/HEAT-FUSE/releases) and run it.
+2. Open the FUSE launcher and accept the Terms & Conditions.
+3. Sign in, create an account, or select **Skip for now**. You do not need an account to install plugins. With an account, FUSE syncs your settings across devices, and you can publish plugins.
+4. Follow the tour. It shows the main parts of the launcher in about two minutes. To play it again, open **About** and select **Launcher** next to **Tours**.
+5. Open **Settings** and complete the three **Core Functionality** settings:
+   - **Platform**: Steam or Wargaming Game Center.
+   - **Path To Game Client**: the root folder of the game, for example `C:\YourPath\HEAT`.
+   - **Set-up Game Configuration**: turn it on to apply the FUSE configuration to the game. Game updates usually reset this configuration, so apply it again after each game update. The status corner shows when it is missing.
+6. Install plugins from **Discover**. See [Installing Plugins](#installing-plugins).
+7. Start WoT:HEAT. If the game was running when you applied the game configuration, restart the game.
+8. On the **Home** tab, select **Launch**. FUSE starts and loads your enabled plugins.
+9. Put your overlays in position in calibration mode (see [Overlay Editor](#overlay-editor)), then press `Ctrl+L` to lock them.
 
 Some overlays calibrate in two stages: first the 3rd-person position, then the 1st-person position. Each `Ctrl+L` press advances one stage.
 
 > Overlays take ~4 seconds to update after entering a battle. This is normal - the game HUD is not present before that point.
 
-> You may have to right-click the downloaded installer => properties => Unblock. This is because the installer is not digitally signed, so smart screen may silently prevent execution.
+> If Windows does not start the installer, right-click the installer, select **Properties**, select **Unblock**, then select **OK**. The installer has no digital signature, so SmartScreen can block it without a message.
 
 ---
 
 ## Installing Plugins
 
-### Manual way:
+FUSE reads the plugins folder only when it starts. For this reason, FUSE stops before it installs or updates a plugin.
+
+### From Discover
+
+1. Open **Discover** and find a plugin. Its page shows the versions, the dependencies and the description of the author.
+2. Select **Install**. If the plugin needs other plugins, FUSE shows them and installs them too.
+3. If FUSE runs, FUSE asks to stop it. Confirm, and FUSE installs the plugin.
+4. On the **Home** tab, select **Launch** to start FUSE again.
+
+To update your plugins, select **Update All** on the **Home** tab. To update one plugin, select **Update** on its page in Discover.
+
+### Manual way
 
 1. Stop FUSE.
 2. Copy the `.fuse` file into the plugins folder: `%APPDATA%\fuse\plugins`. To open the folder from the App, open the menu next to an installed plugin on the **HOME** tab and select **Show in Explorer**.
 3. Start FUSE. FUSE reads the plugins folder each time it starts.
 
-Use the **HOME** tab to turn a plugin on or off. To configure a plugin, use the menu next to its switch.
+Use the **HOME** tab to turn a plugin on or off. To change the settings of a plugin, open its menu (three dots) and select **Settings**.
+
+### Permissions
+
+A plugin asks for permission before it uses something outside its own files, for example the network or the game files. FUSE then shows a consent card. Select **Allow** or **Deny**. To change an answer later, open the plugin menu on the **Home** tab and select **Permissions**.
+
+---
+
+## Game Changes
+
+Override and hybrid plugins change game files. Each of these plugins has presets, for example a hangar scene or a skin.
+
+1. On the **Home** tab, select **Launch**. FUSE must run before you can pick a preset.
+2. Open **Game Changes** on the **Home** tab. Or open the plugin menu, select **Settings**, and open the **Game Changes** tab.
+3. Pick a preset. A group takes one preset, so a new pick replaces the old one.
+4. Start the game, or restart it. FUSE writes the change while the game is closed, and the game loads it at its next start.
+
+FUSE keeps the original files, and **Remove All** puts them back. A game update can replace the changed files. After a game update, open **Game Changes** and look at the state of each preset.
 
 ---
 
@@ -241,7 +312,7 @@ The URL is static. It does not change when you restart FUSE, restart the game, o
 | **FUSE UI** | Shared component library used by other plugins. No visible overlay of its own. |
 | **Accessors** | Core service. Reads live game values for every other plugin. Always enabled. |
 
-Per-plugin settings live in the launcher's **Plugins** tab. Position keys (type `position`) are set by dragging in the overlay editor, not typed by hand.
+To change the settings of a plugin, open its menu on the **Home** tab and select **Settings**. Position keys (type `position`) are set by dragging in the overlay editor, not typed by hand.
 
 ---
 
@@ -400,6 +471,7 @@ The `$schema` line gives autocomplete and checks in editors that read JSON Schem
 | `author` | no | Shown in the App's Plugins tab. |
 | `description` | no | Short summary. |
 | `homepage`, `tags` | no | Sent to the App with the plugin list. |
+| `license` | no | The license of the plugin as an SPDX expression, for example `MIT` or `GPL-3.0-or-later`. For a license that is not on the SPDX list, use `LicenseRef-<name>` and put its text in a `LICENSE` file next to the manifest. `pack` puts that file into the archive. Without a license, users get only the right to install and use the plugin through FUSE. |
 | `core` | no | `true` marks a core plugin. Core plugins load before user plugins and get dangerous scopes without a prompt. |
 | `min_host_version` | yes, with `override` | Lowest runtime version. The [SDK changelog](runtime/src/sdk/CHANGELOG.md) gives the current version and what each version added. The runtime skips an incompatible plugin. |
 | `game_versions` | yes, with `override` | The game versions the plugin fits, as X.Y.Z values: `["1.2.2"]`. The upload form takes them from the manifest. |

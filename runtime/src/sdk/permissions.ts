@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Plugin permissions. A plugin lists what it needs in `manifest.json`, each with
  * a reason the user sees:

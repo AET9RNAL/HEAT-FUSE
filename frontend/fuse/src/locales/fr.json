@@ -20,7 +20,8 @@
     "discover": "Découvrir",
     "settings": "Réglages",
     "plugins": "Plugins",
-    "about": "À propos"
+    "about": "À propos",
+    "account": "Compte"
   },
   "apphome": {
     "gameChanges": {
@@ -234,12 +235,8 @@
     "privacy": {
       "title": "Confidentialité et télémétrie",
       "analyticsConsent": "Aider à améliorer FUSE pour tous",
-      "diagnosticsConsent": "Envoyer des rapports de diagnostic anonymes",
+      "diagnosticsConsent": "Envoyer des rapports de diagnostic",
       "allowApiAccess": "Autoriser l'accès API tiers à mes données de match"
-    },
-    "debug": {
-      "title": "Débogage",
-      "overlayDevtools": "Ouvrir les DevTools des overlays"
     },
     "developer": {
       "title": "Développeur",
@@ -248,7 +245,8 @@
       "sourceDir": "Dossier source des plugins",
       "sourceDirDesc": "Un dossier de plugin, ou un dossier de dossiers de plugins. FUSE trouve chaque plugin par son manifest.json.",
       "pluginReload": "Rechargement des plugins",
-      "pluginReloadDesc": "Une nouvelle archive dans le dossier des plugins redémarre ce plugin. À utiliser avec npm run dev."
+      "pluginReloadDesc": "Une nouvelle archive dans le dossier des plugins redémarre ce plugin. À utiliser avec npm run dev.",
+      "overlayDevtools": "Ouvrir les DevTools des overlays"
     }
   },
   "appabout": {
@@ -266,6 +264,8 @@
     "linkCoffee": "BuyMeACoffee",
     "linkDiscord": "Discord (MP)",
     "linkBehance": "Mon Behance",
+    "legal": "Mentions légales",
+    "linkTerms": "Conditions générales",
     "statsTitle": "STATISTIQUES INTÉRESSANTES",
     "statComponents": "COMPOSANTS VUE",
     "statLines": "LIGNES DE CODE",
@@ -367,7 +367,7 @@
     "installFailed": "Échec de l'installation",
     "account": {
       "noUsername": "Non défini",
-      "usernameTip": "Votre nom d'utilisateur fait partie de votre profil de créateur. Modifiez-le dans Découvrir > Mes plugins > Modifier le profil."
+      "usernameTip": "Votre nom d'utilisateur fait partie de votre profil de créateur. Modifiez-le dans Découvrir > Mes plugins : cliquez sur votre nom."
     },
     "card": {
       "by": "par {name}",
@@ -751,8 +751,8 @@
       "title": "Profil",
       "kicker": "Profil public",
       "picture": "Photo de profil",
-      "upload": "Téléverser une image",
-      "remove": "Supprimer l'image",
+      "upload": "Téléverser",
+      "remove": "Supprimer",
       "rules": "PNG, JPG ou GIF · max 2 Mo · max 2048 × 2048",
       "imageBusy": "Vérification de l'image...",
       "username": "Nom d'utilisateur",
@@ -916,11 +916,13 @@
     "recoveryBody": "Saisissez l'adresse e-mail utilisée lors de l'inscription et nous vous enverrons un mot de passe à usage unique",
     "verifyEmail": "Vérifier l'e-mail",
     "telemetryConsent": "Aider à améliorer FUSE pour tous",
-    "diagnosticsConsent": "Envoyer des rapports de diagnostic anonymes",
+    "diagnosticsConsent": "Envoyer des rapports de diagnostic",
     "legalSignIn": "Conditions d'utilisation et politique de confidentialité.",
     "legalSignUp": "En créant un compte, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.",
     "termsOfService": "Conditions d'utilisation",
     "privacyPolicy": "Politique de confidentialité",
+    "legalDeclined": "Pour utiliser votre compte, acceptez les Conditions d'utilisation. Vous êtes maintenant déconnecté.",
+    "legalSaveFailed": "FUSE n'a pas pu enregistrer votre réponse. Vérifiez votre connexion et réessayez.",
     "emailRequired": "Saisissez votre adresse e-mail pour continuer",
     "recoveryUnknownEmail": "Aucun compte ne correspond à cette adresse"
   },

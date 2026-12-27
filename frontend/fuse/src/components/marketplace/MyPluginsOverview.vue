@@ -149,15 +149,18 @@ const FILTERS: ('all' | RowKey)[] = ['all', 'live', 'hidden', 'review', 'draft',
                 <eButton size="half" icon="plugin" :label="t('registry.overview.newPlugin')" @click="emit('create')" />
             </template>
             <div class="console">
-                <div class="who">
+                <button
+                    v-tip="t('registry.overview.editProfile')"
+                    type="button"
+                    class="who"
+                    :aria-label="t('registry.overview.editProfile')"
+                    @click="emit('profile')"
+                >
                     <span class="who-plinth">
                         <ProjectIcon :icon-key="creator.profile?.avatar_key" :name="creator.profile?.username ?? '?'" :size="48" />
                     </span>
-                    <span class="who-copy">
-                        <span class="who-name">{{ creator.profile?.username ?? t('registry.overview.noUsername') }}</span>
-                        <button type="button" class="who-link" @click="emit('profile')">{{ t('registry.overview.editProfile') }}</button>
-                    </span>
-                </div>
+                    <span class="who-name">{{ creator.profile?.username ?? t('registry.overview.noUsername') }}</span>
+                </button>
                 <HudReadout class="console-readout" :cells="readout" />
             </div>
         </HudModule>
@@ -301,6 +304,16 @@ const FILTERS: ('all' | RowKey)[] = ['all', 'live', 'hidden', 'review', 'draft',
     align-items: center;
     gap: var(--space-3);
     min-width: 200px;
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.who:focus-visible {
+    outline: 2px solid var(--accent-200);
+    outline-offset: 2px;
 }
 
 .who-plinth {
@@ -312,15 +325,8 @@ const FILTERS: ('all' | RowKey)[] = ['all', 'live', 'hidden', 'review', 'draft',
     border-radius: 8px 0 8px 0;
 }
 
-.who-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
-    min-width: 0;
-}
-
 .who-name {
+    min-width: 0;
     font-family: var(--font-primary);
     font-size: var(--main-font-size-2);
     font-weight: var(--font-weight-2);
@@ -329,6 +335,13 @@ const FILTERS: ('all' | RowKey)[] = ['all', 'live', 'hidden', 'review', 'draft',
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.who:hover .who-name {
+    color: var(--accent-200);
+    text-decoration-line: underline;
 }
 
 .who-link {

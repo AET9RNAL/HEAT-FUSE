@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Public plugin SDK surface - published as `@fuse/plugin-sdk`. Plugin authors
  * import their base class, context type, and helper classes from here.

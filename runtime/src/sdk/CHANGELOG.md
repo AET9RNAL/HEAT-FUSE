@@ -19,9 +19,12 @@ Each change that a plugin author can see adds a line under **Unreleased**: a new
 - `fuse-plugin dev` packs a plugin into the FUSE plugins folder, then packs it again after each saved change. A failed pack keeps the last good archive.
 - Developer mode in the App, **Settings > Developer**. **Overlay live reload** reads overlay files from a source folder: a plugin folder or a folder of plugin folders. **Plugin reload** loads each new archive in the plugins folder and starts that plugin and its dependents again. When only overlay code changed, the plugin process keeps running.
 - Overlay files can import npm packages. `fuse-plugin pack` puts each package that the overlay files import and `package.json` names into one bundle in `vendor/`, and the stage loads it from there. `pack` and `check` warn about an overlay import that the stage cannot load. A runtime before 5.5.0 does not load `vendor/`, so set `min_host_version` to `5.5.0`.
+- The manifest field `license`: the license of the plugin as an SPDX expression. `fuse-plugin init --license <spdx>` writes it to `manifest.json` and `package.json`.
+- `fuse-plugin pack` puts a `LICENSE`, `COPYING` or `NOTICE` file from the plugin root into the archive.
 
 ### Changed
 
+- The SDK and the `fuse-plugin` CLI are under the MIT License. FUSE stays under the GPLv3 and adds the FUSE Plugin Exception, so a plugin can use the license of its choice.
 - Overlay live reload finds a source folder by the `plugin_id` in its `manifest.json`, also for `FUSE_DEV_PLUGINS_SRC`. Before, the folder name had to be the `plugin_id`.
 - Overlay live reload does not read `node_modules`, or a file or folder whose name starts with a dot.
 - `fuse-plugin pack` writes the archive to a temp file and then renames it, so FUSE never reads a partial archive.

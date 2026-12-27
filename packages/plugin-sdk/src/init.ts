@@ -4,6 +4,8 @@ import path from "node:path";
 export interface InitOptions {
   id?: string;
   name?: string;
+  /** An SPDX expression for the manifest and package.json. */
+  license?: string;
   /** The npm name of this package, which can differ from the `@fuse/plugin-sdk` import name. */
   sdkPackage: string;
   sdkVersion: string;
@@ -47,6 +49,7 @@ export function initPlugin(dir: string, opts: InitOptions): InitResult {
   }
   const name = opts.name ?? words(pluginId).map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" ");
   const cls = className(name);
+  const license = opts.license?.trim() || undefined;
   if (fs.existsSync(path.join(dir, "manifest.json"))) throw new Error(`${path.join(dir, "manifest.json")} exists already`);
 
   // An npm alias installs this package under its import name, so the plugin source keeps `@fuse/plugin-sdk`.
@@ -59,6 +62,7 @@ export function initPlugin(dir: string, opts: InitOptions): InitResult {
       version: "0.1.0",
       author: "",
       description: "",
+      ...(license ? { license } : {}),
       entry: `plugin:${cls}`,
       runtime: "node",
       min_host_version: opts.sdkVersion,
@@ -84,6 +88,8 @@ export function initPlugin(dir: string, opts: InitOptions): InitResult {
     "package.json": json({
       name: pluginId.replace(/_/g, "-"),
       version: "0.1.0",
+      // npm reads UNLICENSED as "no rights given", which matches a plugin without a license.
+      license: license ?? "UNLICENSED",
       private: true,
       type: "module",
       scripts: {

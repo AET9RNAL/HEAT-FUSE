@@ -486,20 +486,6 @@ const portDescription = computed(() =>
                 </div>
             </section>
 
-            <!-- Debug -->
-            <section class="panel">
-                <h2 class="panel-title">{{ t('appsettings.debug.title') }}</h2>
-                <div class="options">
-                    <eSetting
-                        icon="console"
-                        modelValue="secondary"
-                        :label="t('appsettings.debug.overlayDevtools')"
-                        :value="overlayDevtoolsOpen"
-                        @update:value="overlayDevtoolsOpen = $event as boolean"
-                    />
-                </div>
-            </section>
-
             <!-- Developer: overlay live reload and plugin reload are separate, so an author can use one alone -->
             <section class="panel">
                 <h2 class="panel-title">{{ t('appsettings.developer.title') }}</h2>
@@ -528,6 +514,13 @@ const portDescription = computed(() =>
                         :description="t('appsettings.developer.pluginReloadDesc')"
                         :value="store.devPluginReload"
                         @update:value="store.devPluginReload = $event as boolean"
+                    />
+                    <eSetting
+                        icon="console"
+                        modelValue="secondary"
+                        :label="t('appsettings.developer.overlayDevtools')"
+                        :value="overlayDevtoolsOpen"
+                        @update:value="overlayDevtoolsOpen = $event as boolean"
                     />
                 </div>
             </section>

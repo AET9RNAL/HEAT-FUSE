@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// The fuse-plugin CLI bundles this file, so it carries the SDK license, not the GPL of the runtime.
 /**
  * Checks a manifest against the documented fields (README "Manifest", `schema/manifest.schema.json`).
  * The result is warnings only: a plugin with a mistake loads as before, so this check cannot stop a
@@ -24,6 +26,7 @@ const FIELDS: Record<string, { type: string; ok: (v: unknown) => boolean }> = {
   author: STRING,
   description: STRING,
   homepage: STRING,
+  license: STRING,
   entry: STRING,
   runtime: STRING,
   sdkVersion: STRING,

@@ -135,4 +135,4 @@ The API reference is in the [FUSE README](https://github.com/AET9RNAL/HEAT-FUSE#
 
 ## License
 
-GPL-3.0-only
+MIT. FUSE is under the GPLv3 with the [FUSE Plugin Exception](https://github.com/AET9RNAL/HEAT-FUSE/blob/main/PLUGIN-EXCEPTION.md), so you can publish a plugin under the license of your choice. Set it with `init --license <spdx>`, or in the `license` field of `manifest.json`. A plugin bundle contains a copy of the SDK, and that copy keeps the MIT notice.

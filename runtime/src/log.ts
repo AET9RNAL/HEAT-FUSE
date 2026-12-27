@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// The plugin SDK bundles this file, so it carries the SDK license, not the GPL of the runtime.
 export type LogLevel = "debug" | "info" | "warning" | "error";
 
 const LEVEL_ORDER: Record<LogLevel, number> = {

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * The override part of a plugin: prebuilt game file packs (presets) that FUSE puts into the game.
  * Needs `game_overrides`.

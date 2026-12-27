@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Per-plugin asset loader.
  * In the Node runtime every `.fuse` is extracted to a cache dir first,

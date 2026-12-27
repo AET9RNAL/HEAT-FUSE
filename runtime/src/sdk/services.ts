@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Services shared between plugins. Each plugin runs in its own process, so a
  * service is data consumers read synchronously plus methods they call async.
