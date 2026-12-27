@@ -1,0 +1,73 @@
+name: Release App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  # Making the draft release needs write access.
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          # A poisoned cache entry could change the installer.
+          package-manager-cache: false
+
+      - name: Check that the version has no release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./frontend/fuse/package.json').version")"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::Release v$version exists already. Raise the version in frontend/fuse/package.json, or delete the draft."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: |
+          npm ci --prefix packages/plugin-sdk
+          npm ci --prefix runtime
+          npm ci --prefix frontend/fuse
+
+      - name: Test
+        run: |
+          npm test --prefix runtime
+          npm test --prefix frontend/fuse
+
+      # RELEASE stays unset, as in the "release" script of frontend/fuse/package.json. RELEASE=true turns off the dev tools of the App window and makes the stage window start without focus.
+      # electron-builder can put the installer and its blockmap into two draft releases, so it does not publish.
+      - name: Build
+        working-directory: frontend/fuse
+        run: |
+          npx vue-tsc
+          npm run build:runtime
+          npx vite build
+          npx electron-builder --publish never
+
+      # A failed download of this binary does not fail the build. Plugins then run on a Node that cannot block their network access.
+      - name: Check the plugin Node binary
+        run: test -f frontend/fuse/release/win-unpacked/resources/node/node.exe
+
+      # The App updater downloads the installer and its blockmap by the names in latest.yml.
+      - name: Make the draft release
+        working-directory: frontend/fuse/release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" \
+            "FUSE-Setup-$VERSION.exe" \
+            "FUSE-Setup-$VERSION.exe.blockmap" \
+            latest.yml \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --notes "" --draft
