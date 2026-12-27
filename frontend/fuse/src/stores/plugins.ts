@@ -112,6 +112,8 @@ export interface PluginRecord {
     gameVersions?: string[]
     /** The manifest min_host_version. */
     minHostVersion?: string | null
+    /** The ids of the required dependencies, from the Electron scan. */
+    dependencies?: string[]
 }
 
 /** Why the plugin's config cannot be edited now. */
@@ -175,6 +177,7 @@ export const usePluginsStore = defineStore('plugins', () => {
                 permissions: rest.permissions ?? [],
                 gameVersions: rest.gameVersions ?? [],
                 minHostVersion: rest.minHostVersion ?? null,
+                dependencies: rest.dependencies ?? [],
             })
         }
     }

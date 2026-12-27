@@ -7,6 +7,7 @@ import path from "node:path";
 import type * as Sqlite from "node:sqlite";
 import { logger } from "../log.js";
 import { DATA_DIR } from "../utils/paths.js";
+import { asRecord } from "../utils/values.js";
 
 const STORAGE_DIR = path.join(DATA_DIR, "storage");
 
@@ -243,8 +244,4 @@ function clampInt(value: unknown, min: number, max: number, fallback: number): n
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === "object" && !Array.isArray(v);
-}
-
-function asRecord(v: unknown): Record<string, unknown> {
-  return isPlainObject(v) ? v : {};
 }

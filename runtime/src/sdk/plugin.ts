@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// esbuild keeps `/*!` comments in each bundle, so every plugin bundle carries the notice that the MIT License requires.
+/*! @heat-fuse/plugin-sdk | MIT License | Copyright (c) 2026 AETERNAL */
 /**
  * Plugin contract.
  *

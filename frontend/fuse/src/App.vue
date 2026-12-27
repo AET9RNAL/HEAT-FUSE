@@ -6,7 +6,8 @@ import AppResetPassword from './components/welcome/AppResetPassword.vue'
 import eNotification from './components/ui/eNotification.vue'
 import ePluginConfig from './components/plugins/ePluginConfig.vue'
 import eSimpleModal from './components/dialogs/eSimpleModal.vue'
-import eLicense from './components/dialogs/eLicense.vue'
+import eLegalGate from './components/dialogs/eLegalGate.vue'
+import eLegalDoc from './components/dialogs/eLegalDoc.vue'
 import eReleaseNotes from './components/dialogs/eReleaseNotes.vue'
 import eTooltip from './components/ui/eTooltip.vue'
 import eFtue from './components/ftue/eFtue.vue'
@@ -16,6 +17,7 @@ import { useRegistryStore } from './stores/registry'
 import { useAppStore } from './stores/app'
 import { useAuthStore } from './stores/auth'
 import { useExtendedAuthStore } from './stores/extendedauth'
+import { useLegalStore } from './stores/legal'
 import { usePluginsStore, type PluginConfigTab } from './stores/plugins'
 import { useNavigationStore } from './stores/navigation'
 import { useSuspension } from './composables/useSuspension'
@@ -34,6 +36,8 @@ import packageJson from '../package.json'
 const appStore = useAppStore()
 const authStore = useAuthStore()
 useExtendedAuthStore()
+// Created before the auth restore, so that its auth:success listener loads the legal records.
+const legal = useLegalStore()
 const pluginsStore = usePluginsStore()
 const navStore = useNavigationStore()
 const { t } = useI18n()
@@ -78,9 +82,13 @@ const activePlugin = computed(() =>
 // welcome shell's split layout.
 const showWelcome = computed(() => authStore.inWelcomeFlow)
 const showResetPassword = computed(() => authStore.screen === 'reset-password')
-// Queues behind the license gate and the auth overlays, both full-screen.
+// The account gates wait for a new password, because the recovery screen holds the session for that one step.
+const showTosGate = computed(() => appStore.licenseAccepted && legal.tosPending && !showResetPassword.value)
+const showPrivacyNotice = computed(() => appStore.licenseAccepted && legal.privacyPending && !showResetPassword.value)
+const legalOpen = computed(() => showTosGate.value || showPrivacyNotice.value)
+// Queues behind the license gate, the account gates and the auth overlays.
 const showReleaseNotes = computed(() =>
-    appStore.releaseNotesOpen && appStore.licenseAccepted && !showWelcome.value && !showResetPassword.value
+    appStore.releaseNotesOpen && appStore.licenseAccepted && !legalOpen.value && !showWelcome.value && !showResetPassword.value
 )
 
 const ftueLabels = computed(() => ({
@@ -103,6 +111,7 @@ const tourReady = computed(() =>
     && !showWelcome.value
     && !showResetPassword.value
     && !appStore.releaseNotesOpen
+    && !legalOpen.value
 )
 watch(tourReady, (ready) => { if (ready) appTour.runOnce() })
 
@@ -164,6 +173,23 @@ function handleUpdateError({ message }: { message: string }) {
     })
 }
 
+function handleAgentCrashed({ code, signal }: { code: number | null; signal: string | null }) {
+    // The runtime exits with code 0 when the user quits it with its own hotkey.
+    if (code === 0) return
+    showNotification({
+        title: t('applaunch.notifications.crashedTitle'),
+        message: t('applaunch.notifications.crashedMessage', { code: String(code ?? signal ?? '-') }),
+        type: 'error',
+    })
+}
+
+function handleFuseStalled() {
+    showNotification({
+        title: t('applaunch.notifications.stalledTitle'),
+        message: t('applaunch.notifications.stalledMessage'),
+        type: 'error',
+    })
+}
 
 function watchGameConfig() {
     appStore.watchGameConfig((cfg) => {
@@ -210,6 +236,8 @@ watch(() => appStore.licenseAccepted, async (accepted) => {
     eventBus.on('update:downloading', handleUpdateDownloading)
     eventBus.on('update:installed', handleUpdateInstalled)
     eventBus.on('update:error', handleUpdateError)
+    eventBus.on('agent:crashed', handleAgentCrashed)
+    eventBus.on('fuse:stalled', handleFuseStalled)
 
     try {
         // Logged-In? YES routes itself (main, or onboarding when incomplete).
@@ -235,6 +263,8 @@ onUnmounted(() => {
     eventBus.off('update:downloading', handleUpdateDownloading)
     eventBus.off('update:installed', handleUpdateInstalled)
     eventBus.off('update:error', handleUpdateError)
+    eventBus.off('agent:crashed', handleAgentCrashed)
+    eventBus.off('fuse:stalled', handleFuseStalled)
     appStore.unwatchGameConfig()
 })
 </script>
@@ -244,7 +274,13 @@ onUnmounted(() => {
   <AppMain v-if="appStore.licenseAccepted" />
 
   <AnimatePresence>
-    <eLicense v-if="!appStore.licenseAccepted" @close="() => {}" />
+    <eLegalGate
+      v-if="!appStore.licenseAccepted"
+      key="license"
+      doc="license"
+      @accept="legal.acceptLicense()"
+      @reject="legal.rejectLicense()"
+    />
   </AnimatePresence>
 
   <!-- Welcome shell: auth, OTP and onboarding, above AppMain -->
@@ -297,6 +333,19 @@ onUnmounted(() => {
       @close="appStore.dismissReleaseNotes()"
     />
   </AnimatePresence>
+
+  <!-- Account gates, after the release notes in the DOM: the records can load after the notes open. -->
+  <AnimatePresence>
+    <eLegalGate
+      v-if="showTosGate"
+      key="tos"
+      doc="tos"
+      :state="legal.saving ? 'processing' : 'idle'"
+      @accept="legal.acceptTos()"
+      @reject="legal.rejectTos()"
+    />
+  </AnimatePresence>
+  <eLegalDoc :doc="showPrivacyNotice ? 'privacy' : null" @close="legal.closePrivacy()" />
 
   <!-- Unsaved changes bar -->
   <eSimpleModal />

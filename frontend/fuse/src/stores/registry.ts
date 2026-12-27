@@ -26,7 +26,8 @@ export interface InstalledFile {
 
 /** What one install click does, shown in the confirm list before any download. */
 export interface InstallPlan {
-    requested: InstallRow
+    /** One row for an install click, one row for each plugin for Update all. */
+    requested: InstallRow[]
     downloads: InstallRow[]
     kept: InstallRow[]
     optional: InstallRow[]
@@ -37,6 +38,9 @@ export interface InstallPlan {
 export type InstallUiState = 'idle' | 'downloading' | 'installed' | 'update' | 'replace' | 'error'
 
 const PAGE = 20
+
+/** The `planning` value while Update all resolves. No file id has this form. */
+export const UPDATE_ALL = 'update-all'
 
 // A refetch with the same rows keeps the old array, so the cards do not render again.
 function sameRows(a: unknown, b: unknown): boolean {
@@ -293,13 +297,14 @@ export const useRegistryStore = defineStore('registry', () => {
 
     // ── Install ─────────────────────────────────────────────────────────────────
 
-    async function planInstall(fileId: string): Promise<InstallPlan> {
+    /** One resolve for all the files, so that two of them cannot pull different versions of a shared dependency. */
+    async function planInstall(fileIds: string[]): Promise<InstallPlan> {
         const rows = await rpc<InstallRow[]>('resolve_install', {
-            p_files: [fileId], p_game_version: playerGameVersion.value, p_channels: channels.value,
+            p_files: fileIds, p_game_version: playerGameVersion.value, p_channels: channels.value,
         })
-        const requested = rows.find(r => r.role === 'requested')
+        const requested = rows.filter(r => r.role === 'requested')
         const errors = rows.filter(r => r.role === 'error')
-        if (!requested) throw new RegistryError(errors[0]?.error ?? 'file_unavailable')
+        if (!requested.length) throw new RegistryError(errors[0]?.error ?? 'file_unavailable')
 
         const plan: InstallPlan = { requested, downloads: [], kept: [], optional: [], blockers: [], warnings: [] }
         for (const r of rows) {
@@ -383,11 +388,13 @@ export const useRegistryStore = defineStore('registry', () => {
                 if (row) row.done = row.total
                 done.push(fileId)
             }
+            const many = plan.requested.length > 1
+            const deps = order.filter(r => r.role === 'dependency').length
             eventBus.emit('notification', {
-                title: plan.requested.project_name ?? '',
-                message: order.length > 1
-                    ? t('registry.notify.installedWithDeps', { count: order.length - 1 })
-                    : t('registry.notify.installed'),
+                title: many ? t('registry.notify.updatedTitle', { count: plan.requested.length }) : plan.requested[0].project_name ?? '',
+                message: deps > 0
+                    ? t('registry.notify.installedWithDeps', { count: deps })
+                    : t(many ? 'registry.notify.installedMany' : 'registry.notify.installed'),
                 type: 'success',
             })
             return { success: true }
@@ -443,11 +450,29 @@ export const useRegistryStore = defineStore('registry', () => {
     async function requestInstall(fileId: string): Promise<void> {
         planning.value = fileId
         try {
-            const plan = await planInstall(fileId)
+            const plan = await planInstall([fileId])
             if (plan.downloads.length === 0) {
-                eventBus.emit('notification', { title: plan.requested.project_name ?? '', message: t('registry.notify.alreadyInstalled') })
+                eventBus.emit('notification', { title: plan.requested[0].project_name ?? '', message: t('registry.notify.alreadyInstalled') })
                 return
             }
+            await continueInstall(plan)
+        } catch (err) {
+            eventBus.emit('notification', { title: t('registry.installFailed'), message: errorText(t, err), type: 'error' })
+        } finally {
+            planning.value = null
+        }
+    }
+
+    const updates = computed(() => [...new Set(installed.value.flatMap(f => f.update ? [f.update.fileId] : []))])
+
+    /** All updates go through one stop of FUSE, and the user launches it once. */
+    async function requestUpdateAll(): Promise<void> {
+        const ids = updates.value
+        if (!ids.length || planning.value) return
+        planning.value = UPDATE_ALL
+        try {
+            const plan = await planInstall(ids)
+            if (plan.downloads.length === 0) return
             await continueInstall(plan)
         } catch (err) {
             eventBus.emit('notification', { title: t('registry.installFailed'), message: errorText(t, err), type: 'error' })
@@ -499,6 +524,7 @@ export const useRegistryStore = defineStore('registry', () => {
         refreshInstalled, installedFor, fileState, projectState,
         planInstall, runInstall, uninstall,
         pending, planning, requestInstall, confirmInstall, cancelInstall,
+        updates, requestUpdateAll,
         gate, stopFuseAndInstall, cancelGate,
     }
 }, {

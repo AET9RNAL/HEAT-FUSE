@@ -5,8 +5,9 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { logger, setLevel, type LogLevel } from "../log.js";
-import { Channel, errorText } from "../ipc/channel.js";
+import { Channel } from "../ipc/channel.js";
 import type { InitMessage } from "../ipc/protocol.js";
+import { errorText } from "../utils/values.js";
 import { PluginRuntime, type PluginClass } from "./context.js";
 
 if (typeof process.send !== "function") {

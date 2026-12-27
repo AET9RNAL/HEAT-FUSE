@@ -1,0 +1,2 @@
+# npm publishes the working copy. A CRLF shebang line stops the CLI on Linux and macOS.
+bin/* text eol=lf

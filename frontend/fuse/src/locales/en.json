@@ -20,7 +20,8 @@
     "discover": "Discover",
     "settings": "Settings",
     "plugins": "Plugins",
-    "about": "About"
+    "about": "About",
+    "account": "Account"
   },
   "apphome": {
     "gameChanges": {
@@ -96,6 +97,7 @@
     "discover": "Discover",
     "filtering": "Filtering",
     "refresh": "Refresh",
+    "updateAll": "Update All ({count})",
     "filters": {
       "all": "All",
       "active": "Active",
@@ -123,7 +125,11 @@
       "noGamePathTitle": "Game Path Required",
       "noGamePathMessage": "Select a valid game directory before launching.",
       "portMismatchTitle": "Wrong Game Debugger Port",
-      "portMismatchMessage": "The game uses port {filePort}, FUSE expects {appPort}. Apply the game configuration again."
+      "portMismatchMessage": "The game uses port {filePort}, FUSE expects {appPort}. Apply the game configuration again.",
+      "crashedTitle": "FUSE Stopped",
+      "crashedMessage": "FUSE stopped with exit code {code}. Read the log in the console, then launch FUSE again.",
+      "stalledTitle": "Connection to FUSE Lost",
+      "stalledMessage": "The App cannot connect to FUSE again. Stop FUSE, then launch it again."
     }
   },
   "appsettings": {
@@ -229,11 +235,17 @@
     "privacy": {
       "title": "Privacy & Telemetry",
       "analyticsConsent": "Help improve FUSE for everyone",
-      "diagnosticsConsent": "Send anonymous diagnostic reports",
+      "diagnosticsConsent": "Send diagnostic reports",
       "allowApiAccess": "Allow 3rd-party API access to my match data"
     },
-    "debug": {
-      "title": "Debug",
+    "developer": {
+      "title": "Developer",
+      "overlayReload": "Overlay live reload",
+      "overlayReloadDesc": "Overlays load their files from the plugin source folder. A saved file reloads them.",
+      "sourceDir": "Plugin source folder",
+      "sourceDirDesc": "A plugin folder, or a folder of plugin folders. FUSE finds each plugin by its manifest.json.",
+      "pluginReload": "Plugin reload",
+      "pluginReloadDesc": "A new archive in the plugins folder starts that plugin again. Use it with npm run dev.",
       "overlayDevtools": "Open overlay DevTools"
     }
   },
@@ -252,6 +264,8 @@
     "linkCoffee": "BuyMeACoffee",
     "linkDiscord": "Discord (DM)",
     "linkBehance": "My Behance",
+    "legal": "Legal",
+    "linkTerms": "Terms & Conditions",
     "statsTitle": "INTERESTING STATISTICS",
     "statComponents": "VUE COMPONENTS",
     "statLines": "LINES OF CODE",
@@ -354,7 +368,7 @@
     "installFailed": "Install failed",
     "account": {
       "noUsername": "Not set",
-      "usernameTip": "Your username is part of your creator profile. Edit it in Discover > My Plugins > Edit profile."
+      "usernameTip": "Your username is part of your creator profile. Edit it in Discover > My Plugins: select your name."
     },
     "card": {
       "by": "by {name}",
@@ -372,6 +386,8 @@
     },
     "notify": {
       "installed": "Installed. FUSE loads it at the next launch.",
+      "installedMany": "Installed. FUSE loads them at the next launch.",
+      "updatedTitle": "{count} plugins updated",
       "installedWithDeps": "Installed with {count} dependencies. FUSE loads them at the next launch.",
       "alreadyInstalled": "This version and its dependencies are installed."
     },
@@ -407,6 +423,7 @@
     "confirm": {
       "kicker": "Install",
       "title": "Install {name}?",
+      "titleMany": "Update {count} plugins?",
       "installs": "Installs",
       "alsoInstalls": "Also installs (required)",
       "kept": "Already installed",
@@ -735,8 +752,8 @@
       "title": "Profile",
       "kicker": "Public profile",
       "picture": "Profile picture",
-      "upload": "Upload image",
-      "remove": "Remove image",
+      "upload": "Upload",
+      "remove": "Remove",
       "rules": "PNG, JPG or GIF · max 2 MB · max 2048 × 2048",
       "imageBusy": "Checking the image...",
       "username": "Username",
@@ -900,11 +917,13 @@
     "recoveryBody": "Enter the email address you used to sign up, and we'll send you a one time password",
     "verifyEmail": "Verify Email",
     "telemetryConsent": "Help improve FUSE for everyone",
-    "diagnosticsConsent": "Send anonymous diagnostic reports",
+    "diagnosticsConsent": "Send diagnostic reports",
     "legalSignIn": "Terms of Service and Privacy Policy.",
     "legalSignUp": "Creating an account means you're okay with our Terms of Service and Privacy Policy.",
     "termsOfService": "Terms of Service",
     "privacyPolicy": "Privacy Policy",
+    "legalDeclined": "To use your account, accept the Terms of Service. You are now signed out.",
+    "legalSaveFailed": "FUSE could not save your answer. Check your connection and try again.",
     "emailRequired": "Enter your email address to continue",
     "recoveryUnknownEmail": "We couldn't find an account for that address"
   },
@@ -1034,6 +1053,19 @@
       },
       "reloadWarningTitle": "Reload Required",
       "reloadWarningMessage": "Plugin changes may not apply until you reload with Ctrl+R or restart FUSE.",
+      "delete": {
+        "title": "Delete plugin",
+        "dependents": "Skipped at next start",
+        "via": "via {name}",
+        "alone": "No other plugin needs it",
+        "stops": "Active plugins stop when FUSE restarts",
+        "failed": "FUSE could not move the file.",
+        "count": "{count} plugins",
+        "countOne": "1 plugin",
+        "hold1": "HOLD",
+        "hold2": "KEEP HOLDING",
+        "hold3": "DELETING"
+      },
       "tabBlocked": "Not available until the plugin runs again.",
       "config": {
         "tab": "Config",

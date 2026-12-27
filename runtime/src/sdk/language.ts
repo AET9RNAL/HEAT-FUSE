@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * The App's language, served by FUSE as the `language` service so a plugin can
  * pick its locale before its user chooses one. Needs the `language` permission;

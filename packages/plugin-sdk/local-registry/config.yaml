@@ -1,0 +1,23 @@
+# Verdaccio config for scripts/local-registry.mjs. The registry holds only the
+# @heat-fuse scope and has no uplink, so an install can never get a package with
+# the same name from the public registry.
+storage: ./storage
+auth:
+  htpasswd:
+    file: ./storage/htpasswd
+    # One user, which the script makes. Nobody else can register.
+    max_users: 1
+packages:
+  '@heat-fuse/*':
+    access: $all
+    publish: $authenticated
+    # The script removes the old copy of a version before it publishes that version again.
+    unpublish: $authenticated
+listen: 127.0.0.1:4873
+web:
+  title: FUSE SDK local registry
+log:
+  type: stdout
+  format: pretty
+  # http shows each request, so the trial shows that npm got the SDK from here.
+  level: http

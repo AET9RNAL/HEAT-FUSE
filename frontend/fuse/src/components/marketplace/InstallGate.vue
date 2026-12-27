@@ -12,19 +12,19 @@ const registry = useRegistryStore()
 const { t } = useI18n()
 
 const gate = computed(() => registry.gate)
-const requested = computed(() => gate.value?.plan.requested ?? null)
 const phase = computed(() => gate.value?.phase ?? 'ask')
 const busy = computed(() => phase.value !== 'ask')
 
-// The file of the same plugin on disk. The install replaces it.
-const current = computed(() => {
-    const id = requested.value?.plugin_id?.toLowerCase()
-    return id ? registry.installed.find(f => f.plugin_id.toLowerCase() === id) ?? null : null
-})
-const kind = computed<'install' | 'update'>(() => {
-    const next = requested.value?.version
-    return current.value && next && compareVersions(next, current.value.version) > 0 ? 'update' : 'install'
-})
+// Each row with the file of the same plugin on disk. The install replaces that file.
+const rows = computed(() => (gate.value?.plan.requested ?? []).map((row) => {
+    const id = row.plugin_id?.toLowerCase()
+    const current = id ? registry.installed.find(f => f.plugin_id.toLowerCase() === id) ?? null : null
+    return { row, current }
+}))
+const kind = computed<'install' | 'update'>(() =>
+    rows.value.length > 0 && rows.value.every(({ row, current }) => current && compareVersions(row.version, current.version) > 0)
+        ? 'update'
+        : 'install')
 
 const title = computed(() => t(busy.value ? `registry.gate.busyTitle.${kind.value}` : `registry.gate.title.${kind.value}`))
 const body = computed(() => {
@@ -53,7 +53,7 @@ const progressLabel = computed(() => {
     <Teleport to="body">
         <AnimatePresence>
             <eModal
-                v-if="gate && requested"
+                v-if="gate && rows.length"
                 key="install-gate"
                 :title="title"
                 :body="body"
@@ -62,15 +62,17 @@ const progressLabel = computed(() => {
                 :dismissible="!busy"
                 @close="registry.cancelGate()"
             >
-                <div class="gate-plugin">
-                    <span class="gate-name">{{ requested.project_name }}</span>
-                    <span class="gate-versions">
-                        <template v-if="current">
-                            <span>{{ current.version }}</span>
-                            <span aria-hidden="true">→</span>
-                        </template>
-                        <span class="gate-to">{{ requested.version }}</span>
-                    </span>
+                <div class="gate-plugins">
+                    <div v-for="{ row, current } in rows" :key="row.file_id ?? ''" class="gate-plugin">
+                        <span class="gate-name">{{ row.project_name }}</span>
+                        <span class="gate-versions">
+                            <template v-if="current">
+                                <span>{{ current.version }}</span>
+                                <span aria-hidden="true">→</span>
+                            </template>
+                            <span class="gate-to">{{ row.version }}</span>
+                        </span>
+                    </div>
                 </div>
 
                 <div class="gate-steps">
@@ -106,6 +108,12 @@ const progressLabel = computed(() => {
 </template>
 
 <style scoped>
+.gate-plugins {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
 .gate-plugin {
     display: flex;
     align-items: center;

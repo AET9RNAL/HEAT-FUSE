@@ -20,7 +20,8 @@
     "discover": "Découvrir",
     "settings": "Réglages",
     "plugins": "Plugins",
-    "about": "À propos"
+    "about": "À propos",
+    "account": "Compte"
   },
   "apphome": {
     "gameChanges": {
@@ -96,6 +97,7 @@
     "discover": "Découvrir",
     "filtering": "Filtre",
     "refresh": "Actualiser",
+    "updateAll": "Tout mettre à jour ({count})",
     "filters": {
       "all": "Tous",
       "active": "Actifs",
@@ -123,7 +125,11 @@
       "noGamePathTitle": "Chemin du jeu requis",
       "noGamePathMessage": "Sélectionnez un dossier de jeu valide avant de lancer.",
       "portMismatchTitle": "Mauvais port de débogage du jeu",
-      "portMismatchMessage": "Le jeu utilise le port {filePort}, FUSE attend {appPort}. Appliquez de nouveau la configuration du jeu."
+      "portMismatchMessage": "Le jeu utilise le port {filePort}, FUSE attend {appPort}. Appliquez de nouveau la configuration du jeu.",
+      "crashedTitle": "FUSE s'est arrêté",
+      "crashedMessage": "FUSE s'est arrêté avec le code de sortie {code}. Lisez le journal dans la console, puis relancez FUSE.",
+      "stalledTitle": "Connexion à FUSE perdue",
+      "stalledMessage": "L'App ne peut plus se connecter à FUSE. Arrêtez FUSE, puis relancez-le."
     }
   },
   "appsettings": {
@@ -229,11 +235,17 @@
     "privacy": {
       "title": "Confidentialité et télémétrie",
       "analyticsConsent": "Aider à améliorer FUSE pour tous",
-      "diagnosticsConsent": "Envoyer des rapports de diagnostic anonymes",
+      "diagnosticsConsent": "Envoyer des rapports de diagnostic",
       "allowApiAccess": "Autoriser l'accès API tiers à mes données de match"
     },
-    "debug": {
-      "title": "Débogage",
+    "developer": {
+      "title": "Développeur",
+      "overlayReload": "Rechargement en direct des overlays",
+      "overlayReloadDesc": "Les overlays chargent leurs fichiers depuis le dossier source du plugin. Un fichier enregistré les recharge.",
+      "sourceDir": "Dossier source des plugins",
+      "sourceDirDesc": "Un dossier de plugin, ou un dossier de dossiers de plugins. FUSE trouve chaque plugin par son manifest.json.",
+      "pluginReload": "Rechargement des plugins",
+      "pluginReloadDesc": "Une nouvelle archive dans le dossier des plugins redémarre ce plugin. À utiliser avec npm run dev.",
       "overlayDevtools": "Ouvrir les DevTools des overlays"
     }
   },
@@ -252,6 +264,8 @@
     "linkCoffee": "BuyMeACoffee",
     "linkDiscord": "Discord (MP)",
     "linkBehance": "Mon Behance",
+    "legal": "Mentions légales",
+    "linkTerms": "Conditions générales",
     "statsTitle": "STATISTIQUES INTÉRESSANTES",
     "statComponents": "COMPOSANTS VUE",
     "statLines": "LIGNES DE CODE",
@@ -353,7 +367,7 @@
     "installFailed": "Échec de l'installation",
     "account": {
       "noUsername": "Non défini",
-      "usernameTip": "Votre nom d'utilisateur fait partie de votre profil de créateur. Modifiez-le dans Découvrir > Mes plugins > Modifier le profil."
+      "usernameTip": "Votre nom d'utilisateur fait partie de votre profil de créateur. Modifiez-le dans Découvrir > Mes plugins : cliquez sur votre nom."
     },
     "card": {
       "by": "par {name}",
@@ -371,6 +385,8 @@
     },
     "notify": {
       "installed": "Installé. FUSE le charge au prochain lancement.",
+      "installedMany": "Installés. FUSE les charge au prochain lancement.",
+      "updatedTitle": "{count} plugins mis à jour",
       "installedWithDeps": "Installé avec {count} dépendances. FUSE les charge au prochain lancement.",
       "alreadyInstalled": "Cette version et ses dépendances sont installées."
     },
@@ -406,6 +422,7 @@
     "confirm": {
       "kicker": "Installation",
       "title": "Installer {name} ?",
+      "titleMany": "Mettre à jour {count} plugins ?",
       "installs": "Installe",
       "alsoInstalls": "Installe aussi (requis)",
       "kept": "Déjà installé",
@@ -734,8 +751,8 @@
       "title": "Profil",
       "kicker": "Profil public",
       "picture": "Photo de profil",
-      "upload": "Téléverser une image",
-      "remove": "Supprimer l'image",
+      "upload": "Téléverser",
+      "remove": "Supprimer",
       "rules": "PNG, JPG ou GIF · max 2 Mo · max 2048 × 2048",
       "imageBusy": "Vérification de l'image...",
       "username": "Nom d'utilisateur",
@@ -899,11 +916,13 @@
     "recoveryBody": "Saisissez l'adresse e-mail utilisée lors de l'inscription et nous vous enverrons un mot de passe à usage unique",
     "verifyEmail": "Vérifier l'e-mail",
     "telemetryConsent": "Aider à améliorer FUSE pour tous",
-    "diagnosticsConsent": "Envoyer des rapports de diagnostic anonymes",
+    "diagnosticsConsent": "Envoyer des rapports de diagnostic",
     "legalSignIn": "Conditions d'utilisation et politique de confidentialité.",
     "legalSignUp": "En créant un compte, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.",
     "termsOfService": "Conditions d'utilisation",
     "privacyPolicy": "Politique de confidentialité",
+    "legalDeclined": "Pour utiliser votre compte, acceptez les Conditions d'utilisation. Vous êtes maintenant déconnecté.",
+    "legalSaveFailed": "FUSE n'a pas pu enregistrer votre réponse. Vérifiez votre connexion et réessayez.",
     "emailRequired": "Saisissez votre adresse e-mail pour continuer",
     "recoveryUnknownEmail": "Aucun compte ne correspond à cette adresse"
   },
@@ -1033,6 +1052,19 @@
       },
       "reloadWarningTitle": "Rechargement requis",
       "reloadWarningMessage": "Les changements de plugin peuvent ne pas s'appliquer avant un rechargement avec Ctrl+R ou un redémarrage de FUSE.",
+      "delete": {
+        "title": "Supprimer le plugin",
+        "dependents": "Ignorés au prochain démarrage",
+        "via": "via {name}",
+        "alone": "Aucun autre plugin n'en a besoin",
+        "stops": "Les plugins actifs s'arrêtent au redémarrage de FUSE",
+        "failed": "FUSE n'a pas pu déplacer le fichier.",
+        "count": "{count} plugins",
+        "countOne": "1 plugin",
+        "hold1": "MAINTENEZ",
+        "hold2": "ENCORE",
+        "hold3": "SUPPRESSION"
+      },
       "tabBlocked": "Indisponible jusqu'à ce que le plugin tourne de nouveau.",
       "config": {
         "tab": "Config",

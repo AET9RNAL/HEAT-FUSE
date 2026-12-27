@@ -4,8 +4,8 @@ import { motion } from 'motion-v'
 import Icons from '../ui/Icons.vue'
 
 const props = withDefaults(defineProps<{
-    /** 1-based. */
-    index: number
+    /** 1-based. Leave it out where a number next to the label reads as a count. */
+    index?: number
     label: string
     count?: string | number | null
     collapsible?: boolean
@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ toggle: [] }>()
 
-const indexText = computed(() => String(props.index).padStart(2, '0'))
+const indexText = computed(() => props.index === undefined ? '' : String(props.index).padStart(2, '0'))
 </script>
 
 <template>
@@ -30,7 +30,7 @@ const indexText = computed(() => String(props.index).padStart(2, '0'))
         :aria-expanded="collapsible ? !collapsed : undefined"
         @click="collapsible && emit('toggle')"
     >
-        <span class="index">{{ indexText }}</span>
+        <span v-if="indexText" class="index">{{ indexText }}</span>
         <span class="label">{{ label }}</span>
         <span class="rule" />
         <!-- <span v-if="count !== null" class="count">{{ count }}</span> -->

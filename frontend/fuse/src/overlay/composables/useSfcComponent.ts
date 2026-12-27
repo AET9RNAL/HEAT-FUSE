@@ -3,7 +3,8 @@
  * Shared by Vue overlays and app windows.
  */
 import { onBeforeUnmount, ref, shallowRef, watch, type Component, type Ref } from "vue";
-import { assetBase, sourceRev } from "../overlayClient";
+import { assetBase, sourceRev, stageVendors } from "../overlayClient";
+import { loadVendorModule, ownerPlugin, VENDOR_TYPE, vendorUrl } from "../vendorModules";
 
 /** The dev source revision folded into a plugin URL, so an edit recompiles instead of reusing the cache. */
 export function withRev(url: string, rev = sourceRev.value): string {
@@ -12,8 +13,10 @@ export function withRev(url: string, rev = sourceRev.value): string {
 }
 
 // Host-provided libraries, handed to plugin views via moduleCache (bundled once in
-// the stage app). Any other bare specifier is a cross-plugin import
-// `<pluginId>/<path>`, fetched from that plugin's assets.
+// the stage app). Any other bare specifier is an npm module of the importing plugin,
+// or a cross-plugin import `<pluginId>/<path>`, fetched from that plugin's assets.
+// Keep this list the same as HOST_MODULES in packages/plugin-sdk/src/vendor.ts, which
+// leaves these modules out of the plugins' vendor bundles.
 const HOST_MODULES = new Set(["vue", "motion-v", "@rive-app/canvas", "chart.js", "chart.js/auto"]);
 
 let hostLibs: Promise<Record<string, unknown>> | null = null;
@@ -63,6 +66,8 @@ export function useSfcComponent(url: Ref<string>): { comp: Ref<Component | null>
       // The loader calls addStyle only for a module it compiles, so a load shares no modules with another load.
       const moduleCache: Record<string, unknown> = Object.assign(Object.create(null), libs);
       const assetRoot = `${assetBase()}/overlay-asset`;
+      /** The URLs that pathResolve gave to npm modules in this load. */
+      const vendorUrls = new Set<string>();
       const mod = await loadModule(target, {
         moduleCache,
         pathResolve({ refPath, relPath }: { refPath: string | undefined; relPath: string }) {
@@ -72,12 +77,24 @@ export function useSfcComponent(url: Ref<string>): { comp: Ref<Component | null>
           // Every plugin URL carries the revision, or a reload would compile the entry
           // against stale children. `new URL` drops the referrer's query, so it is set again here.
           if (rel.startsWith(".") && refPath) return withRev(new URL(rel, String(refPath)).href, rev);
+          // A bare import resolves in the package of the file that imports it, so a UI library
+          // that another plugin imports gets its own npm modules. The URL parse runs only when
+          // a plugin has npm modules.
+          const owner = refPath && stageVendors.size ? ownerPlugin(String(refPath)) : null;
+          const vendor = owner ? stageVendors.get(owner) : undefined;
+          if (owner && vendor?.modules.has(rel)) {
+            const u = vendorUrl(assetRoot, owner, vendor, rel);
+            vendorUrls.add(u);
+            return u;
+          }
           const lastSeg = rel.split("/").pop() ?? "";
           const suffix = lastSeg.includes(".") ? "" : "/index.js";
           return withRev(`${assetRoot}/${rel}${suffix}`, rev);
         },
         // Lazy fetch: content comes only when a handler reads it, so asset-URL imports do not download twice.
         async getFile(u: string) {
+          // handleModule loads the bundle, once for all modules in it.
+          if (vendorUrls.has(u)) return { type: VENDOR_TYPE, getContentData: async () => "" };
           return {
             getContentData: async (asBinary: boolean) => {
               superseded();
@@ -88,6 +105,7 @@ export function useSfcComponent(url: Ref<string>): { comp: Ref<Component | null>
           };
         },
         async handleModule(type: string, getContentData: (asBinary: boolean) => Promise<string | ArrayBuffer>, path: string) {
+          if (type === VENDOR_TYPE) return loadVendorModule(String(path), libs);
           if (type === ".css") {
             const cssUrl = String(path);
             const key = cssUrl.split("?")[0] ?? cssUrl;

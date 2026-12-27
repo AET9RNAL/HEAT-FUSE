@@ -14,6 +14,7 @@ import type { Rect } from "../sdk/overlay.js";
 import type { HostState } from "../sdk/plugin.js";
 import { MAIN_VIEW, type AppLifecycle, type AppSpec, type AppViewSpec } from "./appManifest.js";
 import { PluginState, type DiscoveredPlugin } from "./types.js";
+import { errorText } from "../utils/values.js";
 
 export type TaskbarEdge = "bottom" | "top" | "left" | "right";
 
@@ -163,10 +164,6 @@ function viewKeyOf(w: { app: AppSpec; view: AppViewSpec }): string {
 
 function assetUrl(pluginId: string, rel: string): string {
   return `/overlay-asset/${pluginId}/${rel}`;
-}
-
-function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
 }
 
 export class AppHub {

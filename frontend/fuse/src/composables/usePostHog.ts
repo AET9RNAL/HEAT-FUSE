@@ -21,7 +21,7 @@ export function usePostHog() {
             if (!appStore.analyticsConsent) return
             const { data: { user } } = await supabase.auth.getUser()
             if (user) {
-                posthog.identify(user.id, { email: user.email })
+                posthog.identify(user.id)
             }
         })
 

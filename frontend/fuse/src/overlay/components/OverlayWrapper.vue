@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import ElementRenderer from "./ElementRenderer.vue";
 import OverlayInfoBar from "./OverlayInfoBar.vue";
-import { hostState, dragging } from "../overlayClient";
+import { hostState, dragging, overlayShown } from "../overlayClient";
 import { commitTransform } from "../history";
 import { activeGuides, grid, lockAspect, selectOverlay, selectedId } from "../stageState";
 import { peerBoxes, snapEdge, snapMove, type Box } from "../composables/useSnapping";
@@ -75,8 +75,7 @@ const style = computed(() => {
     position: "absolute" as const,
     width: `${w}px`,
     height: `${h}px`,
-    // Calibration shows every overlay, whatever its plugin says about the game state.
-    display: props.descriptor.visible || calibrating.value ? "block" : "none",
+    display: overlayShown(props.descriptor) ? "block" : "none",
     opacity: String(opacity.value),
     transformOrigin: "center" as const,
     pointerEvents: clickable.value ? ("auto" as const) : ("none" as const),

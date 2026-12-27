@@ -4,9 +4,10 @@
  */
 import { randomUUID } from "node:crypto";
 import { logger, type Logger } from "../log.js";
-import { asRecord, errorText, type Channel } from "../ipc/channel.js";
+import type { Channel } from "../ipc/channel.js";
 import type { InitMessage, ServiceSnapshot, WireMessage } from "../ipc/protocol.js";
 import { applyPatch, diffState, jsonClone, type StatePatch } from "../ipc/serviceState.js";
+import { asRecord, errorText } from "../utils/values.js";
 import { PluginAssets } from "../sdk/assets.js";
 import { serializeSchema, type ConfigSchemaItem } from "../sdk/configSchema.js";
 import type { PluginConfigApi } from "../sdk/config.js";

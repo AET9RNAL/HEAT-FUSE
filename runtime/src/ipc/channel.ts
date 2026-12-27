@@ -96,14 +96,6 @@ export class Channel {
   }
 }
 
-export function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
-
-export function asRecord(v: unknown): Record<string, unknown> {
-  return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-}
-
 function isMessage(v: unknown): v is WireMessage {
   return !!v && typeof v === "object" && typeof (v as { t?: unknown }).t === "string";
 }

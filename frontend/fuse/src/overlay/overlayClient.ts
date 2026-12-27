@@ -27,12 +27,18 @@ import type { HostState, OverlayDescriptor, OverlayRect, PluginMetrics, StageMet
 import { applyAppsMessage, clearApps, onFocusRequest } from "./apps/appsState";
 import type { WindowCommand } from "./apps/types";
 import type { Rect } from "./apps/windowGeometry";
+import type { VendorMap } from "./vendorModules";
 
 type DataEvents = Record<string, Record<string, OverlayInput>>;
 export const overlayBus = mitt<DataEvents>();
 
 export const overlays = reactive(new Map<string, OverlayDescriptor>());
 export const hostState = ref<HostState>("locked");
+
+/** Calibration shows every overlay, whatever its plugin says about the game state. */
+export function overlayShown(d: Pick<OverlayDescriptor, "visible">): boolean {
+  return d.visible || hostState.value === "calibrate";
+}
 /** Calibration stage the host is on, 1-based. */
 export const calibStage = ref(1);
 export const connected = ref(false);
@@ -78,6 +84,12 @@ export const gameCursorHeld = ref(false);
  * to invalidate its importers too. Stays 0 outside dev mode.
  */
 export const sourceRev = ref(0);
+
+/**
+ * The npm modules of each plugin's overlay code, from the archive's `vendor/index.json`. The SFC loader reads it
+ * while it resolves imports, and no render depends on it, so it is a plain map.
+ */
+export const stageVendors = new Map<string, VendorMap>();
 
 type StageApi = {
   stageAPI?: {
@@ -250,6 +262,7 @@ function openSocket(params: FuseOverlayParams): void {
     // Drop descriptors from the dead session; the next auth re-hydrates them.
     // Without this a reconnect to a restarted runtime leaves ghost overlays.
     overlays.clear();
+    stageVendors.clear();
     inspectorSchemas.clear();
     inspectorValues.clear();
     stagePlugins.value = [];
@@ -271,6 +284,14 @@ function handle(m: Record<string, unknown>): void {
     case "auth:ok":
       connected.value = true;
       break;
+    case "overlay:vendors": {
+      const vendors = (m.vendors ?? {}) as Record<string, { bundle: string; modules: string[] } | null>;
+      for (const [pluginId, v] of Object.entries(vendors)) {
+        if (v) stageVendors.set(pluginId, { bundle: v.bundle, modules: new Set(v.modules) });
+        else stageVendors.delete(pluginId);
+      }
+      break;
+    }
     case "overlay:declared": {
       const d = m as unknown as OverlayDescriptor;
       overlays.set(d.overlayId, { ...d, inputs: d.inputs ?? {} });

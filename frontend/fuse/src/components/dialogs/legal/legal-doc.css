@@ -1,0 +1,163 @@
+/*
+ * Four levels: section heads in text-main, the lead paragraph in text-main on a fill, lead terms in text-main,
+ * and body copy in text-muted. Indexes and list markers sit in the gutter, so all body text starts at one x.
+ */
+.legal-doc {
+    --legal-gutter: 28px;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--space-2);
+    font-family: var(--font-primary);
+    counter-reset: legal-section;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.intro {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--main-font-size-4);
+    font-weight: var(--font-weight-3);
+    line-height: 20px;
+    color: var(--text-main);
+    background: var(--black-3-a);
+    corner-shape: bevel;
+    border-radius: 6px 0 6px 0;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    margin: var(--space-6) 0 var(--space-3) 0;
+    font-family: var(--font-primary);
+    font-size: var(--main-font-size-3);
+    font-weight: var(--font-weight-2);
+    line-height: 20px;
+    color: var(--text-main);
+}
+
+.section-title::before {
+    flex-shrink: 0;
+    width: var(--legal-gutter);
+    font-family: var(--font-microcopy);
+    font-size: var(--secondary-font-size-4);
+    font-weight: var(--font-weight-3);
+    color: var(--text-muted);
+    counter-increment: legal-section;
+    content: counter(legal-section, decimal-leading-zero);
+}
+
+.section-title::after {
+    flex: 1;
+    min-width: var(--space-4);
+    height: 1px;
+    margin-left: var(--space-3);
+    background: var(--base-600);
+    content: '';
+}
+
+.term-intro,
+.term-note,
+.outro {
+    margin: 0;
+    padding-left: var(--legal-gutter);
+    font-size: var(--main-font-size-4);
+    font-weight: var(--font-weight-3);
+    line-height: 20px;
+    color: var(--text-muted);
+}
+
+.term-intro + .term-list,
+.term-intro + .term-intro,
+.term-list + .term-intro,
+.term-list + .term-note {
+    margin-top: var(--space-2);
+}
+
+.term-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.term-list li {
+    position: relative;
+    padding-left: var(--legal-gutter);
+    font-size: var(--main-font-size-4);
+    font-weight: var(--font-weight-3);
+    line-height: 20px;
+    color: var(--text-muted);
+}
+
+/* 8px from the top centers the 4px square on the 20px first line. */
+.term-list li::before {
+    position: absolute;
+    top: 8px;
+    left: 1px;
+    width: 4px;
+    height: 4px;
+    background: var(--base-600);
+    content: '';
+}
+
+/* Clause numbers carry the section index, so item 2 of section 3 reads 3.2 and never repeats a section index. */
+.term-list.numbered {
+    counter-reset: legal-item;
+}
+
+.term-list.numbered li {
+    counter-increment: legal-item;
+}
+
+.term-list.numbered li::before {
+    top: 0;
+    left: 0;
+    width: var(--legal-gutter);
+    height: auto;
+    font-family: var(--font-microcopy);
+    font-size: var(--secondary-font-size-4);
+    line-height: 20px;
+    color: var(--text-muted);
+    background: none;
+    content: counter(legal-section) '.' counter(legal-item);
+}
+
+.term-list.sub {
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+}
+
+.term-list.sub li {
+    padding-left: var(--space-4);
+}
+
+/* A dash in place of the square, so a sub item does not read as an item of the parent list. 10px centers the 1px line on the 20px first line. */
+.term-list.sub li::before {
+    top: 10px;
+    width: 6px;
+    height: 1px;
+}
+
+/* A sub list sits inside one item, so its numbers restart at 1 and do not carry the section index. */
+.term-list.sub.numbered li::before {
+    top: 0;
+    width: var(--space-4);
+    height: auto;
+    content: counter(legal-item) '.';
+}
+
+.legal-doc strong {
+    font-weight: var(--font-weight-2);
+    color: var(--text-main);
+}
+
+.term-list code {
+    padding: 0 var(--space-1);
+    font-family: var(--font-microcopy);
+    font-size: var(--secondary-font-size-4);
+    color: var(--text-main);
+    background: var(--black-3-a);
+}

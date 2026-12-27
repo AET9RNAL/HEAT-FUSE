@@ -26,6 +26,8 @@ export interface Manifest {
   author?: string;
   description?: string;
   homepage?: string;
+  /** An SPDX expression. A `LicenseRef-` license has its text in the archive's LICENSE file. */
+  license?: string;
   /** The runtime part. A plugin with an `override` part can leave it out. */
   entry?: string;
   override?: OverrideManifest;

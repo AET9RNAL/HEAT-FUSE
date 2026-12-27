@@ -6,36 +6,71 @@
 
 ## Terms & Conditions
 
-FUSE is licensed under the [GNU General Public License v3](./LICENSE) with the following additional terms and conditions. By using, modifying, or distributing FUSE, you agree to these terms.
+These terms explain the FUSE software license and the fair play rules for FUSE plugins. In these terms, "we" means AETERNAL ([github.com/AET9RNAL](https://github.com/AET9RNAL)), the operator of FUSE. Effective date: 26 December 2026.
 
-### Permitted Use
+### Software License
 
-- **Run** FUSE alongside WoT:HEAT to display real-time HUD overlays using game information accessible to the user during normal gameplay.
-- **Develop, distribute, and share plugins** (`.fuse` archives) that build overlays, UI reskins, or visual enhancements consistent with the above.
-- **Modify the FUSE source code** for personal or community use, provided all modifications remain under GPLv3 and the source is disclosed.
-- **Redistribute** verbatim or modified copies of FUSE under the terms of GPLv3.
+FUSE is free software under the [GNU General Public License v3](./LICENSE) (GPLv3). The GPLv3 gives you the right to run, study, change and share FUSE. Nothing in these terms limits those rights. FUSE comes with no warranty, as sections 15 and 16 of the GPLv3 state. Third-party components in FUSE keep their own licenses.
 
-### Restrictions
+- **Plugin SDK.** The plugin SDK is under the [MIT License](./packages/plugin-sdk/LICENSE). Each SDK file has the `SPDX-License-Identifier: MIT` header.
+- **Plugin exception.** The [FUSE Plugin Exception](./PLUGIN-EXCEPTION.md) lets you publish a plugin under the license of your choice. Code that you copy from other parts of FUSE stays under the GPLv3.
 
-- **No cheating.** You may not use FUSE, or any derivative thereof, or any separate package of the codebase to read, expose, or exploit game client information that would not normally be available to the user during legitimate gameplay in a way that provides an unfair advantage over other players.
-- **No runtime injection or modification.** You may not use FUSE to inject code into, patch, hook, or otherwise alter the game's native runtime memory, processes, or binaries. Interaction with the game's Coherent Gameface frontend via the CDP is permitted for two purposes: (1) reading game values already visible to the user during legitimate gameplay, and (2) injecting CSS stylesheets or style overrides for cosmetic UI reskinning.
-- **No automation or botting.** You may not use FUSE to automate gameplay actions in a manner that replaces human input for competitive advantage, including but not limited to auto-aim, auto-fire, or scripted decision-making.
-- **No circumvention.** You may not use FUSE to bypass, disable, or interfere with any anti-cheat, integrity, or detection mechanism employed by the game or its operators.
-- **No commercial exploitation of prohibited features.** You may not sell, license, or otherwise monetize any modification that violates the restrictions above.
+Under section 7 of the GPLv3, FUSE adds these terms to its license:
 
-### Prohibitions
+- **Notices.** Keep the copyright notices, the author attributions and the legal notices of FUSE in each copy.
+- **Modified versions.** Mark a modified version as changed. Do not present a modified version as the original FUSE.
+- **Name and logo.** The GPLv3 gives no right to use the FUSE name or logo. Ask us before you use them for a modified version.
 
-The following are strictly prohibited and constitute a material breach of this license:
+### Fair Play Rules
 
-1. **Reverse-engineering** the game client to extract information not exposed through legitimate gameplay interfaces.
-2. **Distributing** modified versions of FUSE that enable any of the restricted activities described above.
-3. **Bundling** FUSE with, or advertising it alongside, tools whose primary purpose is cheating, hacking, or exploiting the game.
-4. **Misrepresenting** FUSE as affiliated with, endorsed by, or approved by Wargaming or World of Tanks: HEAT.
-5. **Removing or altering** the anti-abuse notices, license headers, or attribution present in the FUSE source code or documentation.
+These rules apply to each plugin on the FUSE marketplace and to each FUSE account. A plugin breaks these rules when it gives a player an advantage over other players that the standard game does not give. A plugin must not:
+
+1. **Show hidden battle information.** Do not show information that the game client holds but does not show to the player, such as the positions, states or loadouts of enemy vehicles. Do not add markers, outlines, or armor and weak-spot views in battle that the game does not show.
+2. **Remove cover.** Do not remove or reduce visual or sound cover, such as terrain, buildings, foliage, smoke, fog or effects. Do not make enemy vehicles easier to see or hear than in the standard game.
+3. **Play for the player.** Do not aim, fire, move or make decisions in place of the player. A feature that holds one input, such as cruise control, is permitted if the player starts and stops it and it does not aim, fire or make decisions.
+4. **Change gameplay values.** Do not change vehicle, weapon, shell, ballistics or other values that decide the result of a battle.
+5. **Attack game integrity.** Do not inject code into the game process, or change the game's executable files or memory. Do not bypass or interfere with the anti-cheat, integrity or security systems of the game. Do not access parts of the game servers that the game does not make available to players.
+
+A feature that works in a similar way to a feature above also breaks these rules. If you are not sure about a feature, ask us before you publish it.
+
+### Game Content
+
+- An override plugin contains only the game data that it changes or adds. Do not include unchanged game files.
+- The game and its content belong to Wargaming. The rules of Wargaming for fan content and mods apply to your plugin.
+
+### Your Responsibility
+
+You use FUSE and its plugins at your own risk. The game's terms can restrict or forbid modified files and third-party software. You are responsible for following those terms. Wargaming can act against a game account, and we have no control over such action. A game update can stop FUSE or a plugin from working.
+
+### No Obligation
+
+FUSE is a free project that we develop in our spare time. We have no obligation to give support, updates or fixes. We have no obligation to keep FUSE, the marketplace or the online services available.
 
 ### Enforcement
 
-Violations of these terms automatically terminate your rights under GPLv3 with respect to FUSE, including all patent grants and downstream licensing privileges. The copyright holders reserve the right to pursue legal remedies against violators.
+- We can remove a plugin that breaks these rules from the FUSE marketplace. We can also limit or close the account that published it.
+- Wargaming can review plugins on the marketplace. We can also review a plugin at any time.
+- We can remove a plugin at any time with no notice, also when it follows these rules. When Wargaming asks us to remove a plugin, we remove it. We keep these rights in all cases.
+- These steps do not change your rights under the GPLv3.
+
+### Unofficial Project and Trademarks
+
+FUSE is unofficial and is not endorsed by Wargaming. World of Tanks, WoT: HEAT and the related names, logos and game content are the property of Wargaming.
+
+Other names and logos in FUSE belong to their owners. FUSE uses them only to name the products and services that it works with. This use does not mean that an owner endorses FUSE or has a connection with it. These names and logos include:
+
+- Wargaming and Wargaming Game Center: Wargaming.
+- Steam: Valve Corporation.
+- Windows, Xbox and TypeScript: Microsoft Corporation.
+- Discord: Discord Inc.
+- GitHub: GitHub, Inc.
+- Google: Google LLC.
+- Node.js and Electron: OpenJS Foundation.
+- OBS Studio, Rive, Vue.js, Supabase, Cloudflare, PostHog and Better Stack: their owners.
+
+### Other Terms
+
+The Terms of Service and the Privacy Policy apply to FUSE accounts and to the FUSE online services, which include the marketplace. You can read both in the FUSE App. Contact: contact@wotheatfuse.com.
 
 ---
 
@@ -47,8 +82,8 @@ Violations of these terms automatically terminate your rights under GPLv3 with r
 ![Logo](https://img.shields.io/badge/-VUE-f3f2f4?style=for-the-badge&logo=vue.js&logoColor=f3f2f4&labelColor=1D1D1D&color=1D1D1D)
 
 
-![Static Badge](https://img.shields.io/badge/RUNTIME_VERSION-5.4.0-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
-![Static Badge](https://img.shields.io/badge/LAUNCHER_VERSION-3.5.0-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
+![Static Badge](https://img.shields.io/badge/RUNTIME_VERSION-5.5.0-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
+![Static Badge](https://img.shields.io/badge/LAUNCHER_VERSION-3.6.0-1D1D1D?style=for-the-badge&labelColor=1D1D1D&color=434343)
 
 Get In Touch
 [![Discord](https://img.shields.io/badge/-DISCORD-f3f2f4?style=for-the-badge&logo=discord&logoColor=f3f2f4&labelColor=1D1D1D&color=1D1D1D)](https://discord.com/users/678198830767931431)
@@ -58,12 +93,14 @@ Get In Touch
 
 - [Getting Started](#getting-started)
 - [Installing Plugins](#installing-plugins)
+- [Game Changes](#game-changes)
 - [Overlay Editor](#overlay-editor)
+- [Apps](#apps)
 - [Hotkeys](#hotkeys)
 - [For Streamers](#for-streamers)
 - [Shipped Plugins](#shipped-plugins)
 
-> **Launch order matters:** enable FUSE in Settings before starting the game if this is your first time. Changes take effect only on a fresh game session.
+> **Launch order matters:** apply the game configuration in **Settings** before you start the game. The game reads its configuration and its files only when it starts.
 
 ---
 
@@ -78,10 +115,14 @@ Get In Touch
 - [Discovery & Load Order](#discovery--load-order)
 - [Core APIs](#core-apis)
 - [Overlays](#overlays)
+- [App Windows](#app-windows)
 - [Host Lifecycle](#host-lifecycle)
 - [WebSocket Protocol](#websocket-protocol)
 - [accessors Service](#accessors-service)
 - [Developing Plugins](#developing-plugins)
+  - [Developer mode](#developer-mode)
+  - [Environment variables](#environment-variables)
+  - [A plugin in its own repository](#a-plugin-in-its-own-repository)
 - [Project Layout](#project-layout)
 
 ---
@@ -94,31 +135,69 @@ Get In Touch
 
 # For Players
 
-FUSE runs alongside WoT:HEAT and displays real-time HUD overlays driven by live game data: energy bars, stat cards, cooldown trackers, and more. Plugins are distributed as single `.fuse` files and managed from the FUSE launcher.
+FUSE runs alongside WoT:HEAT. Plugins add overlays and apps that use live game data, change the game's UI, or change game files such as hangars and skins. Each plugin is a single `.fuse` file, and you manage your plugins in the FUSE launcher.
 
 [![Watch the FUSE demo on YouTube](https://img.youtube.com/vi/T4n21eZ9uuY/maxresdefault.jpg)](https://www.youtube.com/watch?v=T4n21eZ9uuY)
 ## Getting Started
 
-1. Install FUSE using the latest installer in Releases.
-2. Open the FUSE launcher.
-3. Go to **Settings**, set your game instance and installation directory, and enable runtime under **Master Switch**. Important: path should resolve to the game's root directory (e.g., `C:\YourPath\HEAT`).
-4. Start WoT:HEAT (or restart it if already running - the runtime requires a fresh game session).
-5. Hit **Launch** in the FUSE launcher. Overlays will appear on screen.
-6. Position your overlays in calibration mode (see [Overlay Editor](#overlay-editor)), then press `Ctrl+L` to lock.
+1. Download the latest installer from [Releases](https://github.com/AET9RNAL/HEAT-FUSE/releases) and run it.
+2. Open the FUSE launcher and accept the Terms & Conditions.
+3. Sign in, create an account, or select **Skip for now**. You do not need an account to install plugins. With an account, FUSE syncs your settings across devices, and you can publish plugins.
+4. Follow the tour. It shows the main parts of the launcher in about two minutes. To play it again, open **About** and select **Launcher** next to **Tours**.
+5. Open **Settings** and complete the three **Core Functionality** settings:
+   - **Platform**: Steam or Wargaming Game Center.
+   - **Path To Game Client**: the root folder of the game, for example `C:\YourPath\HEAT`.
+   - **Set-up Game Configuration**: turn it on to apply the FUSE configuration to the game. Game updates usually reset this configuration, so apply it again after each game update. The status corner shows when it is missing.
+6. Install plugins from **Discover**. See [Installing Plugins](#installing-plugins).
+7. Start WoT:HEAT. If the game was running when you applied the game configuration, restart the game.
+8. On the **Home** tab, select **Launch**. FUSE starts and loads your enabled plugins.
+9. Put your overlays in position in calibration mode (see [Overlay Editor](#overlay-editor)), then press `Ctrl+L` to lock them.
 
 Some overlays calibrate in two stages: first the 3rd-person position, then the 1st-person position. Each `Ctrl+L` press advances one stage.
 
 > Overlays take ~4 seconds to update after entering a battle. This is normal - the game HUD is not present before that point.
 
-> You may have to right-click the downloaded installer => properties => Unblock. This is because the installer is not digitally signed, so smart screen may silently prevent execution.
+> If Windows does not start the installer, right-click the installer, select **Properties**, select **Unblock**, then select **OK**. The installer has no digital signature, so SmartScreen can block it without a message.
 
 ---
 
 ## Installing Plugins
 
-### Manual way:
+FUSE reads the plugins folder only when it starts. For this reason, FUSE stops before it installs or updates a plugin.
 
-Drop any `.fuse` file into the `plugins/` folder inside the FUSE install directory. The launcher scans it automatically on every launch. Use the **HOME** tab in the launcher to enable or disable individual plugins, or configure via context menu next to toggle.
+### From Discover
+
+1. Open **Discover** and find a plugin. Its page shows the versions, the dependencies and the description of the author.
+2. Select **Install**. If the plugin needs other plugins, FUSE shows them and installs them too.
+3. If FUSE runs, FUSE asks to stop it. Confirm, and FUSE installs the plugin.
+4. On the **Home** tab, select **Launch** to start FUSE again.
+
+To update your plugins, select **Update All** on the **Home** tab. To update one plugin, select **Update** on its page in Discover.
+
+### Manual way
+
+1. Stop FUSE.
+2. Copy the `.fuse` file into the plugins folder: `%APPDATA%\fuse\plugins`. To open the folder from the App, open the menu next to an installed plugin on the **HOME** tab and select **Show in Explorer**.
+3. Start FUSE. FUSE reads the plugins folder each time it starts.
+
+Use the **HOME** tab to turn a plugin on or off. To change the settings of a plugin, open its menu (three dots) and select **Settings**.
+
+### Permissions
+
+A plugin asks for permission before it uses something outside its own files, for example the network or the game files. FUSE then shows a consent card. Select **Allow** or **Deny**. To change an answer later, open the plugin menu on the **Home** tab and select **Permissions**.
+
+---
+
+## Game Changes
+
+Override and hybrid plugins change game files. Each of these plugins has presets, for example a hangar scene or a skin.
+
+1. On the **Home** tab, select **Launch**. FUSE must run before you can pick a preset.
+2. Open **Game Changes** on the **Home** tab. Or open the plugin menu, select **Settings**, and open the **Game Changes** tab.
+3. Pick a preset. A group takes one preset, so a new pick replaces the old one.
+4. Start the game, or restart it. FUSE writes the change while the game is closed, and the game loads it at its next start.
+
+FUSE keeps the original files, and **Remove All** puts them back. A game update can replace the changed files. After a game update, open **Game Changes** and look at the state of each preset.
 
 ---
 
@@ -233,7 +312,7 @@ The URL is static. It does not change when you restart FUSE, restart the game, o
 | **FUSE UI** | Shared component library used by other plugins. No visible overlay of its own. |
 | **Accessors** | Core service. Reads live game values for every other plugin. Always enabled. |
 
-Per-plugin settings live in the launcher's **Plugins** tab. Position keys (type `position`) are set by dragging in the overlay editor, not typed by hand.
+To change the settings of a plugin, open its menu on the **Home** tab and select **Settings**. Position keys (type `position`) are set by dragging in the overlay editor, not typed by hand.
 
 ---
 
@@ -247,6 +326,11 @@ FUSE has four kinds of process:
 - **Overlay stage** (transparent Electron window): draws the overlays on top of the game. It is click-through except over overlay content and editor UI. OBS browser sources get a receive-only copy of the stage.
 
 Plugins are TypeScript classes bundled into single-file `.fuse` archives. They declare overlays (Rive animations or Vue components), read game state through the `accessors` service, and keep their config as JSON.
+
+**Start here:**
+
+- To work on FUSE or on a plugin in `plugins-src`, read [Developing Plugins](#developing-plugins).
+- To make a plugin in its own repository, read [A plugin in its own repository](#a-plugin-in-its-own-repository) and the [SDK package README](packages/plugin-sdk/README.md).
 
 ## Architecture
 
@@ -355,6 +439,7 @@ Each plugin ships a `manifest.json` at the package root:
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/AET9RNAL/HEAT-FUSE/main/runtime/schema/manifest.schema.json",
   "plugin_id": "my_plugin",
   "name": "My Plugin",
   "version": "1.0.0",
@@ -373,19 +458,22 @@ Each plugin ships a `manifest.json` at the package root:
 }
 ```
 
+The `$schema` line gives autocomplete and checks in editors that read JSON Schema, such as VS Code. The schema is in `runtime/schema/manifest.schema.json`. When the runtime loads a plugin, it writes a warning to the log for a field with the wrong type or a misspelt field name. The plugin still loads.
+
 | Field | Required | Description |
 |-------|----------|-------------|
 | `plugin_id` | yes | Identifier for config files, dependencies and enable/disable. Must match the archive's top-level folder. When they differ, the folder name wins. |
 | `name` | yes | Display name shown in UI and logs. |
 | `version` | yes | Semver string. |
 | `entry` | yes, without `override` | `"module:ClassName"`. The module is the bundled entry file. An override plugin has no entry. |
-| `override` | no | Prebuilt game file changes: `{ "format": 1, "presets": [{ "id", "name", "dir" }], "default": null }`. A plugin with `override` and `entry` is a hybrid plugin. |
+| `override` | no | Prebuilt game file changes: `{ "format": 1, "groups": [{ "id", "name" }], "presets": [{ "id", "name", "kind", "dir", "group", "default" }] }`. Each preset needs `kind`: `hangar`, `world` or `prefab`. `group` names a group from `groups`. At most one preset of each group has `"default": true`. A pack fails when the presets break these rules. A plugin with `override` and `entry` is a hybrid plugin. |
 | `runtime` | yes, with `entry` | `"node"`. |
 | `author` | no | Shown in the App's Plugins tab. |
 | `description` | no | Short summary. |
 | `homepage`, `tags` | no | Sent to the App with the plugin list. |
+| `license` | no | The license of the plugin as an SPDX expression, for example `MIT` or `GPL-3.0-or-later`. For a license that is not on the SPDX list, use `LicenseRef-<name>` and put its text in a `LICENSE` file next to the manifest. `pack` puts that file into the archive. Without a license, users get only the right to install and use the plugin through FUSE. |
 | `core` | no | `true` marks a core plugin. Core plugins load before user plugins and get dangerous scopes without a prompt. |
-| `min_host_version` | yes, with `override` | Lowest runtime version (current: `5.2.0`, which added custom title bars. `5.1.0` added apps). The runtime skips an incompatible plugin. |
+| `min_host_version` | yes, with `override` | Lowest runtime version. The [SDK changelog](runtime/src/sdk/CHANGELOG.md) gives the current version and what each version added. The runtime skips an incompatible plugin. |
 | `game_versions` | yes, with `override` | The game versions the plugin fits, as X.Y.Z values: `["1.2.2"]`. The upload form takes them from the manifest. |
 | `dependencies` | no | Required plugin ids: a list, or `{ "id": ">=1.0" }` with `>=`, `<=`, `==`, `>`, `<` or `*`. Providers load before consumers. |
 | `optional_dependencies` | no | Soft load-order hints. A missing plugin does not block loading. |
@@ -467,6 +555,7 @@ MyPlugin-1.0.0.fuse  (ZIP)
     ├── components/        # child components of the overlays
     ├── ui/                # UI library sources served to other plugins
     ├── js/                # scripts the plugin reads at run time
+    ├── vendor/            # one bundle of the npm packages that the overlay code imports
     └── cam/               # any other folder: only its .vue, .mjs, .css and .riv files
 ```
 
@@ -480,11 +569,14 @@ npm run pack:plugins
 
 To pack only some plugins, run `node runtime/scripts/pack-plugins.mjs energy_bar heat_stats`.
 
-The packer bundles the entry of each plugin with esbuild (`@fuse/plugin-sdk` maps to `runtime/src/sdk`). It zips the bundle with the manifest and the files above, and writes `plugins-dist/<Name>-<version>.fuse`.
+The packer runs the pack code of the SDK package (`packages/plugin-sdk/src/pack.ts`), so a plugin in this repository gets the same archive as `fuse-plugin pack` makes. It bundles the entry of each plugin with esbuild (`@fuse/plugin-sdk` maps to `runtime/src/sdk`). It zips the bundle with the manifest and the files above, and writes `plugins-dist/<Name>-<version>.fuse`. Then it removes the other archives of the same plugin from `plugins-dist`.
 
 - Bundles carry inline source maps, so a debugger can follow them back to `plugins-src`. Set `RELEASE=true` to leave them out.
 - A folder whose name starts with `_` is not a plugin. `node_modules`, `tools`, `test` and `tests` never ship.
-- Libraries that plugins import go in `plugins-src/package.json`. Install them with `npm install --prefix plugins-src`.
+- Libraries that plugins import go in `plugins-src/package.json`. Install them with `npm install --prefix plugins-src`. The packer bundles a library that the overlay code imports into `vendor/`. See [npm packages in overlays](packages/plugin-sdk/README.md#npm-packages-in-overlays).
+- The packer warns about an overlay import that the stage cannot load.
+- The packer needs the install of the SDK package too: `npm install --prefix packages/plugin-sdk`. On a fresh clone, `npm run pack:plugins` does both installs.
+- For a plugin in another repository, `fuse-plugin pack` from the SDK package makes the same archive. See [A plugin in its own repository](#a-plugin-in-its-own-repository).
 
 ---
 
@@ -501,15 +593,27 @@ The runtime scans one folder for `.fuse` archives: `FUSE_USER_PLUGINS_DIR`. The 
 
 Each skipped or failed plugin shows an error notification with the reason.
 
+Keep one archive for each plugin in the folder. With two archives of one `plugin_id`, the runtime uses the archive whose file name sorts last by character code, so `canvas_ui-2.0.0.fuse` wins over `CanvasUI-2.0.1.fuse`. The packer and `fuse-plugin pack` remove the other archives of a plugin when they write a new one.
+
 Plugins start one at a time, in order, when the first client authenticates. For each plugin the queue:
 
 1. Shows the consent card for each dangerous scope that has no answer yet.
 2. Starts the process and runs `setup()`.
 3. Waits on a plugin with `requiresCalibration` until the user locks it.
 
+**Reload.** `Ctrl+R` stops every plugin and scans the folder again. With **Plugin reload** on in **Settings > Developer**, the runtime watches the folder and reloads one plugin at a time:
+
+- A new archive of a loaded plugin starts that plugin again, and each plugin that depends on it. The other plugins keep their processes.
+- When only overlay files changed in the archive, the plugin process keeps running, and the stage reloads the overlays.
+- An archive of a plugin that the runtime did not load before reloads all plugins, as `Ctrl+R` does.
+- A removed archive starts no reload. The plugin runs until the next full reload.
+- During the first-time plugin setup, a new archive waits until the setup ends.
+
 ---
 
 ## Core APIs
+
+This section explains the APIs. For each type and member of `@fuse/plugin-sdk`, make the API reference from the SDK types. Run `npm run docs` in `runtime`, then open `runtime/sdk-docs/index.html`. The [SDK changelog](runtime/src/sdk/CHANGELOG.md) gives the changes in each runtime version.
 
 ### FuseContext
 
@@ -1097,7 +1201,8 @@ A window with `titleBar: false` has no FUSE title bar, fill, border or bevel. Th
 3. **Tick loop** - `tick(dt)` goes to every plugin process every ~50 ms. Resource metrics go to the stage each second.
 4. **Enable / disable** - the App starts or stops one plugin process. An enabled plugin joins the current host state.
 5. **Hot reload** (`Ctrl+R`) - stops all plugins in reverse order with `teardown("restart")`. Reads the permission decisions again and discovers the archives again. Starts every plugin in the `locked` state.
-6. **Shutdown** (`Ctrl+P` or App exit) - `teardown("shutdown")` in reverse load order, then the runtime closes storage and exits.
+6. **One-plugin reload** (dev rebuild or **Plugin reload**) - stops one plugin and the plugins that depend on it with `teardown("restart")`. It starts the plugin from its new archive, then starts the dependents again. See [Discovery & Load Order](#discovery--load-order).
+7. **Shutdown** (`Ctrl+P` or App exit) - `teardown("shutdown")` in reverse load order, then the runtime closes storage and exits.
 
 The App can launch the runtime straight to `locked` (`FUSE_AUTO_LOCK=1`). That launch skips the calibration of each plugin.
 
@@ -1109,11 +1214,11 @@ Single WS endpoint at `ws://127.0.0.1:<port>/ws`. The first message must be `{ t
 
 | Direction | Messages |
 |---|---|
-| Runtime to control | `plugin:registered`, `plugin:status_changed`, `config:value_changed`, `hotkey:rebound`, `host:state_changed`, `host:hotkeys`, `stage:tour_done`, `app:list`, `launcher:settings`, `app:open_settings`, and `<plugin_id>.*` messages from `host.broadcast` |
-| Runtime to stage and view | `overlay:declared`, `overlay:data`, `overlay:transform`, `overlay:size`, `overlay:visibility`, `overlay:removed`, `overlay:reload`, `overlay:inspector`, `inspector:values`, `window:opened`, `window:data`, `window:state`, `window:order`, `window:closed`, `plugin:list`, `plugin:metrics`, `stage:notify`, `stage:dismiss`, `audio:master`, `audio:preload`, `audio:play`, `audio:stop`, `audio:stop_all`, `host:state_changed`, `host:hotkeys` |
+| Runtime to control | `plugin:registered`, `plugin:deregistered`, `plugin:status_changed`, `plugin:permissions`, `plugin:overrides`, `config:value_changed`, `hotkey:rebound`, `host:state_changed`, `host:hotkeys`, `stage:tour_done`, `app:list`, `launcher:settings`, `app:open_settings`, and `<plugin_id>.*` messages from `host.broadcast` |
+| Runtime to stage and view | `overlay:declared`, `overlay:data`, `overlay:transform`, `overlay:size`, `overlay:visibility`, `overlay:removed`, `overlay:reload`, `overlay:vendors`, `overlay:inspector`, `inspector:values`, `window:opened`, `window:data`, `window:state`, `window:order`, `window:closed`, `plugin:list`, `plugin:metrics`, `stage:notify`, `stage:dismiss`, `audio:master`, `audio:preload`, `audio:play`, `audio:stop`, `audio:stop_all`, `host:state_changed`, `host:hotkeys` |
 | Runtime to stage only | `stage:settings`, `stage:metrics`, `app:list`, `app:configure_result`, `launcher:settings`, `console:open`, `console:close`, `window:take_focus` |
 | Stage to runtime | `overlay:transform` (editor commits a rect), `overlay:action`, `inspector:set`, `inspector:action`, `stage:dismiss`, `host:request`, `stage:tour_done`, `permissions:review`, `app:launch`, `app:favorite`, `app:pin`, `app:configure`, `app:quit`, `app:open_settings`, `console:toggle`, `console:closed`, `hotkeys:capture`, `window:command`, `window:rect`, `window:action` |
-| Control to runtime (JSON-RPC 2.0) | `config.update`, `config.action`, `plugin.setEnabled`, `hotkey.rebind`, `overlay.setVisible`, `audio.setMaster`, `stage.setPerfWidget`, `stage.setTour`, `app.setLanguage`, `app.setGameConfig`, `app.list`, `app.launch`, `app.configure`, `app.favorite`, `app.pin`, `launcher.settings` |
+| Control to runtime (JSON-RPC 2.0) | `config.update`, `config.action`, `plugin.setEnabled`, `permissions.review`, `override.select`, `override.pick`, `override.removeAll`, `hotkey.rebind`, `overlay.setVisible`, `audio.setMaster`, `stage.setPerfWidget`, `stage.setTour`, `dev.setMode`, `app.setLanguage`, `app.setGameConfig`, `app.list`, `app.launch`, `app.configure`, `app.favorite`, `app.pin`, `launcher.settings` |
 
 The `view` role only receives.
 
@@ -1247,23 +1352,86 @@ Legacy aliases remain readable for old plugins: `multiplayer_vehicle_health`, `m
 
 ## Developing Plugins
 
-1. Run `npm install` in `frontend/fuse`, and `npm install --prefix plugins-src` for the libraries that plugins import.
-2. Run `npm run dev` in `frontend/fuse`. It builds the runtime (and installs its packages the first time), downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App.
-3. After a change to plugin code (`plugin.ts` and the modules it imports), run `npm run pack:plugins`. Then press `Ctrl+R` to reload all plugins.
-4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`, and the stage reloads the overlay.
+1. Run `npm install` in `frontend/fuse`.
+2. Run `npm run dev` in `frontend/fuse`. It builds the runtime, downloads the plugin Node, packs every plugin into `plugins-dist/`, and starts the App. The first run also installs the packages of `runtime`, `plugins-src` and `packages/plugin-sdk`.
+3. After a change to plugin code, save the file. Plugin code is `plugin.ts` and the modules that it imports, `manifest.json`, `locales/`, `js/` and `overrides/`. The runtime packs only that plugin into `plugins-dist/` and loads the new archive. That plugin and the plugins that depend on it start again, and the stage reloads the overlays. The other plugins keep their processes and their state.
+4. After a change to an overlay file (`.vue`, `.mjs`, `.css`, `.riv`, images), save the file. In dev the runtime serves overlay files from `plugins-src`. The plugin process keeps running, and the stage reloads the overlay.
+5. Press `Ctrl+R` to reload all plugins, for example after `npm run pack:plugins` or after a change to the dependencies between plugins.
+
+**A new plugin.** The runtime watches only the plugins that it loaded. For a new folder in `plugins-src`, run `node runtime/scripts/pack-plugins.mjs <folder>` from the repository root. Then press `Ctrl+R`. With **Plugin reload** on, the new archive starts this reload itself.
+
+**Build errors.** When a pack fails, the stage shows `<plugin_id> failed to build` with the file, the line and the esbuild message. The full pack output goes to the App's console. The plugin keeps running from its last good archive. The next good pack removes the error.
+
+**npm packages in overlays.** Overlay files in `plugins-src` can import npm packages. Add a package to `plugins-src/package.json` with `npm install <package> --prefix plugins-src`. The packer puts each package that an overlay file imports into `vendor/` in the archive. A plugin with a `vendor/` folder needs `"min_host_version": "5.5.0"`. The stage loads `vendor/` from the archive, also in dev. A save of an overlay file does not pack the plugin. Thus, after you add an import of a new package, save a plugin code file, or pack the plugin and press `Ctrl+R`. See [npm packages in overlays](packages/plugin-sdk/README.md#npm-packages-in-overlays).
 
 Logs from the runtime and from every plugin process go to the App's console.
 
+### Developer mode
+
+The App's **Settings > Developer** section has three settings. A plugin in `plugins-src` needs none of them, because `npm run dev` does the same work for the FUSE checkout.
+
+| Setting | Effect |
+|---|---|
+| **Overlay live reload** | Overlays load their files from the **Plugin source folder**, not from the archive. A saved file reloads them. |
+| **Plugin source folder** | A plugin folder, or a folder of plugin folders. FUSE finds each plugin by the `plugin_id` in its `manifest.json`. |
+| **Plugin reload** | A new archive in the plugins folder starts that plugin and its dependents again. The other plugins keep running. |
+
+When **Plugin reload** is on with `npm run dev`, the runtime still loads each new archive one time. See [Developer mode](packages/plugin-sdk/README.md#developer-mode) in the SDK README.
+
+### Environment variables
+
 | Variable | Read by | Effect |
 |---|---|---|
-| `FUSE_DEV_PLUGINS` | runtime | Unset: serve the overlay files of every plugin from `plugins-src` when that folder exists. `*` or `id1,id2`: only these plugins. Empty: off. |
-| `FUSE_DEV_PLUGINS_SRC` | runtime | Another plugin source folder. Default `<repo>/plugins-src`. |
+| `FUSE_DEV_PLUGINS` | runtime | Unset: when `plugins-src` exists, serve the overlay files of every plugin from it, and repack a plugin after a save of its code. `*` or `id1,id2`: only these plugins. Empty: off. |
+| `FUSE_DEV_PLUGINS_SRC` | runtime | Another folder of plugin folders. Each folder maps to the `plugin_id` in its `manifest.json`. Default `<repo>/plugins-src`. |
 | `FUSE_PLUGIN_INSPECT=<plugin_id>` | runtime | Starts that plugin with `--inspect=0` and **without** the permission model, so a debugger can attach. Use it only to debug. |
 | `FUSE_INSPECT_PORT` | App | The runtime's inspector port. Default `9229`. |
 | `FUSE_INSPECT=brk` | App (dev) | The runtime pauses at its first line until a debugger attaches. |
 | `FUSE_LOG_LEVEL` | runtime, plugins | `debug`, `info` (default), `warning` or `error`. |
 | `FUSE_DATA_DIR` | runtime | The data folder. The App sets it. |
 | `FUSE_USER_PLUGINS_DIR` | runtime | The folder scanned for `.fuse` archives. The App sets it. |
+| `FUSE_REPO_ROOT` | runtime | The FUSE checkout. Default: the nearest parent folder of the runtime that holds `.git` or `backend`. |
+| `FUSE_PACK_SRC_DIR` | `pack-plugins.mjs` | The folder of plugin folders to pack. Default `<repo>/plugins-src`. The dev rebuild sets it. |
+| `FUSE_PACK_OUT_DIR` | `pack-plugins.mjs` | The folder for the archives. Default `<repo>/plugins-dist`. The dev rebuild sets it to the plugins folder. |
+| `RELEASE=true` | `pack-plugins.mjs` | Packs the archives without source maps. |
+
+The App also sets `FUSE_AUTO_LOCK`, `FUSE_STAGE_TOUR`, `FUSE_APP_LANGUAGE`, `FUSE_CDP_PORT`, `FUSE_GAME_DIRS` and `FUSE_PLUGIN_NODE` for the runtime. Do not set them by hand.
+
+### A plugin in its own repository
+
+The SDK is also an npm package, `@heat-fuse/plugin-sdk`, with the `fuse-plugin` CLI. A plugin repository does not need a copy of FUSE.
+
+1. Run `npx --package @heat-fuse/plugin-sdk fuse-plugin init my_plugin`. Then run `npm install` in `my_plugin`.
+2. Run `npm run check`. It type-checks the plugin and checks its manifest.
+3. Run `npm run deploy`. It packs the plugin into the plugins folder of the installed FUSE. Then press `Ctrl+R` in FUSE.
+
+To work on the plugin in the dev App, turn on **Settings > Developer > Plugin reload**. Then run `npx fuse-plugin dev --out <repo>/plugins-dist` in the plugin repository. Each saved change packs the plugin again, and the App starts it again. For overlay work with no pack, also turn on **Overlay live reload** and set **Plugin source folder** to the plugin folder. The [package README](packages/plugin-sdk/README.md) has the full CLI.
+
+**Test the package before a release.** The package can publish its working copy to a local npm registry:
+
+```
+cd packages/plugin-sdk
+npm install
+npm run registry
+```
+
+`npm run registry` starts Verdaccio on `http://127.0.0.1:4873/`, publishes the package, and keeps the registry running. After a change to the package, run `npm run registry:publish` in a second terminal. In the terminal of the plugin repository, set the local registry:
+
+```
+export npm_config_userconfig="<repo>/packages/plugin-sdk/local-registry/storage/npmrc"
+```
+
+Then the `npx` and `npm install` commands above get the package from the local registry. Other terminals do not change.
+
+The package source is in `packages/plugin-sdk`. Its build takes the SDK from `runtime/src/sdk`, so the runtime and the package share one copy of the SDK. The package version must be the same as `HOST_VERSION`, and a runtime test checks this. To publish a version:
+
+```
+cd packages/plugin-sdk
+npm install
+npm publish
+```
+
+`npm publish` builds the package and runs its tests before it uploads.
 
 ---
 
@@ -1276,9 +1444,11 @@ HEAT_SACLOS/
 │   ├── src/plugin-host/     # the plugin process entry and its FuseContext
 │   ├── src/sdk/             # @fuse/plugin-sdk: base class, types and helpers for plugins
 │   ├── src/server/          # WebSocket + HTTP server
-│   └── scripts/             # pack-plugins.mjs
+│   └── scripts/             # pack-plugins.mjs, which runs the pack code of packages/plugin-sdk
 ├── plugins-src/             # plugin sources, one folder for each plugin_id
 ├── plugins-dist/            # packed .fuse archives, the plugins folder in dev
+├── packages/plugin-sdk/     # the SDK as an npm package, with the fuse-plugin CLI
+│   └── src/pack.ts          # the pack code for fuse-plugin and pack-plugins.mjs
 ├── frontend/fuse/           # Electron + Vue App
 │   ├── electron/            # main process: runtime spawn, stage window, consent, secrets, OBS server
 │   ├── src/                 # the App UI

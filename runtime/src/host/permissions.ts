@@ -9,6 +9,7 @@ import { logger } from "../log.js";
 import type { NotificationHub } from "./NotificationHub.js";
 import type { DiscoveredPlugin } from "./types.js";
 import type { PermissionState, PluginPermissions } from "../sdk/permissions.js";
+import { asRecord } from "../utils/values.js";
 
 export type ScopeLevel = "normal" | "dangerous" | "core";
 
@@ -437,10 +438,6 @@ export class PermissionManager {
       duration: 10_000,
     });
   }
-}
-
-function asRecord(v: unknown): Record<string, unknown> {
-  return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 }
 
 function sanitizeGrants(v: unknown): Record<string, boolean> {

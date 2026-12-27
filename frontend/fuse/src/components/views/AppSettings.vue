@@ -14,6 +14,7 @@ import { useAppStore, type AppLanguage } from '../../stores/app'
 import { eventBus } from '../../events/eventBus'
 import { useI18n } from '../../composables/useI18n'
 import { useSettingAttention } from '../../composables/useSettingAttention'
+import { logger } from '../../utils/logger'
 
 const store = useAppStore()
 const { t } = useI18n()
@@ -65,7 +66,10 @@ const consoleCombo = computed(() => hotkeyOverrides.value[CONSOLE_ACTION] ?? 'ct
 /** Saved for the next start, and applied now when FUSE runs. */
 function setConsoleCombo(combo: string): void {
     setCombo(CONSOLE_ACTION, combo)
-    if (fuseRunning.value) void useFuseConnection().rebindHotkey('host', CONSOLE_ACTION, combo).catch(() => {})
+    if (!fuseRunning.value) return
+    useFuseConnection().rebindHotkey('host', CONSOLE_ACTION, combo).catch((e: unknown) => {
+        logger.warn('FUSE: hotkey.rebind failed', { action: CONSOLE_ACTION, error: e instanceof Error ? e.message : String(e) })
+    })
 }
 
 const edgeOptions = computed<SelectOption[]>(() => [
@@ -482,14 +486,39 @@ const portDescription = computed(() =>
                 </div>
             </section>
 
-            <!-- Debug -->
+            <!-- Developer: overlay live reload and plugin reload are separate, so an author can use one alone -->
             <section class="panel">
-                <h2 class="panel-title">{{ t('appsettings.debug.title') }}</h2>
+                <h2 class="panel-title">{{ t('appsettings.developer.title') }}</h2>
                 <div class="options">
+                    <eSetting
+                        icon="overlay"
+                        modelValue="secondary"
+                        :label="t('appsettings.developer.overlayReload')"
+                        :description="t('appsettings.developer.overlayReloadDesc')"
+                        :value="store.devOverlayReload"
+                        @update:value="store.devOverlayReload = $event as boolean"
+                    />
+                    <eSetting
+                        icon="folder"
+                        :label="t('appsettings.developer.sourceDir')"
+                        :description="t('appsettings.developer.sourceDirDesc')"
+                        type="dir"
+                        :disabled="!store.devOverlayReload"
+                        :value="store.devSourceDir"
+                        @update:value="store.devSourceDir = $event as string"
+                    />
+                    <eSetting
+                        icon="reload"
+                        modelValue="secondary"
+                        :label="t('appsettings.developer.pluginReload')"
+                        :description="t('appsettings.developer.pluginReloadDesc')"
+                        :value="store.devPluginReload"
+                        @update:value="store.devPluginReload = $event as boolean"
+                    />
                     <eSetting
                         icon="console"
                         modelValue="secondary"
-                        :label="t('appsettings.debug.overlayDevtools')"
+                        :label="t('appsettings.developer.overlayDevtools')"
                         :value="overlayDevtoolsOpen"
                         @update:value="overlayDevtoolsOpen = $event as boolean"
                     />

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Windowed apps on the stage. A plugin declares its apps in the manifest `apps` list
  */

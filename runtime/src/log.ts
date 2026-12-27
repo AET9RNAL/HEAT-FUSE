@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// The plugin SDK bundles this file, so it carries the SDK license, not the GPL of the runtime.
 export type LogLevel = "debug" | "info" | "warning" | "error";
 
 const LEVEL_ORDER: Record<LogLevel, number> = {
@@ -20,6 +22,10 @@ function write(level: LogLevel, source: string, msg: string): void {
   process.stderr.write(`${ts} | ${level.toUpperCase()}${src} | ${msg}\n`);
 }
 
+/**
+ * Writes lines to the App's console, at or above the level that `FUSE_LOG_LEVEL` sets. `exception` adds the message
+ * and stack of `err`. `bind` returns a logger that tags each line with `source`.
+ */
 export interface Logger {
   debug(msg: string): void;
   info(msg: string): void;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * The physical keyboard, served by FUSE as the `keyboard` service.
  *

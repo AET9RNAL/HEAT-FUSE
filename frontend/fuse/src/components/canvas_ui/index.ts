@@ -1,4 +1,4 @@
-// App copy of plugins-src/canvas_ui/ui, without GlassObject (three.js).
+// App copy of plugins-src/canvas_ui/ui.
 // Effects need the html-in-canvas API (CanvasDrawElement) and show plain HTML without it.
 export { default as AsciiSweep } from "./AsciiSweep.vue";
 export { default as Asciify } from "./Asciifi.vue";
