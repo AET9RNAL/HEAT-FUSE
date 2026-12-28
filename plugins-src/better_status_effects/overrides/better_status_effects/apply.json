@@ -1,0 +1,82 @@
+{
+  "format": "fuse-override/1",
+  "name": "Default",
+  "created": "2026-12-28T02:02:40.483Z",
+  "pack": "aa_override.zip",
+  "entries": [
+    ".assets/output/e_burning_status_effectab48df061a09ecf95216cae03875a871.client.scene",
+    ".assets/output/e_irradiated_status_effect5f0c003cf439427f60b2818b2e16edba.client.scene",
+    ".assets/output/e_jammed_status_effect97754ce19905ffc737c8350e62769805.client.scene",
+    ".assets/output/e_slowed_status_effect8efa31b2b1ee1504b173c1c261fa85fc.client.scene",
+    ".assets/output/e_vulnerable_status_effectfe37e21bca962e51df8b567bee5222e0.client.scene",
+    ".assets/output/e_fragility_status_effect33c391da6b9044622d1cab8a1c1e8b7e.client.scene",
+    ".assets/output/status_effect_immobilizedf5c15abf20fa4177dfdce0ad2c47b9d7.client.scene",
+    ".assets/output/fire_damage_effect_storage78fb34aeac76515ac6d0770f56c3c195.client.scene",
+    ".assets/output/radiation_damage_effect_storage169a951541aee98dac43430bac4797fc.client.scene",
+    ".assets/output/shock_damage_effect_storage80956d386ddc297344edc9445b1817cc.client.scene",
+    ".assets/output/slow_effect_storageee7aa9630655a1dde17ba304e42a7a5a.client.scene"
+  ],
+  "originals": {
+    ".assets/output/e_burning_status_effectab48df061a09ecf95216cae03875a871.client.scene": {
+      "size": 1602,
+      "sha256": "64fc24c0ce05d4fb25929e1bf750a3faa7eb1e7a3c761169bd82f1587833db7d"
+    },
+    ".assets/output/e_irradiated_status_effect5f0c003cf439427f60b2818b2e16edba.client.scene": {
+      "size": 1230,
+      "sha256": "4859415e5d36a3f70c6b8b306ad8f64dcdead5689c83d042700fe2cb75e54d76"
+    },
+    ".assets/output/e_jammed_status_effect97754ce19905ffc737c8350e62769805.client.scene": {
+      "size": 1533,
+      "sha256": "dd94268d771dc4fdf266372bc80b9e1f578745fcc5f103e152c5cdda719f9c06"
+    },
+    ".assets/output/e_slowed_status_effect8efa31b2b1ee1504b173c1c261fa85fc.client.scene": {
+      "size": 979,
+      "sha256": "3e4dada36490265be8f6f38a40eb669ca252a586c616458059a71cb77e595439"
+    },
+    ".assets/output/e_vulnerable_status_effectfe37e21bca962e51df8b567bee5222e0.client.scene": {
+      "size": 1030,
+      "sha256": "9ab0cf58f3b1a0c13d0bce052de43c5d9d232a8fdd46007bc10e72429c3c7881"
+    },
+    ".assets/output/e_fragility_status_effect33c391da6b9044622d1cab8a1c1e8b7e.client.scene": {
+      "size": 849,
+      "sha256": "45fb7aa44434d063f2d821de65fef0e1cfc722bc29acd9001190a4debe9e3282"
+    },
+    ".assets/output/status_effect_immobilizedf5c15abf20fa4177dfdce0ad2c47b9d7.client.scene": {
+      "size": 624,
+      "sha256": "8996269fc44cfea4c12333f3535520b8930e8a04e1067464611ea093220f39f8"
+    },
+    ".assets/output/fire_damage_effect_storage78fb34aeac76515ac6d0770f56c3c195.client.scene": {
+      "size": 603,
+      "sha256": "e7f51c1276d906df1b94d9ccd09c321c5d951a2a231f6815e5d88f6740725da7"
+    },
+    ".assets/output/radiation_damage_effect_storage169a951541aee98dac43430bac4797fc.client.scene": {
+      "size": 1331,
+      "sha256": "e7d70527df5d6361f35775768670daf7428429ad12e4f9d2ae8491bfc9a23ba4"
+    },
+    ".assets/output/shock_damage_effect_storage80956d386ddc297344edc9445b1817cc.client.scene": {
+      "size": 1328,
+      "sha256": "3adf85969072e0cba9472251efa6ebdbed2a6ec290b50ef9d70d73bae23331b4"
+    },
+    ".assets/output/slow_effect_storageee7aa9630655a1dde17ba304e42a7a5a.client.scene": {
+      "size": 1083,
+      "sha256": "46c0fa2231391a9260fc8c51696825097bcd5eb814cc271996556b3d62ff282b"
+    }
+  },
+  "project": [],
+  "origin": {
+    "out": "omy6mr92i",
+    "sources": [
+      "e_burning_status_effect",
+      "e_irradiated_status_effect",
+      "e_jammed_status_effect",
+      "e_slowed_status_effect",
+      "e_vulnerable_status_effect",
+      "e_fragility_status_effect",
+      "status_effect_immobilized",
+      "fire_damage_effect_storage",
+      "radiation_damage_effect_storage",
+      "shock_damage_effect_storage",
+      "slow_effect_storage"
+    ]
+  }
+}
