@@ -1,11 +1,34 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { FusePlugin, type FuseContext } from "@fuse/plugin-sdk";
+import { FusePlugin, type FuseContext, type InspectorSection } from "@fuse/plugin-sdk";
 
 const DEFAULT_CDP_PORT = 17503;
 const PAGE = "markers/index.html";
 const CHECK_SECONDS = 1;
+
+const DEFAULT_POSITION = "below";
+const SECTIONS: InspectorSection[] = [
+  {
+    id: "bse.layout",
+    label: "Layout",
+    order: 10,
+    controls: [
+      {
+        type: "segmented",
+        id: "position",
+        key: "position",
+        label: "Position",
+        tooltip: "Where the effects show, relative to the health bar of the vehicle.",
+        options: [
+          { value: "below", label: "Below", tooltip: "Under the health bar." },
+          { value: "above", label: "Above", tooltip: "Between the health bar and the vehicle name. Shows a maximum of four effects." },
+          { value: "right", label: "Right", tooltip: "To the right of the health bar." },
+        ],
+      },
+    ],
+  },
+];
 
 interface GameConfigService {
   readonly port?: number;
@@ -120,8 +143,9 @@ export class BetterStatusEffectsPlugin extends FusePlugin {
 
   private ctx!: FuseContext;
   private page!: MarkersPage;
-  private check = "";
-  private install = "";
+  private script = "";
+  private css = "";
+  private sig = "";
   private sinceCheck = 0;
   private busy = false;
   private lastProblem = "";
@@ -130,12 +154,18 @@ export class BetterStatusEffectsPlugin extends FusePlugin {
     this.ctx = ctx;
     this.page = new MarkersPage(() => cdpPort(ctx));
     const read = (name: string): string => fs.readFileSync(path.join(ctx.packageRoot, "js", name), "utf-8");
-    const script = read("status_strip.js");
-    const css = read("status_strip.css");
+    this.script = read("status_strip.js");
+    this.css = read("status_strip.css");
     // The signature covers both files, so a plugin update replaces a strip that is already in the page.
-    const sig = createHash("sha256").update(script).update(css).digest("hex").slice(0, 16);
-    this.check = `!!window.__fuseBse && window.__fuseBse.keep(${JSON.stringify(sig)})`;
-    this.install = `window.__fuseBseCfg = ${JSON.stringify({ css, sig })};\n${script}`;
+    this.sig = createHash("sha256").update(this.script).update(this.css).digest("hex").slice(0, 16);
+
+    ctx.config.defaults({ position: DEFAULT_POSITION }).load();
+    ctx.config.schema(SECTIONS);
+    ctx.config.watch("position", () => (this.sinceCheck = CHECK_SECONDS));
+  }
+
+  private position(): string {
+    return String(this.ctx.config.get("position", DEFAULT_POSITION));
   }
 
   override tick(dt: number): void {
@@ -150,8 +180,11 @@ export class BetterStatusEffectsPlugin extends FusePlugin {
 
   private async apply(): Promise<void> {
     if (!(await this.page.connect())) return;
-    if ((await this.page.evaluate(this.check)) === true) return;
-    const result = String(await this.page.evaluate(this.install));
+    const position = this.position();
+    const keep = `window.__fuseBse.keep(${JSON.stringify(this.sig)}, ${JSON.stringify(position)})`;
+    if ((await this.page.evaluate(`!!window.__fuseBse && ${keep}`)) === true) return;
+    const cfg = JSON.stringify({ css: this.css, sig: this.sig, position });
+    const result = String(await this.page.evaluate(`window.__fuseBseCfg = ${cfg};\n${this.script}`));
     if (result.startsWith("installed")) {
       this.lastProblem = "";
       this.ctx.logger.info(`Status strip ${result}`);
