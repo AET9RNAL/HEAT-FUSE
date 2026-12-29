@@ -1,5 +1,8 @@
 import fs from "node:fs";
 import { FusePlugin, type FuseContext, type InspectorSection, type OverlayHandle } from "@fuse/plugin-sdk";
+import { MatchPhase, type Phase } from "./matchPhase.js";
+import { RespawnTimers } from "./respawnTimers.js";
+import { REVEAL_OUT_S } from "./ui/railReveal.mjs";
 
 /**
  * HEAT Stats' tags, when it is installed
@@ -56,13 +59,25 @@ interface Warrior {
   platoon_mate: number;
 }
 
-/** One scoreboard row as scraped by read_battle_app.js (`sb_ally_rows`). */
-interface ScoreRow {
+/** The part of a player in Accessors' `roster` read that `sb_warriors` leaves out, plus the keys to join the two. */
+interface RosterPlayer {
+  userName?: string | null;
+  account?: { uniqueName?: string | null } | null;
+  team?: number | null;
+  score?: number | null;
+  isDead?: boolean | null;
+  respawnLeft?: number | null;
+}
+
+interface Scored {
   name: string;
   score: number;
-  damage: number;
-  deaths: number;
-  kcd: string;
+}
+
+interface RosterEntry extends Scored {
+  team: number | null;
+  dead: boolean;
+  left: number;
 }
 
 interface Cell {
@@ -72,14 +87,19 @@ interface Cell {
   marks: Array<{ icon: string; color: string }>;
   role: string;
   dead: boolean;
-  respawning: boolean;
+  /** Seconds until the respawn of a dead player, or null when the game gives no time. */
+  respawnIn: number | null;
   health: number | null;
   name: string;
+  /** Short name of the vehicle, or "" when it is not known. */
+  callsign: string;
   isPlayer: boolean;
   hasBomb: boolean;
   isSelf: boolean;
   /** Squad group ID within the team; 0 = solo (no squad). */
   squad: number;
+  /** In the squad of the local player. */
+  squadMate: boolean;
   /** Top scorer on this cell's team. */
   leader: boolean;
 }
@@ -202,6 +222,14 @@ const DISPLAY_BY_KEY: Record<string, string> = Object.fromEntries(
   Object.entries(DISPLAY_SLUGS).map(([name, slug]) => [displayKey(name), slug]),
 );
 
+const CALLSIGN_BY_SLUG: Record<string, string> = Object.fromEntries(
+  Object.entries(DISPLAY_SLUGS).map(([name, slug]) => [slug, name.toUpperCase()]),
+);
+
+/** The callsign of an art file for the calibration. A vehicle outside the game's list gets it from its file name. */
+const callsignOf = (slug: string | null): string =>
+  slug ? (CALLSIGN_BY_SLUG[slug] ?? slug.replace(/^[a-z]+\d+_/, "").replaceAll("_", " ").toUpperCase()) : "";
+
 const SIM_NAMES = [
   "VOLKOV", "HARLAN", "KESTREL", "DRAGO", "NOVAK",
   "RIVERA", "OKONKWO", "SVEN", "TAKEDA", "MERCER",
@@ -209,10 +237,22 @@ const SIM_NAMES = [
 /** Ally / enemy role rosters for the calibration battle. */
 const SIM_ROLES = ["marksman", "assault", "defender", "defender", "support"];
 
-// Leader = top `score` 
-const LEAD_MIN = 1;
-const LEAD_REL = 0.05;
-const LEAD_ABS = 25;
+const LAYOUTS = [
+  { value: "rail", label: "NEW", tooltip: "Slanted tiles with a large vehicle, its callsign and a wide health bar." },
+  { value: "scoreboard", label: "OLD", tooltip: "Horizontal strip, like the game's own." },
+  { value: "simplified", label: "Simplified", tooltip: "Class icons only, with HP as the fill." },
+];
+const DEFAULT_LAYOUT = "rail";
+
+/** The stage starts the end animation later than the plugin, so the board stays a little longer than the animation. */
+const END_S = REVEAL_OUT_S + 0.2;
+
+/** The fake match of the calibration view. */
+const SIM_MATCH_S = 20;
+const SIM_PAUSE_S = 0.6;
+
+/** The most cells of one team in one row. The rest of the team goes to the next row. */
+const ROW_CELLS = 10;
 
 const CLASS_ORDER = ["marksman", "assault", "defender", "support"];
 const classRank = (role: string): number => {
@@ -237,8 +277,13 @@ export class HudScoreboardPlugin extends FusePlugin {
   private simEventIn = 0;
   private allyLeader: string | null = null;
   private enemyLeader: string | null = null;
+  private readonly respawns = new RespawnTimers();
   private hostVisible = true;
   private lastVisible: boolean | null = null;
+  private readonly phase = new MatchPhase();
+  /** The last board of the match. The roster can be empty before the end animation is over. */
+  private lastRoster: Record<string, unknown> | null = null;
+  private simTime = 0;
 
   private rd(name: string): unknown {
     return this.acc ? this.acc.read(name) : undefined;
@@ -285,11 +330,7 @@ export class HudScoreboardPlugin extends FusePlugin {
             id: "layout",
             key: "layout",
             label: "Layout",
-            options: [
-              { value: "scoreboard", label: "Scoreboard", tooltip: "Horizontal strip, like the game's own." },
-              { value: "columns", label: "Columns", tooltip: "Vertical two-column roster." },
-              { value: "simplified", label: "Simplified", tooltip: "Class icons only, with HP as the fill." },
-            ],
+            options: LAYOUTS,
           },
           {
             type: "switch",
@@ -303,14 +344,14 @@ export class HudScoreboardPlugin extends FusePlugin {
             id: "show_names",
             key: "show_names",
             label: "Player names",
-            tooltip: "Show player names.",
+            tooltip: "Show player names. In the NEW layout, a name takes the place of the callsign.",
           },
         ],
       },
       {
         id: "hs.colors",
         label: "Team Colours",
-        description: "Health bars, frames, flames and column headers follow these.",
+        description: "Health bars, frames, flames and tabs follow these.",
         order: 11,
         controls: [
           {
@@ -347,16 +388,21 @@ export class HudScoreboardPlugin extends FusePlugin {
       .defaults({
         vue_overlay_pos: null,
         vue_width: 1500,
-        vue_height: 50,
+        vue_height: 90,
         mirror_enemies: true,
         show_names: false,
-        layout: "scoreboard",
+        layout: DEFAULT_LAYOUT,
         vehicle_slugs: {},
         show_in: DEFAULT_SHOW_IN,
         ally_color: ALLY_COLOR,
         enemy_color: ENEMY_COLOR,
       })
       .load();
+
+    // A config file can hold a layout that this version does not have. The control would then show no pick.
+    if (!LAYOUTS.some((option) => option.value === ctx.config.get("layout", DEFAULT_LAYOUT))) {
+      ctx.config.set("layout", DEFAULT_LAYOUT);
+    }
 
     const saved = ctx.config.get<Record<string, string>>("vehicle_slugs", {});
     this.slugMap = { ...SLUG_SEED, ...(saved && typeof saved === "object" ? saved : {}) };
@@ -369,7 +415,7 @@ export class HudScoreboardPlugin extends FusePlugin {
     ctx.config.schema(sections);
 
     const w = Number(ctx.config.get("vue_width", 1500)) || 1500;
-    const h = Number(ctx.config.get("vue_height", 50)) || 50;
+    const h = Number(ctx.config.get("vue_height", 90)) || 90;
     this.ov = ctx.overlays.declare({
       id: "hudScoreboard",
       kind: "vue",
@@ -388,6 +434,9 @@ export class HudScoreboardPlugin extends FusePlugin {
     this.sim = [];
     this.allyLeader = null;
     this.enemyLeader = null;
+    this.respawns.reset();
+    this.phase.reset();
+    this.lastRoster = null;
     this.lastJson = "";
     this.lastVisible = null;
   }
@@ -397,13 +446,30 @@ export class HudScoreboardPlugin extends FusePlugin {
     this.applyVisibility();
   }
 
+  private sceneTags(): string[] {
+    const tags = this.rd("scene_tags");
+    return Array.isArray(tags) ? tags.map(String) : [];
+  }
+
   /** Accessors' scene tags against the Show in pick. */
-  private applyVisibility(): void {
-    if (this.ctx.state === "calibrate") return;
+  private sceneShowsBoard(): boolean {
     const raw = this.ctx.config.get<unknown>("show_in", DEFAULT_SHOW_IN);
     const showIn = new Set(Array.isArray(raw) ? raw.map(String) : DEFAULT_SHOW_IN);
-    const tags = this.rd("scene_tags");
-    const visible = this.hostVisible && Array.isArray(tags) && tags.some((tag) => showIn.has(String(tag)));
+    return this.hostVisible && this.sceneTags().some((tag) => showIn.has(tag));
+  }
+
+  private updatePhase(dt: number): Phase {
+    const animated = this.lastVisible === true && this.layout() === "rail";
+    return this.phase.update(dt, {
+      inMatch: this.sceneTags().includes("match"),
+      visible: this.sceneShowsBoard(),
+      endSeconds: animated ? END_S : 0,
+    });
+  }
+
+  private applyVisibility(): void {
+    if (this.ctx.state === "calibrate") return;
+    const visible = this.sceneShowsBoard() || (this.hostVisible && this.phase.now === "after");
     if (visible === this.lastVisible) return;
     this.lastVisible = visible;
     this.ov?.setVisible(visible);
@@ -416,7 +482,12 @@ export class HudScoreboardPlugin extends FusePlugin {
       return;
     }
     if (this.ctx.state !== "locked") return;
+    const phase = this.updatePhase(dt);
     this.applyVisibility();
+    if (phase === "after") {
+      this.pushData({ ...this.lastRoster, phase });
+      return;
+    }
     // Not in a battle (e.g. hangar - battle_hud not connected): hide the board so
     // the calibration placeholder doesn't linger until the first match runs.
     if (!this.acc || !this.acc.connected) {
@@ -462,34 +533,61 @@ export class HudScoreboardPlugin extends FusePlugin {
     const allies = warriors.filter((w) => w.team === myTeam);
     const enemies = warriors.filter((w) => w.team !== myTeam);
 
-    this.allyLeader = this.resolveLeader(this.rd("sb_ally_rows"), this.allyLeader);
-    this.enemyLeader = this.resolveLeader(this.rd("sb_enemy_rows"), this.enemyLeader);
+    const roster = this.rosterEntries();
+    this.allyLeader = this.resolveLeader(roster.filter((p) => p.team === myTeam), this.allyLeader);
+    this.enemyLeader = this.resolveLeader(roster.filter((p) => p.team !== myTeam), this.enemyLeader);
+    const respawnIn = this.respawns.update(roster);
+    const mySquad = (myName && allies.find((w) => w.name === myName)?.platoon_number) || 0;
 
-    const layout = String(this.ctx.config.get("layout", "scoreboard"));
-    const mirror = layout !== "columns" && Boolean(this.ctx.config.get("mirror_enemies", true));
-    this.pushData({
+    this.lastRoster = {
       inMatch: true,
-      layout,
+      phase: this.phase.now,
+      ...this.displayOptions(),
+      allies: this.rosterRows(allies, myName, false, this.allyLeader, respawnIn, mySquad),
+      enemies: this.rosterRows(enemies, myName, this.mirrorEnemies(), this.enemyLeader, respawnIn, 0),
+    };
+    this.pushData(this.lastRoster);
+  }
+
+  private layout(): string {
+    return String(this.ctx.config.get("layout", DEFAULT_LAYOUT));
+  }
+
+  private displayOptions(): { layout: string; showNames: boolean } {
+    return {
+      layout: this.layout(),
       showNames: Boolean(this.ctx.config.get("show_names", false)),
-      allies: this.groupByClass(allies, myName, false, this.allyLeader),
-      enemies: this.groupByClass(enemies, myName, mirror, this.enemyLeader),
-    });
+    };
+  }
+
+  private mirrorEnemies(): boolean {
+    return Boolean(this.ctx.config.get("mirror_enemies", true));
   }
 
   /**
-   * Top scorer for one team. Returns `current` unchanged while the challenger is
-   * within the margin, so the crown holds instead of flipping every damage tick.
+   * The scores come from `roster` and not from `sb_ally_rows`, because Accessors before 5.1.2 gives 9 there for a
+   * score of 9,558. The names follow the same rule as `sb_warriors`, so that a leader matches its cell.
    */
-  private resolveLeader(rows: unknown, current: string | null): string | null {
-    if (!Array.isArray(rows) || rows.length === 0) return current;
-    const list = rows as ScoreRow[];
-    let top: ScoreRow | undefined;
-    for (const r of list) if (!top || r.score > top.score) top = r;
-    if (!top || top.score < LEAD_MIN) return null;
-    const held = current ? list.find((r) => r.name === current) : undefined;
-    if (!held) return top.name;
-    if (top.name === held.name) return held.name;
-    return top.score >= held.score + Math.max(LEAD_ABS, held.score * LEAD_REL) ? top.name : held.name;
+  private rosterEntries(): RosterEntry[] {
+    const roster = this.rd("roster") as { players?: Array<RosterPlayer | null> } | undefined;
+    if (!Array.isArray(roster?.players)) return [];
+    return roster.players
+      .filter((p): p is RosterPlayer => !!p)
+      .map((p) => ({
+        name: p.userName || p.account?.uniqueName || "",
+        team: p.team ?? null,
+        score: Number(p.score) || 0,
+        dead: Boolean(p.isDead),
+        left: Number(p.respawnLeft) || 0,
+      }));
+  }
+
+  /** The top scorer of one team, or null before the first point. A tie keeps the current leader. */
+  private resolveLeader(players: Scored[], current: string | null): string | null {
+    const best = Math.max(0, ...players.map((p) => p.score));
+    if (best === 0) return null;
+    const leaders = players.filter((p) => p.score === best).map((p) => p.name);
+    return current && leaders.includes(current) ? current : leaders[0]!;
   }
 
   private resolveMyTeam(warriors: Warrior[]): number | null {
@@ -520,40 +618,57 @@ export class HudScoreboardPlugin extends FusePlugin {
       .filter((mark) => mark.icon);
   }
 
-  private groupByClass(rows: Warrior[], myName: string, reverse: boolean, leader: string | null): ClassGroup[] {
-    const byRole = new Map<string, Cell[]>();
-    const sorted = [...rows].sort(
-      (a, b) => classRank(a.role) - classRank(b.role) || (a.place ?? 99) - (b.place ?? 99),
-    );
-    for (const w of sorted) {
+  /** The rows of one team, from top to bottom. The first classes go to the top row, also when `reverse` is on. */
+  private teamRows(cells: Cell[], reverse: boolean): ClassGroup[][] {
+    const sorted = [...cells].sort((a, b) => classRank(a.role) - classRank(b.role));
+    const rows: ClassGroup[][] = [];
+    for (let start = 0; start < sorted.length; start += ROW_CELLS) {
+      const byRole = new Map<string, Cell[]>();
+      for (const cell of sorted.slice(start, start + ROW_CELLS)) {
+        byRole.set(cell.role, [...(byRole.get(cell.role) ?? []), cell]);
+      }
+      const row = [...byRole].map(([role, members]) => ({ role, cells: members }));
+      rows.push(reverse ? row.reverse() : row);
+    }
+    return rows;
+  }
+
+  private rosterRows(
+    team: Warrior[],
+    myName: string,
+    reverse: boolean,
+    leader: string | null,
+    respawnIn: Map<string, number>,
+    mySquad: number,
+  ): ClassGroup[][] {
+    const byPlace = [...team].sort((a, b) => (a.place ?? 99) - (b.place ?? 99));
+    const cells = byPlace.map((w): Cell => {
       // First candidate that has art wins
       const harvested = w.vehicle_id != null ? this.slugMap[String(w.vehicle_id)] : undefined;
       const candidates = [
         harvested ? (SLUG_ART[harvested] ?? harvested) : undefined,
         w.vehicle_disp ? DISPLAY_BY_KEY[displayKey(w.vehicle_disp)] : undefined,
       ];
-      const cell: Cell = {
+      const isSelf = !!myName && w.name === myName;
+      return {
         tank: candidates.find((slug) => slug && this.knownTanks.has(slug)) ?? null,
         marks: this.marksFor(w.name),
         agent: this.agentArt(w),
         role: w.role,
         dead: w.is_dead === 1,
-        respawning: w.respawning === 1,
+        respawnIn: (w.is_dead === 1 && respawnIn.get(w.name)) || null,
         health: w.health_pct,
         name: w.name,
+        callsign: w.vehicle_disp?.toUpperCase() ?? "",
         isPlayer: w.is_player === 1,
         hasBomb: w.has_bomb === 1,
-        isSelf: !!myName && w.name === myName,
+        isSelf,
         squad: this.squadOf(w),
+        squadMate: !isSelf && mySquad > 0 && w.platoon_number === mySquad,
         leader: !!leader && w.name === leader,
       };
-      const list = byRole.get(w.role) ?? [];
-      list.push(cell);
-      byRole.set(w.role, list);
-    }
-    const roles = [...byRole.keys()].sort((a, b) => classRank(a) - classRank(b));
-    if (reverse) roles.reverse();
-    return roles.map((role) => ({ role, cells: byRole.get(role)! }));
+    });
+    return this.teamRows(cells, reverse);
   }
 
   /** The agent's file under assets/agents: the icon's own name, else its 1.3 art folder, else the agent id. */
@@ -595,13 +710,14 @@ export class HudScoreboardPlugin extends FusePlugin {
       marks: this.simMarks(n),
       role,
       dead: false,
-      respawning: false,
       health: 100,
       name: SIM_NAMES[n % SIM_NAMES.length] ?? role,
+      callsign: "",
       isPlayer: true,
       hasBomb: false,
       isSelf: self,
       squad,
+      squadMate: ally && !self && squad === 1,
       leader: false,
       ally,
       hpTarget: 100,
@@ -618,8 +734,24 @@ export class HudScoreboardPlugin extends FusePlugin {
       n++;
     }
     this.simEventIn = 1;
+    this.simTime = 0;
     this.allyLeader = null;
     this.enemyLeader = null;
+  }
+
+  /** The Rail layout repeats a short fake match, so that calibration shows its start and end animations. */
+  private simPhase(dt: number): Phase {
+    if (this.layout() !== "rail") {
+      this.simTime = 0;
+      return "live";
+    }
+    this.simTime += dt;
+    if (this.simTime >= SIM_MATCH_S + END_S) {
+      this.initSim();
+      this.simTime = -SIM_PAUSE_S;
+    }
+    if (this.simTime < 0) return "before";
+    return this.simTime < SIM_MATCH_S ? "live" : "after";
   }
 
   /**
@@ -627,6 +759,7 @@ export class HudScoreboardPlugin extends FusePlugin {
    */
   private pushSimFrame(dt: number): void {
     if (!this.sim.length) this.initSim();
+    const phase = this.simPhase(dt);
     const tanks = [...this.knownTanks];
 
     for (const c of this.sim) {
@@ -634,12 +767,9 @@ export class HudScoreboardPlugin extends FusePlugin {
         c.respawnIn -= dt;
         if (c.respawnIn <= 0) {
           c.dead = false;
-          c.respawning = false;
           c.tank = this.pick(tanks, c.tank ?? undefined) ?? c.tank;
           c.health = 100;
           c.hpTarget = 100;
-        } else {
-          c.respawning = c.respawnIn < 1.5;
         }
         continue;
       }
@@ -679,37 +809,27 @@ export class HudScoreboardPlugin extends FusePlugin {
 
     const allies = this.sim.filter((c) => c.ally);
     const enemies = this.sim.filter((c) => !c.ally);
-    const asRows = (cells: SimCell[]): ScoreRow[] =>
-      cells.map((c) => ({ name: c.name, score: c.score, damage: 0, deaths: 0, kcd: "" }));
-    this.allyLeader = this.resolveLeader(asRows(allies), this.allyLeader);
-    this.enemyLeader = this.resolveLeader(asRows(enemies), this.enemyLeader);
+    this.allyLeader = this.resolveLeader(allies, this.allyLeader);
+    this.enemyLeader = this.resolveLeader(enemies, this.enemyLeader);
 
-    const layout = String(this.ctx.config.get("layout", "scoreboard"));
-    const mirror = layout !== "columns" && Boolean(this.ctx.config.get("mirror_enemies", true));
     this.pushData({
       inMatch: true,
-      layout,
-      showNames: Boolean(this.ctx.config.get("show_names", false)),
-      allies: this.groupSim(allies, false, this.allyLeader),
-      enemies: this.groupSim(enemies, mirror, this.enemyLeader),
+      phase,
+      ...this.displayOptions(),
+      allies: this.simRows(allies, false, this.allyLeader),
+      enemies: this.simRows(enemies, this.mirrorEnemies(), this.enemyLeader),
     });
   }
 
-  private groupSim(cells: SimCell[], reverse: boolean, leader: string | null): ClassGroup[] {
-    const byRole = new Map<string, Cell[]>();
-    for (const c of cells) {
-      const { ally: _a, hpTarget: _h, respawnIn: _r, score: _s, ...cell } = c;
-      const list = byRole.get(c.role) ?? [];
-      list.push({
-        ...cell,
-        health: cell.health == null ? null : Math.round(cell.health),
-        leader: !!leader && cell.name === leader,
-      });
-      byRole.set(c.role, list);
-    }
-    const roles = [...byRole.keys()].sort((a, b) => classRank(a) - classRank(b));
-    if (reverse) roles.reverse();
-    return roles.map((role) => ({ role, cells: byRole.get(role)! }));
+  private simRows(team: SimCell[], reverse: boolean, leader: string | null): ClassGroup[][] {
+    const cells = team.map(({ ally: _a, hpTarget: _h, score: _s, ...cell }) => ({
+      ...cell,
+      callsign: callsignOf(cell.tank),
+      respawnIn: cell.dead ? Math.ceil(cell.respawnIn) : null,
+      health: cell.health == null ? null : Math.round(cell.health),
+      leader: !!leader && cell.name === leader,
+    }));
+    return this.teamRows(cells, reverse);
   }
 
   private pushData(payload: Record<string, unknown>): void {

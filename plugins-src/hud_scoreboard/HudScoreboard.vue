@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch, onBeforeUnmount } from "vue";
+import { computed, watch } from "vue";
 import "fuse_ui/ui/tokens.css";
 import eCell from "./eCell.vue";
 import eCellSimplified from "./eCellSimplified.vue";
-
-const FRAME_CUT = 8;
+import eRail from "./eRail.vue";
+import { loadDisplayFont } from "./ui/displayFont.mjs";
 
 interface Cell {
   tank: string | null;
@@ -13,13 +13,18 @@ interface Cell {
   marks: Array<{ icon: string; color: string }>;
   role: string;
   dead: boolean;
-  respawning: boolean;
+  /** Seconds until the respawn of a dead player, or null when the game gives no time. */
+  respawnIn: number | null;
   health: number | null;
   name: string;
+  /** Short name of the vehicle, or "" when it is not known. */
+  callsign: string;
   isPlayer: boolean;
   hasBomb: boolean;
   isSelf: boolean;
   squad: number;
+  /** In the squad of the local player. */
+  squadMate: boolean;
   leader: boolean;
 }
 interface ClassGroup {
@@ -28,10 +33,13 @@ interface ClassGroup {
 }
 interface Board {
   inMatch: boolean;
+  /** The Rail layout has an animation at the start and at the end of a match. */
+  phase?: "before" | "live" | "after";
   showNames?: boolean;
-  layout?: "scoreboard" | "columns" | "simplified";
-  allies: ClassGroup[];
-  enemies: ClassGroup[];
+  layout?: "scoreboard" | "rail" | "simplified";
+  /** The class groups of each row, from top to bottom. */
+  allies: ClassGroup[][];
+  enemies: ClassGroup[][];
   /** User-picked team colours, "#RRGGBB". */
   allyColor?: string;
   enemyColor?: string;
@@ -42,11 +50,15 @@ interface Board {
 const props = defineProps<{ data: Partial<{ board: Board }>; assetBase?: string }>();
 
 const assetRoot = computed(() => `${props.assetBase ?? ""}/assets`);
+watch(assetRoot, (root) => loadDisplayFont(root), { immediate: true });
+
 const board = computed<Board>(() => props.data?.board ?? { inMatch: false, allies: [], enemies: [] });
 const inMatch = computed(() => !!board.value.inMatch);
 const showNames = computed(() => !!board.value.showNames);
-const isColumns = computed(() => board.value.layout === "columns");
-const isSimple = computed(() => board.value.layout === "simplified");
+const layout = computed(() => {
+  const picked = board.value.layout;
+  return picked === "scoreboard" || picked === "simplified" ? picked : "rail";
+});
 const allyColor = computed(() => board.value.allyColor || "");
 const enemyColor = computed(() => board.value.enemyColor || "");
 // Everything below reads these two tokens, so overriding them here recolours the whole board.
@@ -54,118 +66,78 @@ const teamVars = computed(() => ({
   ...(allyColor.value ? { "--woth-ally": allyColor.value } : {}),
   ...(enemyColor.value ? { "--woth-enemy": enemyColor.value } : {}),
 }));
-const allyCells = computed(() => board.value.allies.flatMap((g) => g.cells));
-const enemyCells = computed(() => board.value.enemies.flatMap((g) => g.cells));
+const cellRows = (team: ClassGroup[][]): Cell[][] => team.map((row) => row.flatMap((g) => g.cells));
+const allyCells = computed(() => cellRows(board.value.allies));
+const enemyCells = computed(() => cellRows(board.value.enemies));
+// The longest row sets the cell width for both sides.
+const stripVars = computed(() => ({
+  "--cells": Math.max(1, ...[...allyCells.value, ...enemyCells.value].map((row) => row.length)),
+  "--groups": Math.max(1, ...[...board.value.allies, ...board.value.enemies].map((row) => row.length)),
+}));
 
 const CLASS_ROLES = new Set(["assault", "defender", "marksman", "support"]);
-function classIconUrl(role: string): string | undefined {
-  return CLASS_ROLES.has(role) ? `${assetRoot.value}/icons/class/${role}.svg` : undefined;
+function classIcon(role: string): { "--icon": string } | undefined {
+  return CLASS_ROLES.has(role) ? { "--icon": `url("${assetRoot.value}/icons/class/${role}.svg")` } : undefined;
 }
-
-const frameEl = ref<HTMLElement | null>(null);
-const frameW = ref(0);
-const frameH = ref(0);
-let frameRo: ResizeObserver | null = null;
-watch(frameEl, (el) => {
-  frameRo?.disconnect();
-  frameRo = null;
-  if (el) {
-    frameRo = new ResizeObserver(([entry]) => {
-      const box = entry.borderBoxSize?.[0];
-      frameW.value = box ? box.inlineSize : entry.contentRect.width;
-      frameH.value = box ? box.blockSize : entry.contentRect.height;
-    });
-    frameRo.observe(el);
-  }
-});
-onBeforeUnmount(() => frameRo?.disconnect());
-
-const framePoints = computed(() => {
-  const w = frameW.value;
-  const h = frameH.value;
-  if (!w || !h) return "";
-  const cx = (FRAME_CUT / w) * 100;
-  const cy = (FRAME_CUT / h) * 100;
-  return `${cx},0 100,0 100,${100 - cy} ${100 - cx},100 0,100 0,${cy}`;
-});
 </script>
 
 <template>
-  <div
-    v-if="inMatch"
-    ref="frameEl"
-    class="hsb"
-    :class="isColumns ? 'hsb--columns' : isSimple ? 'hsb--simple' : 'hsb--strip'"
-    :style="teamVars"
-  >
-    <template v-if="isSimple">
+  <div v-if="inMatch" class="hsb" :class="`hsb--${layout}`" :style="[teamVars, stripVars]">
+    <template v-if="layout === 'simplified'">
       <div class="hsb-side hsb-ally">
-        <div v-for="(c, i) in allyCells" :key="'a' + i" class="hsb-icon">
-          <eCellSimplified :cell="c" :asset-base="assetBase ?? ''" side="ally" :team-color="allyColor" />
+        <div v-for="(row, ri) in allyCells" :key="ri" class="hsb-row" :style="{ zIndex: -ri }">
+          <div v-for="(c, i) in row" :key="'a' + i" class="hsb-icon">
+            <eCellSimplified :cell="c" :asset-base="assetBase ?? ''" side="ally" :team-color="allyColor" />
+          </div>
         </div>
       </div>
       <div class="hsb-centre" />
       <div class="hsb-side hsb-enemy">
-        <div v-for="(c, i) in enemyCells" :key="'e' + i" class="hsb-icon">
-          <eCellSimplified :cell="c" :asset-base="assetBase ?? ''" side="enemy" :team-color="enemyColor" />
-        </div>
-      </div>
-    </template>
-
-    <template v-else-if="!isColumns">
-      <div class="hsb-side hsb-ally">
-        <div v-for="(g, gi) in board.allies" :key="'a' + gi" class="hsb-group" :style="{ flexGrow: g.cells.length }">
-          <div v-for="(c, ci) in g.cells" :key="'a' + gi + '-' + ci" class="hsb-slot">
-            <eCell :cell="c" :asset-base="assetBase ?? ''" side="ally" :team-color="allyColor" />
-            <div v-if="showNames" class="hsb-name">{{ c.name }}</div>
-          </div>
-          <img v-if="classIconUrl(g.role)" class="hsb-class" :src="classIconUrl(g.role)" :alt="g.role" />
-        </div>
-      </div>
-
-      <div class="hsb-centre" />
-
-      <div class="hsb-side hsb-enemy">
-        <div v-for="(g, gi) in board.enemies" :key="'e' + gi" class="hsb-group hsb-group--mirror" :style="{ flexGrow: g.cells.length }">
-          <img v-if="classIconUrl(g.role)" class="hsb-class" :src="classIconUrl(g.role)" :alt="g.role" />
-          <div v-for="(c, ci) in g.cells" :key="'e' + gi + '-' + ci" class="hsb-slot">
-            <eCell :cell="c" :asset-base="assetBase ?? ''" side="enemy" :team-color="enemyColor" />
-            <div v-if="showNames" class="hsb-name">{{ c.name }}</div>
+        <div v-for="(row, ri) in enemyCells" :key="ri" class="hsb-row" :style="{ zIndex: -ri }">
+          <div v-for="(c, i) in row" :key="'e' + i" class="hsb-icon">
+            <eCellSimplified :cell="c" :asset-base="assetBase ?? ''" side="enemy" :team-color="enemyColor" />
           </div>
         </div>
       </div>
     </template>
+
+    <eRail
+      v-else-if="layout === 'rail'"
+      :allies="board.allies"
+      :enemies="board.enemies"
+      :asset-root="assetRoot"
+      :show-names="showNames"
+      :ally-color="allyColor || '#7ABFDF'"
+      :enemy-color="enemyColor || '#FF6D46'"
+      :phase="board.phase ?? 'live'"
+    />
 
     <template v-else>
-      <div class="col-title">
-        <div class="col-bar col-bar--ally">Allies</div>
-        <div class="col-bar col-bar--enemy">Enemies</div>
-      </div>
-      <div class="col-container">
-        <div class="col">
-          <template v-for="(g, gi) in board.allies" :key="'a' + gi">
-            <div v-for="(c, ci) in g.cells" :key="'a' + gi + '-' + ci" class="col-row">
-              <eCell :cell="c" :asset-base="assetBase ?? ''" side="ally" variant="row" :team-color="allyColor" />
+      <div class="hsb-side hsb-ally">
+        <div v-for="(row, ri) in board.allies" :key="ri" class="hsb-row" :style="{ zIndex: -ri }">
+          <div v-for="(g, gi) in row" :key="'a' + gi" class="hsb-group">
+            <div v-for="(c, ci) in g.cells" :key="'a' + gi + '-' + ci" class="hsb-slot">
+              <eCell :cell="c" :asset-base="assetBase ?? ''" side="ally" :team-color="allyColor" />
+              <div v-if="showNames" class="hsb-name">{{ c.name }}</div>
             </div>
-          </template>
-        </div>
-        <div class="col">
-          <template v-for="(g, gi) in board.enemies" :key="'e' + gi">
-            <div v-for="(c, ci) in g.cells" :key="'e' + gi + '-' + ci" class="col-row">
-              <eCell :cell="c" :asset-base="assetBase ?? ''" side="enemy" variant="row" :team-color="enemyColor" />
-            </div>
-          </template>
+            <span v-if="classIcon(g.role)" class="hsb-class" :style="classIcon(g.role)" />
+          </div>
         </div>
       </div>
-      <svg
-        v-if="framePoints"
-        class="hsb-frame-stroke"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <polygon :points="framePoints" fill="none" stroke-width="0.5" vector-effect="non-scaling-stroke" />
-      </svg>
+
+      <div class="hsb-centre" />
+
+      <div class="hsb-side hsb-enemy">
+        <div v-for="(row, ri) in board.enemies" :key="ri" class="hsb-row" :style="{ zIndex: -ri }">
+          <div v-for="(g, gi) in row" :key="'e' + gi" class="hsb-group">
+            <span v-if="classIcon(g.role)" class="hsb-class" :style="classIcon(g.role)" />
+            <div v-for="(c, ci) in g.cells" :key="'e' + gi + '-' + ci" class="hsb-slot">
+              <eCell :cell="c" :asset-base="assetBase ?? ''" side="enemy" :team-color="enemyColor" />
+              <div v-if="showNames" class="hsb-name">{{ c.name }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </template>
   </div>
 </template>
@@ -179,71 +151,95 @@ const framePoints = computed(() => {
   color: var(--text-main);
   container-type: size;
   user-select: none;
+  --font-display: NormalidadExtended, var(--font-primary);
 }
 
 /* Strip layout */
-.hsb--strip {
+.hsb--scoreboard {
   /* Cells track overlay height but stop growing past the cap, so a tall
      overlay adds breathing room instead of scaling the tiles up forever. */
   --cell-h: clamp(20px, 100cqh, 72px);
+  --class-w: clamp(10px, var(--cell-h) * 0.25, 18px);
+  --gap: clamp(2px, 0.5cqw, 6px);
+  --group-gap: clamp(4px, 1cqw, 13px);
+  --centre-w: clamp(32px, 8cqw, 120px);
+  /* All cells on both sides have one width, so that equal health gives bars of equal length. The cells share what the
+     class icons and the gaps leave of one side. */
+  --side-w: calc((100cqw - var(--centre-w)) / 2);
+  --fixed-w: calc(
+    var(--groups) * var(--class-w) + var(--cells) * var(--gap) + (var(--groups) - 1) * var(--group-gap)
+  );
+  --cell-w: clamp(14px, (var(--side-w) - var(--fixed-w)) / var(--cells), var(--cell-h) * 2.1);
   align-items: center;
-  gap: clamp(4px, 1cqw, 12px);
 }
+/* One row high. The next row goes below the overlay, so that the first row keeps its size and position. */
 .hsb-side {
   flex: 1 1 0;
   min-width: 0;
+  height: var(--cell-h);
   display: flex;
-  align-items: center;
-  gap: clamp(2px, 0.5cqw, 7px);
+  flex-direction: column;
+  gap: var(--gap);
+  isolation: isolate;
 }
 .hsb-ally {
-  justify-content: flex-start;
+  align-items: flex-start;
 }
 .hsb-enemy {
-  justify-content: flex-end;
+  align-items: flex-end;
+}
+/* An upper row is in front of the next one, so that the flame of a leader does not cover the health bars above it. */
+.hsb-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--group-gap);
 }
 .hsb-centre {
-  flex: 0 0 clamp(24px, 6cqw, 96px);
+  flex: 0 0 var(--centre-w);
 }
 
 .hsb-group {
   display: flex;
   align-items: center;
-  gap: clamp(2px, 0.5cqw, 6px);
-  flex: 1 1 0;
-  flex-basis: 0;
-  min-width: 0;
-}
-.hsb-group--mirror {
-  flex-direction: row;
+  gap: var(--gap);
+  flex: none;
 }
 
 .hsb-class {
-  height: calc(var(--cell-h) * 0.355);
-  width: auto;
-  opacity: 0.85;
-  margin-right: clamp(2px, 0.7cqw, 7px);
   flex: none;
   align-self: flex-start;
+  width: var(--class-w);
+  height: var(--class-w);
+  filter: drop-shadow(0 1px 1px var(--black-1));
 }
-.hsb-group--mirror .hsb-class {
-  margin-right: 0;
-  margin-left: clamp(2px, 0.7cqw, 7px);
+/* A mask also cuts the filter of its own element, so the shadow is on the parent. The colour is solid, because the
+   shadow would show through a transparent icon. */
+.hsb-class::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: color-mix(in srgb, var(--woth-ally) 65%, var(--black-1));
+  mask: var(--icon) center / contain no-repeat;
+}
+.hsb-enemy .hsb-class::before {
+  background: color-mix(in srgb, var(--woth-enemy) 65%, var(--black-1));
 }
 
 .hsb-slot {
   position: relative;
   height: var(--cell-h);
-  flex: 1 1 0;
-  min-width: clamp(14px, 2.5cqw, 34px);
-  max-width: calc(var(--cell-h) * 2.1);
+  flex: none;
+  width: var(--cell-w);
 }
 
 .hsb-name {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: clamp(3px, 6cqh, 6px);
+  /* Sits above the health bar: the clamp must match the height of .ecell-hp in eCell.vue. */
+  bottom: calc(clamp(4px, var(--cell-h) * 0.11, 8px) + 3px);
   z-index: 5;
   text-align: center;
   font-family: var(--font-microcopy);
@@ -258,7 +254,7 @@ const framePoints = computed(() => {
 }
 
 /* Simplified layout: class icons only, HP encoded by their fill level. */
-.hsb--simple {
+.hsb--simplified {
   --icon-h: clamp(14px, 80cqh, 40px);
   align-items: center;
   justify-content: center;
@@ -266,106 +262,28 @@ const framePoints = computed(() => {
 }
 /* Sides hug their icons instead of stretching, so the centre split is the
    clamped gap below rather than whatever width the overlay happens to be. */
-.hsb--simple .hsb-side {
+.hsb--simplified .hsb-side {
   flex: 0 0 auto;
+  height: var(--icon-h);
+  /* The squad mark of an icon is in this gap. */
+  gap: calc(var(--space-2) * 2);
+}
+.hsb--simplified .hsb-row {
   gap: clamp(3px, 1cqw, 10px);
 }
-.hsb--simple .hsb-centre {
+/* A shorter row stays next to the centre. */
+.hsb--simplified .hsb-ally {
+  align-items: flex-end;
+}
+.hsb--simplified .hsb-enemy {
+  align-items: flex-start;
+}
+.hsb--simplified .hsb-centre {
   flex: 0 0 clamp(16px, 4cqw, 64px);
 }
 .hsb-icon {
   flex: none;
   height: var(--icon-h);
   aspect-ratio: 1;
-}
-
-.hsb--columns {
-  position: relative;
-  flex-direction: column;
-  gap: clamp(5px, 2cqh, 12px);
-  padding: clamp(8px, 2.5cqmin, 15px);
-  box-sizing: border-box;
-  background: var(--black-1-a);
-  clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
-}
-.hsb-frame-stroke {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
-  z-index: 2;
-}
-.hsb-frame-stroke polygon {
-  stroke: color-mix(in srgb, var(--light-green) 55%, transparent);
-}
-
-.col-title {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  display: flex;
-  gap: var(--space-0);
-  padding: var(--space-0);
-  background: var(--base-600);
-  clip-path: polygon(5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%, 0% 5px);
-}
-.col-title::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  clip-path: polygon(5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%, 0% 5px);
-  background: var(--black-1-a);
-  z-index: 0;
-}
-.col-bar {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 0;
-  min-width: 0;
-  height: clamp(13px, 7cqh, 20px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-microcopy);
-  font-weight: var(--font-weight-1);
-  font-size: clamp(7px, 4.2cqh, 11px);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--black-1);
-  clip-path: polygon(4px 0%, 100% 0%, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0% 100%, 0% 4px);
-}
-.col-bar--ally {
-  background: var(--woth-ally);
-}
-.col-bar--enemy {
-  background: var(--woth-enemy);
-}
-
-.col-container {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-  gap: clamp(10px, 6cqw, 64px);
-  overflow: hidden;
-}
-.col {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(4px, 2cqh, 12px);
-}
-
-.col-row {
-  flex: 0 1 auto;
-  height: clamp(20px, 10.5cqh, 46px);
-  min-height: 0;
 }
 </style>

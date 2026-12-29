@@ -13,7 +13,8 @@ export interface Cell {
   marks: Array<{ icon: string; color: string }>;
   role: string;
   dead: boolean;
-  respawning: boolean;
+  /** Seconds until the respawn of a dead player, or null when the game gives no time. */
+  respawnIn: number | null;
   health: number | null;
   name: string;
   isPlayer: boolean;
@@ -26,8 +27,8 @@ export interface Cell {
 }
 
 const props = withDefaults(
-  defineProps<{ cell: Cell; assetBase: string; side: "ally" | "enemy"; variant?: "tile" | "row"; teamColor?: string }>(),
-  { variant: "tile", teamColor: "" },
+  defineProps<{ cell: Cell; assetBase: string; side: "ally" | "enemy"; teamColor?: string }>(),
+  { teamColor: "" },
 );
 
 const assetRoot = computed(() => `${props.assetBase ?? ""}/assets`);
@@ -178,7 +179,7 @@ onBeforeUnmount(() => {
   <div
     ref="cellEl"
     class="ecell"
-    :class="[side, variant, { dead: cell.dead, self: cell.isSelf, glitching: swapFx > 0 }]"
+    :class="[side, { dead: cell.dead, self: cell.isSelf, glitching: swapFx > 0 }]"
   >
     <div class="ecell-fxbox">
       <!-- FlameWrap burns its own root box, and its root carries an inline
@@ -213,14 +214,13 @@ onBeforeUnmount(() => {
             <img
               v-if="imgUrl"
               class="ecell-img"
-              :class="{ 'ecell-img--agent': isAgent }"
+              :class="isAgent ? 'ecell-img--agent' : 'ecell-img--tank'"
               :src="imgUrl"
               :alt="cell.role"
               @error="onImgError(imgUrl)"
             />
             <img v-else-if="fallbackUrl" class="ecell-img ecell-img--fallback" :src="fallbackUrl" :alt="cell.role" />
           </div>
-          <span v-if="variant === 'row'" class="ecell-name">{{ cell.name }}</span>
           <span v-if="cell.marks.length" class="ecell-marks">
 
             <span
@@ -238,10 +238,12 @@ onBeforeUnmount(() => {
             </span>
           </span>
           <div class="ecell-veil" />
+          <span v-if="cell.respawnIn != null" class="ecell-respawn">{{ cell.respawnIn }}</span>
           <div v-if="cell.squad > 0" class="ecell-squad"><eSquadCell :squad="cell.squad" /></div>
           <span v-if="cell.hasBomb" class="ecell-bomb" />
           <div v-if="cell.health != null" class="ecell-hp">
-            <eHP :health="cell.health" :side="side" :dead="cell.dead" />
+            <!-- A new sort order can give this cell another player. The key resets the bar, so that no false hit shows. -->
+            <eHP :key="cell.name" :health="cell.health" :side="side" :dead="cell.dead" />
           </div>
         </div>
       </component>
@@ -285,16 +287,10 @@ onBeforeUnmount(() => {
 
 /* Portrait */
 .ecell-media {
-  position: relative;
+  position: absolute;
+  inset: var(--bw);
   z-index: 1;
   overflow: hidden;
-}
-.ecell.tile .ecell-media {
-  position: absolute;
-  top: var(--bw);
-  left: var(--bw);
-  width: calc(100% - 2 * var(--bw));
-  height: calc(100% - 2 * var(--bw));
   clip-path: var(--cut);
 }
 .ecell-fxbox {
@@ -336,6 +332,10 @@ onBeforeUnmount(() => {
   object-fit: cover;
   object-position: center;
 }
+/* Every tank image faces left. The allies are on the left side, so they turn right to face the enemies. */
+.ecell.ally .ecell-img--tank {
+  transform: scaleX(-1);
+}
 .ecell-img--agent {
   object-position: center top;
 }
@@ -346,39 +346,15 @@ onBeforeUnmount(() => {
   opacity: 0.5;
 }
 
-/* Row variant: [portrait][name] */
-.ecell.row .ecell-body {
-  display: flex;
-  align-items: center;
-  gap: clamp(4px, 4cqw, 9px);
-  padding: var(--bw);
-  padding-right: clamp(4px, 6cqw, 10px);
-}
-.ecell.row .ecell-media {
-  flex: none;
-  height: 100%;
-  aspect-ratio: 4 / 3;
-  clip-path: var(--cut);
-}
-.ecell-name {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 0;
-  min-width: 0;
-  font-family: var(--font-microcopy);
-  font-size: clamp(8px, 42cqh, 15px);
-  color: var(--text-main);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* Overlays */
+/* The slot of a dead player: scan lines over a dark plate, with the vehicle as a ghost behind them. */
 .ecell-veil {
   position: absolute;
   inset: var(--bw);
   clip-path: var(--cut);
-  background: hsla(142, 1%, 20%, 0.62);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgb(248 247 246 / 0.16) 2px 3px),
+    rgb(18 25 29 / 0.8);
   opacity: 0;
   transition: opacity 0.15s;
   pointer-events: none;
@@ -388,10 +364,25 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 .ecell.dead .ecell-img {
-  filter: grayscale(1) brightness(0.7);
+  filter: grayscale(1);
 }
-.ecell.dead .ecell-name {
-  color: var(--text-muted);
+
+.ecell-respawn {
+  position: absolute;
+  inset: var(--bw);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  /* The width limit keeps two digits inside a narrow tile. */
+  font-size: clamp(11px, min(44cqh, 50cqw), 32px);
+  line-height: 1;
+  color: #f8f7f6;
+  text-shadow:
+    0 1px 2px rgb(8 13 15 / 0.9),
+    0 0 6px rgb(8 13 15 / 0.9);
+  pointer-events: none;
 }
 
 .ecell-hp {
@@ -399,7 +390,8 @@ onBeforeUnmount(() => {
   left: var(--bw);
   right: var(--bw);
   bottom: var(--bw);
-  height: clamp(2px, 4cqh, 4px);
+  height: clamp(4px, 11cqh, 8px);
+  clip-path: polygon(0% 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%);
   z-index: 3;
 }
 
@@ -446,14 +438,6 @@ onBeforeUnmount(() => {
   -webkit-mask-position: center;
   filter: drop-shadow(0.6px 0 0 var(--mark-color)) drop-shadow(-0.6px 0 0 var(--mark-color))
     drop-shadow(0 0.6px 0 var(--mark-color)) drop-shadow(0 -0.6px 0 var(--mark-color));
-}
-
-.ecell.row .ecell-marks {
-  position: relative;
-  left: auto;
-  top: auto;
-  flex: none;
-  padding: 0;
 }
 
 .ecell.dead .ecell-mark {

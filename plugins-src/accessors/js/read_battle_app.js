@@ -42,38 +42,31 @@
       }
     } catch(e) {}
 
-    // Scoreboard rows - always scraped; DOM is rendered even when the scoreboard is
-    // visually closed, so the rows are always present.
-    var _parseRow = function(rowEl) {
-      var _nameEl   = rowEl.querySelector('[class*="CellWrapper_base__player"] [class*="SimpleText_base__colored"]');
-      var _scoreEl  = rowEl.querySelector('[class*="CellWrapper_base__score"]');
-      var _dmgEl    = rowEl.querySelector('[class*="CellWrapper_base__damage"]');
-      var _deathEl  = rowEl.querySelector('[class*="CellWrapper_base__deaths"]');
-      var _kcdEl    = rowEl.querySelector('[class*="CellWrapper_base__killConfirm"]');
-      return {
-        name:   _nameEl   ? (_nameEl.textContent   || '').trim() : '',
-        score:  _scoreEl  ? (parseInt((_scoreEl.textContent  || '').replace(/,/g, '')) || 0) : 0,
-        damage: _dmgEl    ? (parseInt((_dmgEl.textContent    || '').replace(/,/g, '')) || 0) : 0,
-        deaths: _deathEl  ? (parseInt((_deathEl.textContent  || '').trim()) || 0) : 0,
-        kcd:    _kcdEl    ? (_kcdEl.textContent || '').trim() : '',
-      };
-    };
-    var _allySect  = document.querySelector('[class*="ScoreTable_allies"]');
-    var _enemySect = document.querySelector('[class*="ScoreTable_enemies"]');
-    var _allyRows  = []; var _enemyRows = [];
-    if (_allySect) {
-      var _ar = _allySect.querySelectorAll('[class*="PlayerRow_base"]');
-      for (var _i = 0; _i < _ar.length; _i++) _allyRows.push(_parseRow(_ar[_i]));
-    }
-    if (_enemySect) {
-      var _er = _enemySect.querySelectorAll('[class*="PlayerRow_base"]');
-      for (var _j = 0; _j < _er.length; _j++) _enemyRows.push(_parseRow(_er[_j]));
-    }
-    r.sb_ally_rows  = _allyRows;
+    // Scoreboard rows. They come from the model behind the TAB table and not from its
+    // text, because the table shortens a count of 1,000 or more to text such as "9.5K".
+    // matchLocalRow() in accessors.ts splits `kcd` on " / ".
+    var _allyRows = []; var _enemyRows = [];
+    try {
+      var _tim = (typeof tacticalInfoModel !== 'undefined') ? tacticalInfoModel : null;
+      if (_tim && _tim.currentPlayer) {
+        var _count = function(v) { return Number(__fuseNum(v)) || 0; };
+        var _myTeam = __fuseNum(_tim.currentPlayer.team);
+        var _players = __fuseArr(_tim.players);
+        for (var _i = 0; _i < _players.length; _i++) {
+          var _p = _players[_i];
+          if (!_p) continue;
+          (__fuseNum(_p.team) === _myTeam ? _allyRows : _enemyRows).push({
+            name:   _p.userName || '',
+            score:  _count(_p.score),
+            damage: _count(_p.damage),
+            deaths: _count(_p.deaths),
+            kcd:    [_count(_p.kills), _count(_p.killConfirmed), _count(_p.killDenied)].join(' / '),
+          });
+        }
+      }
+    } catch(e) {}
+    r.zzally_rows  = _allyRows;
     r.sb_enemy_rows = _enemyRows;
-    // sb_player_deaths / confirms / denies resolved in Python after this eval
-    // returns, by matching player_name (primary) or damage+score (fallback)
-    // against sb_ally_rows. See Accessors._match_local_row().
 
     // ── Post-match results (postbattleScene) — populated only on the results screen.
     // __fusePmNormalize (composed from postmatch.js) preserves the FULL native
