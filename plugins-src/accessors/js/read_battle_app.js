@@ -65,7 +65,7 @@
         }
       }
     } catch(e) {}
-    r.zzally_rows  = _allyRows;
+    r.sb_ally_rows  = _allyRows;
     r.sb_enemy_rows = _enemyRows;
 
     // ── Post-match results (postbattleScene) — populated only on the results screen.

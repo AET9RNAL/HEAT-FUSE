@@ -30,6 +30,41 @@ const NATIVE_STYLE_ID = "__fuse_mph__";
 const HIDE_NATIVE_CSS =
   `${HUD.BATTLE_TIMER}, ${HUD.SCORE_BARS}, ${HUD.OBJECTIVE_PROGRESS}, [class*="SegmentedScore_scores"] { display: none !important; }`;
 
+/** Seconds. `left` is null when the game reports an overtime without its time. */
+interface Overtime {
+  left: number | null;
+  total: number;
+}
+
+/** Rounds won per team in the preview, in the order a match can go. */
+const PREVIEW_ROUNDS: readonly (readonly [number, number])[] = [[0, 0], [1, 0], [1, 1]];
+const PREVIEW_ROUND_S = 9;
+
+/** Every state of the match clock, `forS` seconds each, counting down from `from`. */
+const PREVIEW_CLOCK: readonly { from: number; forS: number; overtime?: number }[] = [
+  { from: 905, forS: 4 },
+  { from: 303, forS: 9 },
+  { from: 62, forS: 8 },
+  { from: 392, forS: 14, overtime: 12 },
+];
+const PREVIEW_CLOCK_S = PREVIEW_CLOCK.reduce((sum, stage) => sum + stage.forS, 0);
+
+function previewClock(t: number): { seconds: number; overtime: Overtime | null } {
+  let at = t % PREVIEW_CLOCK_S;
+  for (const stage of PREVIEW_CLOCK) {
+    if (at < stage.forS) {
+      const passed = Math.floor(at);
+      const total = stage.overtime;
+      return {
+        seconds: stage.from - passed,
+        overtime: total ? { left: Math.max(0, total - passed), total } : null,
+      };
+    }
+    at -= stage.forS;
+  }
+  return { seconds: 0, overtime: null };
+}
+
 export class MatchProgressOverhaulPlugin extends FusePlugin {
   static override requiresCalibration = true;
   static override calibrationStages = 1;
@@ -254,7 +289,6 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
     if (!a) return;
     a.t += dt;
     a.g += dt;
-    const DESIRED = 2000;
     const UP_DUR = 15;
     const DOWN_DUR = 10;
     let frac: number;
@@ -265,6 +299,9 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
       frac = Math.max(1 - a.t / DOWN_DUR, 0);
       if (a.t >= DOWN_DUR) { a.phase = "up"; a.t = 0; }
     }
+    const { seconds, overtime } = previewClock(a.g);
+    // The game starts overtime when a team is at 99% and the base is contested.
+    if (overtime) frac = 0.99;
 
     // Sweep the lead gap across everything the overlay reacts to: under the
     // flame threshold (nothing burns), through the ramp, and past full blaze -
@@ -279,34 +316,24 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
     const trail = Math.max(0, frac - Math.abs(gap));
     const allyFill = gap >= 0 ? lead0 : trail;
     const enemyFill = gap >= 0 ? trail : lead0;
-    const allyScore = allyFill * DESIRED;
-    const enemyScore = enemyFill * DESIRED;
+    const [allyRounds, enemyRounds] = PREVIEW_ROUNDS[Math.floor(a.g / PREVIEW_ROUND_S) % PREVIEW_ROUNDS.length]!;
 
-    const OT_PERIOD = 20;
-    const OT_TOTAL = 120;
-    const otPhase = (a.g % OT_PERIOD) / OT_PERIOD;
-    const otActive = otPhase < 0.5;
-    const otFrac = otActive ? otPhase * 2 : 0;
-    const overtime = otActive
-      ? { progress: Math.round(otFrac * OT_TOTAL), total: OT_TOTAL, frac: otFrac }
-      : null;
     const rawLead = allyFill - enemyFill;
     const lead = Math.sign(rawLead) * Math.pow(Math.min(1, Math.abs(rawLead)), 0.6);
     const leader = rawLead > 0.02 ? "ally" : rawLead < -0.02 ? "enemy" : "tie";
     const NEAR = 0.9;
     this.pushData({
       inMatch: true,
-      isControl: false,
+      isControl: true,
       enhanced: Boolean(this.ctx.config.get("enhanced", true)),
       flames: Boolean(this.ctx.config.get("flames", true)),
       flameFadeIn: Number(this.ctx.config.get("flame_fade_in", 600)),
       flameFadeOut: Number(this.ctx.config.get("flame_fade_out", 400)),
-      ally: String(Math.round(allyScore)),
-      enemy: String(Math.round(enemyScore)),
+      ally: `${Math.round(allyFill * 100)}%`,
+      enemy: `${Math.round(enemyFill * 100)}%`,
       allyFill,
       enemyFill,
-      allyTeamScore: null,
-      enemyTeamScore: null,
+      rounds: { ally: allyRounds, enemy: enemyRounds, target: 2 },
       lead,
       leader,
       allyNear: allyFill >= NEAR,
@@ -316,7 +343,7 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
       projWinner: leader,
       allyEta: -1,
       enemyEta: -1,
-      time: "15:05",
+      seconds,
       leads: 0,
       overtime,
     });
@@ -345,11 +372,13 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
     }
   }
 
-  private fmtTime(secs: number | null): string {
-    if (secs == null || secs < 0) return "--:--";
-    const s = Math.floor(secs);
-    const m = Math.floor(s / 60);
-    return `${m}:${String(s % 60).padStart(2, "0")}`;
+  /** `left` stays at 0 while the base is still contested after the overtime runs out. */
+  private readOvertime(): Overtime | null {
+    if (this.num("overtime_active") !== 1 && this.num("obj_overtime") !== 1) return null;
+    const passed = this.num("overtime_progress");
+    const total = this.num("overtime_total");
+    if (passed == null || !total || total <= 0) return { left: null, total: 0 };
+    return { left: Math.max(0, Math.ceil(total - passed)), total };
   }
 
   private frac(score: number | null, desired: number | null): number {
@@ -375,10 +404,7 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
     let enemyText: string;
     let allyFill: number;
     let enemyFill: number;
-    let overtime: { progress: number; total: number; frac: number } | null;
-
-    let allyTeamScore: number | null;
-    let enemyTeamScore: number | null;
+    let rounds: { ally: number; enemy: number; target: number | null } | null = null;
 
     if (isControl) {
       const oa = this.num("obj_ally_prc") ?? Math.round(ally);
@@ -387,10 +413,7 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
       enemyText = `${oe}%`;
       allyFill = oa / 100;
       enemyFill = oe / 100;
-      overtime =
-        this.num("obj_overtime") === 1 ? { progress: 0, total: 0, frac: Math.max(oa, oe) / 100 } : null;
-      allyTeamScore = Math.round(ally);
-      enemyTeamScore = Math.round(enemy);
+      rounds = { ally: Math.round(ally), enemy: Math.round(enemy), target: this.num("desired_score") };
     } else {
       const reported = this.num("desired_score");
       if (reported && reported > 0) this.desiredHeld = reported;
@@ -399,14 +422,6 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
       enemyText = `${Math.round(enemy)}`;
       allyFill = this.frac(ally, desired);
       enemyFill = this.frac(enemy, desired);
-      const otActive = this.num("overtime_active") === 1;
-      const otProg = this.num("overtime_progress");
-      const otTotal = this.num("overtime_total");
-      overtime = otActive
-        ? { progress: otProg ?? 0, total: otTotal ?? 0, frac: this.frac(otProg, otTotal) }
-        : null;
-      allyTeamScore = null;
-      enemyTeamScore = null;
     }
 
     const rawLead = allyFill - enemyFill; // -1..1, +ve = ally ahead
@@ -444,8 +459,7 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
       enemy: enemyText,
       allyFill,
       enemyFill,
-      allyTeamScore,
-      enemyTeamScore,
+      rounds,
       lead,
       leader,
       allyNear: allyFill >= NEAR,
@@ -455,9 +469,9 @@ export class MatchProgressOverhaulPlugin extends FusePlugin {
       projWinner,
       allyEta,
       enemyEta,
-      time: this.fmtTime(this.num("battle_countdown")),
+      seconds: this.num("battle_countdown"),
       leads: this.num("team_leads") ?? 0,
-      overtime,
+      overtime: this.readOvertime(),
     });
   }
 

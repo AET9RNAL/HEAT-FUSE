@@ -11,11 +11,23 @@ import {
 } from "motion-v";
 import "fuse_ui/ui/tokens.css";
 import FlameWrap from "canvas_ui/ui/FlameWrap.vue";
+import eClock from "./eClock.vue";
+import eFuse from "./eFuse.vue";
+import eRounds from "./eRounds.vue";
+import { formatTime } from "./ui/clock.mjs";
+import { loadDisplayFont } from "./ui/displayFont.mjs";
+import { textOn } from "./ui/shapes.mjs";
 
+/** Seconds. `left` is null when the game reports an overtime without its time. */
 interface Overtime {
-  progress: number;
+  left: number | null;
   total: number;
-  frac: number;
+}
+/** Rounds won per team, only in a mode that has rounds. */
+interface Rounds {
+  ally: number;
+  enemy: number;
+  target: number | null;
 }
 interface Board {
   inMatch: boolean;
@@ -26,8 +38,7 @@ interface Board {
   enemy?: string;
   allyFill?: number;
   enemyFill?: number;
-  allyTeamScore?: number | null;
-  enemyTeamScore?: number | null;
+  rounds?: Rounds | null;
   lead?: number;
   leader?: "ally" | "enemy" | "tie";
   allyNear?: boolean;
@@ -37,7 +48,8 @@ interface Board {
   projWinner?: "ally" | "enemy" | "tie";
   allyEta?: number;
   enemyEta?: number;
-  time?: string;
+  /** Match time left, null when the game does not give it. */
+  seconds?: number | null;
   leads?: number;
   overtime?: Overtime | null;
   /** User-picked team colours, "#RRGGBB". */
@@ -45,15 +57,23 @@ interface Board {
   enemyColor?: string;
 }
 
-const props = defineProps<{ data: Partial<{ board: Board }> }>();
+// The overlay host sets `assetBase` to the URL of this plugin on the plugin server.
+const props = defineProps<{ data: Partial<{ board: Board }>; assetBase?: string }>();
 
 const board = computed<Board>(() => props.data?.board ?? { inMatch: false });
 const inMatch = computed(() => !!board.value.inMatch);
 
+loadDisplayFont(`${props.assetBase ?? ""}/assets`);
+
 const allyColor = computed(() => board.value.allyColor || "#7abfdf");
 const enemyColor = computed(() => board.value.enemyColor || "#ff6d46");
-// The bars, glows, scores and lead track all read these two tokens.
-const teamVars = computed(() => ({ "--woth-ally": allyColor.value, "--woth-enemy": enemyColor.value }));
+// The bars, glows, scores and lead track all read these tokens.
+const teamVars = computed(() => ({
+  "--woth-ally": allyColor.value,
+  "--woth-enemy": enemyColor.value,
+  "--on-ally": textOn(allyColor.value),
+  "--on-enemy": textOn(enemyColor.value),
+}));
 
 /** "#RRGGBB" to the 0..1 channels the flame shader takes. */
 function rgb01(hex: string, fallback: [number, number, number]): [number, number, number] {
@@ -140,18 +160,32 @@ onMounted(() => {
   leadTarget.set(typeof board.value.lead === "number" ? board.value.lead : 0);
 });
 
-// Projected-winner ETA
-function fmtEta(s: number): string {
-  const m = Math.floor(s / 60);
-  return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-}
-const projEtaStr = computed(() => {
-  const w = board.value.projWinner;
-  const e = w === "ally" ? board.value.allyEta : w === "enemy" ? board.value.enemyEta : -1;
-  return typeof e === "number" && e >= 0 ? fmtEta(e) : "";
+const seconds = computed(() => board.value.seconds ?? null);
+const overtime = computed(() => board.value.overtime ?? null);
+
+/** Below the clock: the time to win of the projected winner, or the match time while the clock shows an overtime. */
+const underClock = computed(() => {
+  if (overtime.value) return { time: seconds.value, tone: "match" };
+  if (!enhanced.value) return { time: null, tone: "match" };
+  const winner = board.value.projWinner ?? "tie";
+  const eta = { ally: board.value.allyEta, enemy: board.value.enemyEta, tie: null }[winner];
+  return { time: eta ?? null, tone: winner };
+});
+const underClockParts = computed(() => {
+  const { time } = underClock.value;
+  return time != null && time >= 0 ? formatTime(time).split(":") : null;
 });
 
-const overtime = computed(() => board.value.overtime ?? null);
+const BAR_W = 271;
+const ROUNDS_W = 25;
+const GAP = 2.4;
+const FUSE_CLEARANCE = 1.6;
+const fuse = computed(() => {
+  const o = overtime.value;
+  if (!o || o.left == null || o.total <= 0) return null;
+  const toClock = BAR_W + GAP + (board.value.rounds ? ROUNDS_W + GAP : 0);
+  return { left: o.left, total: o.total, reach: toClock - FUSE_CLEARANCE };
+});
 
 // FlameWrap on the leading team's bar
 // Flames mark a decisive lead, not merely being ahead: nothing burns until the
@@ -280,14 +314,13 @@ const enemyFlameShape = computed(() => flameShapeFor(enemyFlameIntensity.value))
     </svg>
 
     <div class="mph-row">
-      <span v-if="board.allyTeamScore != null" class="mph-teamscore mph-teamscore--ally">{{ board.allyTeamScore }}</span>
-
+      <eFuse v-if="fuse" side="ally" v-bind="fuse" />
       <div
         class="mph-bar mph-bar--ally"
-        :class="{ trailing: enhanced && leader === 'enemy', near: enhanced && board.allyNear, 'mph-bar--flamed': allyFlameOn }"
+        :class="{ trailing: enhanced && leader === 'enemy', near: enhanced && board.allyNear && !overtime, 'mph-bar--flamed': allyFlameOn }"
       >
         <svg class="mph-svg" viewBox="0 0 271 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <path :d="ALLY_PATH" fill="#0b0b0b" fill-opacity="0.5" :stroke="allyColor" stroke-width="0.25" />
+          <path class="mph-plate" :d="ALLY_PATH" :stroke="allyColor" />
         </svg>
         <FlameWrap
           v-if="allyFlameOn"
@@ -319,24 +352,41 @@ const enemyFlameShape = computed(() => flameShapeFor(enemyFlameIntensity.value))
             <path :d="ALLY_PATH" fill="var(--woth-ally)" />
           </svg>
         </motion.div>
+        <span class="mph-score mph-score--ally">{{ board.ally }}</span>
         <motion.div class="mph-fill" :style="{ clipPath: ally.clip, filter: ally.filter }">
-          <svg class="mph-svg" viewBox="0 0 271 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="mph-svg mph-fill-art" viewBox="0 0 271 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <path :d="ALLY_PATH" fill="var(--woth-ally)" />
             <path :d="ALLY_INNER" transform="translate(8.5 2)" :fill="allyColor" filter="url(#mphInnerGlow)" />
           </svg>
           <motion.div class="mph-sweep" :style="{ left: ally.sweepLeft, opacity: ally.sweepOpacity }" />
+          <span class="mph-score mph-score--ally mph-score--on-fill">{{ board.ally }}</span>
         </motion.div>
-        <span class="mph-score mph-score--ally">{{ board.ally }}</span>
       </div>
 
-      <div class="mph-time">{{ board.time }}</div>
+      <eRounds
+        v-if="board.rounds"
+        class="mph-rounds"
+        :wins="board.rounds.ally"
+        :rival-wins="board.rounds.enemy"
+        :target="board.rounds.target"
+        :color="allyColor"
+      />
+      <eClock :seconds="seconds" :overtime="overtime" />
+      <eRounds
+        v-if="board.rounds"
+        class="mph-rounds"
+        :wins="board.rounds.enemy"
+        :rival-wins="board.rounds.ally"
+        :target="board.rounds.target"
+        :color="enemyColor"
+      />
 
       <div
         class="mph-bar mph-bar--enemy"
-        :class="{ trailing: enhanced && leader === 'ally', near: enhanced && board.enemyNear, 'mph-bar--flamed': enemyFlameOn }"
+        :class="{ trailing: enhanced && leader === 'ally', near: enhanced && board.enemyNear && !overtime, 'mph-bar--flamed': enemyFlameOn }"
       >
         <svg class="mph-svg" viewBox="0 0 271 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <path :d="ENEMY_PATH" fill="#0b0b0b" fill-opacity="0.5" :stroke="enemyColor" stroke-width="0.25" />
+          <path class="mph-plate" :d="ENEMY_PATH" :stroke="enemyColor" />
         </svg>
         <FlameWrap
           v-if="enemyFlameOn"
@@ -368,36 +418,25 @@ const enemyFlameShape = computed(() => flameShapeFor(enemyFlameIntensity.value))
             <path :d="ENEMY_PATH" fill="var(--woth-enemy)" />
           </svg>
         </motion.div>
+        <span class="mph-score mph-score--enemy">{{ board.enemy }}</span>
         <motion.div class="mph-fill" :style="{ clipPath: enemy.clip, filter: enemy.filter }">
-          <svg class="mph-svg" viewBox="0 0 271 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="mph-svg mph-fill-art" viewBox="0 0 271 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <path :d="ENEMY_PATH" fill="var(--woth-enemy)" />
             <path :d="ENEMY_INNER" transform="translate(1.5 2)" :fill="enemyColor" filter="url(#mphInnerGlow)" />
           </svg>
           <motion.div class="mph-sweep" :style="{ left: enemy.sweepLeft, opacity: enemy.sweepOpacity }" />
+          <span class="mph-score mph-score--enemy mph-score--on-fill">{{ board.enemy }}</span>
         </motion.div>
-        <span class="mph-score mph-score--enemy">{{ board.enemy }}</span>
       </div>
-
-      <span v-if="board.enemyTeamScore != null" class="mph-teamscore mph-teamscore--enemy">{{ board.enemyTeamScore }}</span>
+      <eFuse v-if="fuse" side="enemy" v-bind="fuse" />
     </div>
 
-    <div v-if="enhanced" class="mph-lead">
-      <div
-        class="mph-eta"
-        :class="`eta-${board.projWinner}`"
-        :style="{ visibility: projEtaStr ? 'visible' : 'hidden' }"
-      >▸ {{ projEtaStr || "0:00" }}</div>
-      <div class="mph-lead-track">
-        <motion.div class="mph-lead-fill" :class="`lead-${leader}`" :style="{ left: leadLeft, width: leadWidth }" />
-        <span class="mph-lead-center" />
-      </div>
+    <div v-if="underClockParts" class="mph-under-clock" :class="underClock.tone">
+      {{ underClockParts[0] }}<span class="mph-colon">:</span>{{ underClockParts[1] }}
     </div>
-
-    <!-- Always in flow, toggled by visibility: `.mph` is a centred column, so
-         mounting this on demand would grow it and shove the bars up mid-match. -->
-    <div class="mph-ot" :style="{ visibility: overtime ? 'visible' : 'hidden' }">
-      <div class="mph-ot-label">Overtime</div>
-      <div class="mph-ot-bar"><span :style="{ width: clamp01(overtime?.frac) * 100 + '%' }" /></div>
+    <div v-if="enhanced" class="mph-lead-track">
+      <motion.div class="mph-lead-fill" :class="`lead-${leader}`" :style="{ left: leadLeft, width: leadWidth }" />
+      <span class="mph-lead-center" />
     </div>
   </div>
 </template>
@@ -405,15 +444,16 @@ const enemyFlameShape = computed(() => flameShapeFor(enemyFlameIntensity.value))
 <style scoped>
 .mph {
   --near-glow: 15px;
+  --mph-ink: #12191d;
+  --mph-plate: rgb(18 25 29 / 0.86);
+  --mph-light: #f8f7f6;
+  --mph-time: #ffd85c;
+  --mph-display: MatchProgressDisplay, Normalidad, system-ui, sans-serif;
 
+  position: relative;
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
   font-family: var(--font-primary);
   color: var(--text-main);
   container-type: size;
@@ -426,19 +466,35 @@ const enemyFlameShape = computed(() => flameShapeFor(enemyFlameIntensity.value))
   height: 0;
 }
 
+/* One unit of the drawing. The widest row is 680 units wide. A container cannot use its own query units, so the unit
+   starts on the children. */
+.mph > * {
+  --u: min(100cqw / 680, 100cqh / 60.6);
+  --middle-to-top: calc(var(--u) * -30.3);
+}
+
 .mph-row {
+  position: absolute;
+  top: calc(50% + var(--middle-to-top));
+  right: 0;
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
-  height: clamp(14px, 46cqh, 33px);
+  gap: calc(var(--u) * 2.4);
+  height: calc(var(--u) * 32);
 }
 
 .mph-bar {
   position: relative;
-  height: 100%;
-  aspect-ratio: 271 / 20;
-  transition: opacity 0.2s;
+  z-index: 1;
+  flex: none;
+  width: calc(var(--u) * 271);
+  height: calc(var(--u) * 20);
+}
+/* The lower edges of the plates and the bars are on one line. */
+.mph-rounds {
+  margin-bottom: calc(var(--u) * 5);
 }
 /* FlameWrap: sibling before fill, wraps the bar shape so flames trace it. */
 .mph-flame {
@@ -462,9 +518,19 @@ const enemyFlameShape = computed(() => flameShapeFor(enemyFlameIntensity.value))
 .mph-bar--enemy {
   --glow: var(--woth-enemy);
 }
-/* Leader emphasis: dim the trailing side so ordinal is pre-attentive. */
-.mph-bar.trailing {
+.mph-plate {
+  fill: var(--mph-plate);
+  stroke-width: 0.5px;
+}
+/* Leader emphasis: dim the trailing side so ordinal is pre-attentive. The score keeps its full contrast. */
+.mph-fill-art {
+  transition: opacity 0.2s;
+}
+.mph-bar.trailing .mph-fill-art {
   opacity: 0.5;
+}
+.mph-bar.trailing .mph-ghost {
+  opacity: 0.13;
 }
 /* Proximity*/
 .mph-bar.near {
@@ -514,112 +580,68 @@ const enemyFlameShape = computed(() => flameShapeFor(enemyFlameIntensity.value))
   pointer-events: none;
 }
 
+/* The digits of the font sit above the middle of their line. */
 .mph-score {
   position: absolute;
-  top: 50%;
+  top: calc(50% + var(--u) * 0.65);
   transform: translateY(-50%);
-  z-index: 1;
-  font-size: clamp(9px, 60cqh, 18px);
-  font-weight: var(--font-weight-2);
+  font-family: var(--mph-display);
+  font-size: calc(var(--u) * 11);
+  font-weight: 700;
   line-height: 1;
-  color: var(--text-main);
+  color: var(--mph-light);
   white-space: nowrap;
 }
 .mph-score--ally {
-  right: 3%;
+  right: calc(var(--u) * 7.5);
 }
 .mph-score--enemy {
-  left: 3%;
+  left: calc(var(--u) * 7.5);
+}
+/* The fill cuts this copy of the score, so the color changes where the fill ends. */
+.mph-score--ally.mph-score--on-fill {
+  color: var(--on-ally);
+}
+.mph-score--enemy.mph-score--on-fill {
+  color: var(--on-enemy);
+}
+.mph-bar.trailing .mph-score--on-fill {
+  color: var(--mph-light);
 }
 
-.mph-teamscore {
-  flex: none;
-  min-width: 0.8em;
+/* Clear of the tallest clock tile at the peak of a beat, and at the same place in every state. */
+.mph-under-clock {
+  position: absolute;
+  z-index: 4;
+  top: calc(50% + var(--middle-to-top) + var(--u) * 36.2);
+  right: 0;
+  left: 0;
   text-align: center;
-  font-family: var(--font-primary);
-  font-weight: var(--font-weight-1);
-  font-size: clamp(10px, 55cqh, 17px);
+  font-family: var(--mph-display);
+  font-size: calc(var(--u) * 6);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
   line-height: 1;
+  color: var(--mph-light);
+  text-shadow: 0 0 1px var(--mph-ink), 0 0 2px var(--mph-ink), 0 0 5px var(--mph-ink);
 }
-.mph-teamscore--ally {
+.mph-under-clock.ally {
   color: var(--woth-ally);
 }
-.mph-teamscore--enemy {
+.mph-under-clock.enemy {
   color: var(--woth-enemy);
 }
-
-.mph-time {
-  flex: none;
-  min-width: 40px;
-  text-align: center;
-  padding: 2px var(--space-1);
-  background: var(--black-1-alpha, #0b0b0b80);
-  font-family: var(--font-microcopy);
-  font-size: clamp(9px, 40cqh, 18px);
-  font-weight: var(--font-weight-2);
-  color: var(--text-main);
-  clip-path: polygon(3px 0%, 100% 0%, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0% 100%, 0% 3px);
-}
-
-.mph-ot {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: 100px;
-}
-.mph-ot-label {
-  font-family: var(--font-primary);
-  font-size: var(--main-font-size-4);
-  font-weight: var(--font-weight-1);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  /* color: var(--yellow, #ffea00); */
-}
-.mph-ot-bar {
-  width: 100%;
-  height: 6px;
-  background: var(--black-1-alpha, #0b0b0b80);
-  overflow: hidden;
-}
-.mph-ot-bar > span {
-  display: block;
-  height: 100%;
-  background: #f9d970;
-  box-shadow: inset 0 0 2px 0 #fff;
-  transition: width 0.2s linear;
-}
-
-.mph-lead {
-  flex: none;
-  width: 62%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-}
-/* Projected-winner ETA to the win threshold. */
-.mph-eta {
-  font-family: var(--font-microcopy);
-  font-size: clamp(7px, 22cqh, 11px);
-  font-weight: var(--font-weight-2);
-  letter-spacing: 0.04em;
-  line-height: 1;
-  min-height: 1em;
-}
-.mph-eta.eta-ally {
-  color: var(--woth-ally);
-}
-.mph-eta.eta-enemy {
-  color: var(--woth-enemy);
+/* The tabular colon of the font is as wide as a digit. */
+.mph-colon {
+  font-variant-numeric: normal;
 }
 .mph-lead-track {
-  position: relative;
-  width: 100%;
-  height: clamp(3px, 12cqh, 6px);
-  background: var(--black-1-alpha, #0b0b0b80);
-  overflow: hidden;
+  position: absolute;
+  top: calc(50% + var(--middle-to-top) + var(--u) * 44.6);
+  left: calc(50% - var(--u) * 206.5);
+  width: calc(var(--u) * 413);
+  height: calc(var(--u) * 3.6);
+  background: var(--mph-plate);
 }
 .mph-lead-fill {
   position: absolute;
@@ -642,9 +664,8 @@ const enemyFlameShape = computed(() => flameShapeFor(enemyFlameIntensity.value))
   left: 50%;
   top: -1px;
   bottom: -1px;
-  width: 1px;
+  width: calc(var(--u) * 0.8);
   transform: translateX(-50%);
-  background: var(--base-200);
-  opacity: 0.7;
+  background: var(--mph-light);
 }
 </style>

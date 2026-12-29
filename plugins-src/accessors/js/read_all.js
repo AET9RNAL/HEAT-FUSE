@@ -241,22 +241,24 @@
       }
     } catch(e) {}
 
-    // Overtime - a separate model, populated only in game modes that have it
-    // (e.g. Control). Field names vary, so read a few candidates defensively;
-    // absent (null) in modes without overtime.
+    // Overtime of a contested base (Control). Each base has its own
+    // baseOvertimeModel<id>. overtimeProgress is the time that has passed, in
+    // seconds. It stops at overtimeTotalTime, but overtimeActive stays true
+    // until the contest ends.
     try {
-      var _ot = (typeof overtimeModel   !== 'undefined' && overtimeModel)   ? overtimeModel
-              : (typeof OvertimeModel    !== 'undefined' && OvertimeModel)    ? OvertimeModel
-              : null;
+      var _ot = null;
+      for (var _otk in window) {
+        if (_otk.indexOf('baseOvertimeModel') !== 0) continue;
+        try {
+          var _otm = window[_otk];
+          if (!_otm || _otm.isFree || _otm.overtimeActive == null) continue;
+          if (!_ot || (_otm.overtimeActive && !_ot.overtimeActive)) _ot = _otm;
+        } catch(e) {}
+      }
       if (_ot) {
-        var _otProg = _ot.overtimeProgress   != null ? _ot.overtimeProgress   : _ot.progress;
-        var _otTot  = _ot.overtimeTotalTime  != null ? _ot.overtimeTotalTime  : _ot.totalTime;
-        var _otAct  = _ot.isOvertime != null ? _ot.isOvertime
-                    : _ot.overtimeActive != null ? _ot.overtimeActive
-                    : _ot.isActive != null ? _ot.isActive : (_otProg != null);
-        r.overtime_active   = _otAct ? 1 : 0;
-        r.overtime_progress = _otProg != null ? _otProg : null;
-        r.overtime_total    = _otTot != null ? _otTot : null;
+        r.overtime_active   = _ot.overtimeActive ? 1 : 0;
+        r.overtime_progress = _ot.overtimeProgress  != null ? Number(_ot.overtimeProgress)  : null;
+        r.overtime_total    = _ot.overtimeTotalTime != null ? Number(_ot.overtimeTotalTime) : null;
       }
     } catch(e) {}
 
