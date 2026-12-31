@@ -1,0 +1,221 @@
+{
+  "format": "fuse-override/1",
+  "name": "AMX 10 RC Streak: Hot Barrel & Sheen Sweep Lightning Blue",
+  "created": "2026-12-31T01:48:10.564Z",
+  "pack": "aa_override.zip",
+  "entries": [
+    ".assets/output/f05_sweep_shellafa6436194cf4c2e8937731d176a73b9.mesh",
+    ".assets/output/f05_sweep_shell_modelf1d1b3b222d185015e37771683f76866.client.scene",
+    ".assets/output/f05_sweep_shell_frontfd87e712355430b500771d98cef82c76.mesh",
+    ".assets/output/f05_sweep_shell_front_model59a59320d286cb5a9cb5407ec0d99942.client.scene",
+    ".assets/output/f05_tier24dc86381d4ea670d1c8b00eee10f560d.client.scene",
+    ".assets/output/f05_tier3eb6c3cc35181f8139c6c2a7e6d3b9d2f.client.scene",
+    ".assets/output/f05_streak_controllerb7205c6f99ae185dadd290b6d41a3241.client.scene",
+    ".assets/output/f05_pc_spawner571fe69462675ac1240d99b40af8c149.client.scene",
+    ".assets/output/f05_sweep4db811d0db079b5fa4619bc7a97891d1.material",
+    ".assets/output/f05_sweep_t3150ce4ac13c0fbc60151dcc7ec7c85c6.material",
+    ".assets/output/a13_kent_green6eb2931397232a9af00bade66fd9e42e.dds",
+    ".assets/output/sweep_band8a79be886169bf9efc13978e3c91056f.dds",
+    ".assets/output/f05_heat_sleeve2e021fef0120e8767c94132732ea700e.material",
+    ".assets/output/f05_heat_haze87864e7410b4072cbf2e4c57595e20e5.material",
+    ".assets/output/blackbody_temperature3cae2d89ac0d9efbd46efdc87814b413.dds",
+    ".assets/output/sleeve_heat_gradbc5584d95b7f2d1425af6c9afad5b893.dds",
+    ".assets/output/zero_color_mt253fa68b67cabd7379051f9fa9d9f4c2.dds",
+    ".assets/output/noise_129bba955ba465c5da9cf254de8924837e.dds",
+    ".assets/output/noise_06cb89126be5bd4ebed0e36d9ec9c95855.dds",
+    ".assets/output/noise_07_normal54279721a12ea9df1e6064da5acc82cb.dds",
+    ".assets/output/gun_01db893e56c0e913f54560c36042159e09.client.scene",
+    ".assets/output/f05_barrel_sleeve5a3b92eed40b609982aa0da91ee6e8d9.mesh",
+    ".assets/output/f05_barrel_sleeve_model776e500c0eb8de7fe38d345329c81b26.client.scene",
+    ".assets/output/f05_haze_sleeve03e93b811c9653543c5287a242b6f701.mesh",
+    ".assets/output/f05_haze_sleeve_model2ba6d466a330f893c37cfd72cfd97233.client.scene",
+    ".assets/output/f05_tier13ba9243b6041e4e4d767d5e63d9a0ee5.client.scene",
+    ".assets/output/virtual_a7d1388d6c21057d862e9fbd3e2421cb3f3e59c9.dds"
+  ],
+  "originals": {
+    ".assets/output/gun_01db893e56c0e913f54560c36042159e09.client.scene": {
+      "size": 1456,
+      "sha256": "36cb1f24ce8462df095e155348a32222f9f687861b247bb6c6dbf7bb2471ea79"
+    }
+  },
+  "added": [
+    ".assets/output/f05_sweep_shellafa6436194cf4c2e8937731d176a73b9.mesh",
+    ".assets/output/f05_sweep_shell_modelf1d1b3b222d185015e37771683f76866.client.scene",
+    ".assets/output/f05_sweep_shell_frontfd87e712355430b500771d98cef82c76.mesh",
+    ".assets/output/f05_sweep_shell_front_model59a59320d286cb5a9cb5407ec0d99942.client.scene",
+    ".assets/output/f05_tier24dc86381d4ea670d1c8b00eee10f560d.client.scene",
+    ".assets/output/f05_tier3eb6c3cc35181f8139c6c2a7e6d3b9d2f.client.scene",
+    ".assets/output/f05_streak_controllerb7205c6f99ae185dadd290b6d41a3241.client.scene",
+    ".assets/output/f05_pc_spawner571fe69462675ac1240d99b40af8c149.client.scene",
+    ".assets/output/f05_sweep4db811d0db079b5fa4619bc7a97891d1.material",
+    ".assets/output/f05_sweep_t3150ce4ac13c0fbc60151dcc7ec7c85c6.material",
+    ".assets/output/a13_kent_green6eb2931397232a9af00bade66fd9e42e.dds",
+    ".assets/output/sweep_band8a79be886169bf9efc13978e3c91056f.dds",
+    ".assets/output/f05_heat_sleeve2e021fef0120e8767c94132732ea700e.material",
+    ".assets/output/f05_heat_haze87864e7410b4072cbf2e4c57595e20e5.material",
+    ".assets/output/blackbody_temperature3cae2d89ac0d9efbd46efdc87814b413.dds",
+    ".assets/output/sleeve_heat_gradbc5584d95b7f2d1425af6c9afad5b893.dds",
+    ".assets/output/zero_color_mt253fa68b67cabd7379051f9fa9d9f4c2.dds",
+    ".assets/output/noise_129bba955ba465c5da9cf254de8924837e.dds",
+    ".assets/output/noise_06cb89126be5bd4ebed0e36d9ec9c95855.dds",
+    ".assets/output/noise_07_normal54279721a12ea9df1e6064da5acc82cb.dds",
+    ".assets/output/f05_barrel_sleeve5a3b92eed40b609982aa0da91ee6e8d9.mesh",
+    ".assets/output/f05_barrel_sleeve_model776e500c0eb8de7fe38d345329c81b26.client.scene",
+    ".assets/output/f05_haze_sleeve03e93b811c9653543c5287a242b6f701.mesh",
+    ".assets/output/f05_haze_sleeve_model2ba6d466a330f893c37cfd72cfd97233.client.scene",
+    ".assets/output/f05_tier13ba9243b6041e4e4d767d5e63d9a0ee5.client.scene",
+    ".assets/output/virtual_a7d1388d6c21057d862e9fbd3e2421cb3f3e59c9.dds"
+  ],
+  "project": [
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_sheen_sweep/models/f05_sweep_shell.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_sweep_shell_model.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_sheen_sweep/models/f05_sweep_shell.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_sheen_sweep/models/f05_sweep_shell_front.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_sweep_shell_front_model.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_sheen_sweep/models/f05_sweep_shell_front.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_tier2.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_sweep_shell_front_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_tier3.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_sweep_shell_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_hot_barrel/models/f05_barrel_sleeve.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_hot_barrel/prefabs/f05_barrel_sleeve_model.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_hot_barrel/models/f05_barrel_sleeve.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_hot_barrel/models/f05_haze_sleeve.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_hot_barrel/prefabs/f05_haze_sleeve_model.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_hot_barrel/models/f05_haze_sleeve.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_hot_barrel/prefabs/f05_tier1.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_hot_barrel/prefabs/f05_barrel_sleeve_model.prefab",
+        "/fuse/f05_amx_10_rc_hot_barrel/prefabs/f05_haze_sleeve_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_streak_controller.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_hot_barrel/prefabs/f05_tier1.prefab",
+        "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_tier2.prefab",
+        "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_tier3.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_pc_spawner.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_streak_controller.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/a13_kent_green.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/sweep_band.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/blackbody_temperature.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/sleeve_heat_grad.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/zero_color_mt.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_12.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_06.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_07_normal.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/vehicles/french/f05_amx_10_rc/f05_amx_10_rc_fbx/prefabs/gun_01/gun_01.prefab",
+      "dependencies": [
+        "/fuse/f05_amx_10_rc_sheen_sweep/prefabs/f05_pc_spawner.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/gen/virtual_a7d1388d.png",
+      "dependencies": []
+    }
+  ],
+  "origin": {
+    "plugin": "heat_streaks",
+    "preset": "f05_streak_hot_barrel_sheen_sweep_lightning_blue",
+    "sources": [
+      "f05_amx_10_rc Sheen Sweep · 2",
+      "HEAT Streaks AMX 10 RC Sheen Sweep · 2",
+      "HEAT Streaks AMX 10 RC Hot Barrel · 2",
+      "gun_01 · AMX 10 RC Sheen Sweep · 2",
+      "f05_amx_10_rc Hot Barrel · 2",
+      "Texture Library"
+    ]
+  }
+}

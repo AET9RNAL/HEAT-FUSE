@@ -1,0 +1,213 @@
+{
+  "format": "fuse-override/1",
+  "name": "Leo 2FK Streak: Hot Barrel & Sheen Sweep Emerald",
+  "created": "2026-12-31T01:48:10.564Z",
+  "pack": "aa_override.zip",
+  "entries": [
+    ".assets/output/g06_sweep_shellef66dad58e9cad5959ccf46d55aa07c1.mesh",
+    ".assets/output/g06_sweep_shell_model486ae41dca073e1ecb034361a6717855.client.scene",
+    ".assets/output/g06_sweep_shell_fronta5e4f452d630a8f723b6c51ffb7ffc48.mesh",
+    ".assets/output/g06_sweep_shell_front_model6de24c22b3d7819b3e305da226371689.client.scene",
+    ".assets/output/g06_tier24e87cf1629e265d259a03894edd03ec2.client.scene",
+    ".assets/output/g06_tier34fd5df8f02d72012ea7b4b97e2425795.client.scene",
+    ".assets/output/g06_streak_controller5cec1a7602036f1314c85a1087091b2b.client.scene",
+    ".assets/output/g06_pc_spawner244170bb68ea0bedbc453236d245ff23.client.scene",
+    ".assets/output/g06_barrel_sleeved89daa3c9f7c1ee6bf461c8812141c83.mesh",
+    ".assets/output/g06_barrel_sleeve_modelca8ab6a968d248b39ff4835109f3f6c2.client.scene",
+    ".assets/output/g06_haze_sleeve0fc056c1b14fa37633ecea7e2bbfc675.mesh",
+    ".assets/output/g06_haze_sleeve_model4121deebca683d2ef321fd63d2642b98.client.scene",
+    ".assets/output/g06_tier1bf55b3a2f48cf7b8107ef66c9a9885ae.client.scene",
+    ".assets/output/g06_sweep571c2b0e367b8d176a5f21a4f66b3b2d.material",
+    ".assets/output/g06_sweep_t31b859ef6fa7968010ddd45c19cd23215.material",
+    ".assets/output/a13_kent_green6eb2931397232a9af00bade66fd9e42e.dds",
+    ".assets/output/sweep_band8a79be886169bf9efc13978e3c91056f.dds",
+    ".assets/output/g06_heat_sleeve226e17eecffe088749cd4bd116915473.material",
+    ".assets/output/g06_heat_haze07d4cb6119aedb0ba44f0e1c81846424.material",
+    ".assets/output/blackbody_temperature3cae2d89ac0d9efbd46efdc87814b413.dds",
+    ".assets/output/sleeve_heat_gradbc5584d95b7f2d1425af6c9afad5b893.dds",
+    ".assets/output/zero_color_mt253fa68b67cabd7379051f9fa9d9f4c2.dds",
+    ".assets/output/noise_129bba955ba465c5da9cf254de8924837e.dds",
+    ".assets/output/noise_06cb89126be5bd4ebed0e36d9ec9c95855.dds",
+    ".assets/output/noise_07_normal54279721a12ea9df1e6064da5acc82cb.dds",
+    ".assets/output/gun_0140f7fb3884767013c556303f0c5e406f.client.scene"
+  ],
+  "originals": {
+    ".assets/output/gun_0140f7fb3884767013c556303f0c5e406f.client.scene": {
+      "size": 1645,
+      "sha256": "516fe8a5003fcf9bccc08f0447ed2511337a05ba72ccbe244bc57d3659329b0c"
+    }
+  },
+  "added": [
+    ".assets/output/g06_sweep_shellef66dad58e9cad5959ccf46d55aa07c1.mesh",
+    ".assets/output/g06_sweep_shell_model486ae41dca073e1ecb034361a6717855.client.scene",
+    ".assets/output/g06_sweep_shell_fronta5e4f452d630a8f723b6c51ffb7ffc48.mesh",
+    ".assets/output/g06_sweep_shell_front_model6de24c22b3d7819b3e305da226371689.client.scene",
+    ".assets/output/g06_tier24e87cf1629e265d259a03894edd03ec2.client.scene",
+    ".assets/output/g06_tier34fd5df8f02d72012ea7b4b97e2425795.client.scene",
+    ".assets/output/g06_streak_controller5cec1a7602036f1314c85a1087091b2b.client.scene",
+    ".assets/output/g06_pc_spawner244170bb68ea0bedbc453236d245ff23.client.scene",
+    ".assets/output/g06_barrel_sleeved89daa3c9f7c1ee6bf461c8812141c83.mesh",
+    ".assets/output/g06_barrel_sleeve_modelca8ab6a968d248b39ff4835109f3f6c2.client.scene",
+    ".assets/output/g06_haze_sleeve0fc056c1b14fa37633ecea7e2bbfc675.mesh",
+    ".assets/output/g06_haze_sleeve_model4121deebca683d2ef321fd63d2642b98.client.scene",
+    ".assets/output/g06_tier1bf55b3a2f48cf7b8107ef66c9a9885ae.client.scene",
+    ".assets/output/g06_sweep571c2b0e367b8d176a5f21a4f66b3b2d.material",
+    ".assets/output/g06_sweep_t31b859ef6fa7968010ddd45c19cd23215.material",
+    ".assets/output/a13_kent_green6eb2931397232a9af00bade66fd9e42e.dds",
+    ".assets/output/sweep_band8a79be886169bf9efc13978e3c91056f.dds",
+    ".assets/output/g06_heat_sleeve226e17eecffe088749cd4bd116915473.material",
+    ".assets/output/g06_heat_haze07d4cb6119aedb0ba44f0e1c81846424.material",
+    ".assets/output/blackbody_temperature3cae2d89ac0d9efbd46efdc87814b413.dds",
+    ".assets/output/sleeve_heat_gradbc5584d95b7f2d1425af6c9afad5b893.dds",
+    ".assets/output/zero_color_mt253fa68b67cabd7379051f9fa9d9f4c2.dds",
+    ".assets/output/noise_129bba955ba465c5da9cf254de8924837e.dds",
+    ".assets/output/noise_06cb89126be5bd4ebed0e36d9ec9c95855.dds",
+    ".assets/output/noise_07_normal54279721a12ea9df1e6064da5acc82cb.dds"
+  ],
+  "project": [
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_sheen_sweep/models/g06_sweep_shell.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_sweep_shell_model.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_sheen_sweep/models/g06_sweep_shell.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_sheen_sweep/models/g06_sweep_shell_front.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_sweep_shell_front_model.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_sheen_sweep/models/g06_sweep_shell_front.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_tier2.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_sweep_shell_front_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_tier3.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_sweep_shell_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_hot_barrel/models/g06_barrel_sleeve.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_hot_barrel/prefabs/g06_barrel_sleeve_model.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_hot_barrel/models/g06_barrel_sleeve.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_hot_barrel/models/g06_haze_sleeve.fbx",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_hot_barrel/prefabs/g06_haze_sleeve_model.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_hot_barrel/models/g06_haze_sleeve.fbx"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_hot_barrel/prefabs/g06_tier1.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_hot_barrel/prefabs/g06_barrel_sleeve_model.prefab",
+        "/fuse/g06_leopard2fk_atgm_hot_barrel/prefabs/g06_haze_sleeve_model.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_streak_controller.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_hot_barrel/prefabs/g06_tier1.prefab",
+        "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_tier2.prefab",
+        "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_tier3.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_pc_spawner.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_streak_controller.prefab"
+      ]
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/a13_kent_green.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/sweep_band.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/blackbody_temperature.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/sleeve_heat_grad.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/zero_color_mt.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_12.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_06.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/fuse/library/noise_07_normal.png",
+      "dependencies": []
+    },
+    {
+      "op": "dependencies",
+      "asset": "/vehicles/german/g06_leopard2fk_atgm/g06_leopard2fk_atgm_fbx/prefabs/gun_01/gun_01.prefab",
+      "dependencies": [
+        "/fuse/g06_leopard2fk_atgm_sheen_sweep/prefabs/g06_pc_spawner.prefab"
+      ]
+    }
+  ],
+  "origin": {
+    "plugin": "heat_streaks",
+    "preset": "g06_streak_hot_barrel_sheen_sweep_emerald",
+    "sources": [
+      "g06_leopard2fk_atgm Sheen Sweep",
+      "g06_leopard2fk_atgm Hot Barrel",
+      "HEAT Streaks Leo 2FK Sheen Sweep",
+      "HEAT Streaks Leo 2FK Hot Barrel",
+      "gun_01 · Leo 2FK Sheen Sweep"
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import {
   type LoadoutSnapshot,
   type PlayedLoadout,
 } from "./loadout.js";
+import { idOrNull, liveRoster, rosterRow, teamTotals, type LiveRoster, type Roster } from "./roster.js";
 import { PM_STAT_MAP, type FinishedBattle, type LeaveEvent, type Num, type Phase, type Sample } from "./session.js";
 
 const MS_FINISH = "ActiveFinish";
@@ -61,6 +62,8 @@ interface Parked {
   elapsed: number;
   /** The hangar read at battle start. Records parked before loadouts were kept have none. */
   loadoutSnapshot?: LoadoutSnapshot | null;
+  /** Records parked by 5.3.0 and older have none. */
+  live?: LiveRoster | null;
   /** Set when the player left. The game allows no rejoin after a leave, so this record is filed, never resumed. */
   left?: Left | null;
 }
@@ -104,7 +107,9 @@ export class MatchRecorder {
   private hpDeathCount = 0;
   private lastHp: Num = null;
   private pmCaptured = false;
-  private roster: { ally: unknown[]; enemy: unknown[] } | null = null;
+  private roster: Roster | null = null;
+  /** The scoreboard at the last readable sample. A leave gives no postmatch, so this is its only roster. */
+  private live: LiveRoster | null = null;
   private debugMs: unknown = undefined;
   private staleTicks = 0;
 
@@ -444,6 +449,7 @@ export class MatchRecorder {
       perfCount: this.perfCount,
       elapsed: this.elapsed,
       loadoutSnapshot: this.loadoutSnapshot,
+      live: this.live,
       left: this.left,
     };
     this.parked = rec;
@@ -467,6 +473,7 @@ export class MatchRecorder {
     this.samples = [];
     this.pmCaptured = false;
     this.roster = null;
+    this.live = null;
     this.resetLoadouts();
     this.staleTicks = 0;
     this.left = null;
@@ -488,6 +495,7 @@ export class MatchRecorder {
     this.elapsed = Number(rec.elapsed) || 0;
     this.pmCaptured = false;
     this.roster = null;
+    this.live = rec.live ?? null;
     this.sampleTimer = 0;
     this.staleTicks = 0;
     this.left = rec.left ?? null;
@@ -548,6 +556,7 @@ export class MatchRecorder {
     this.lastHp = this.numOrNull("health");
     this.pmCaptured = false;
     this.roster = null;
+    this.live = null;
     this.resetLoadouts();
     this.left = null;
     this.leftFor = 0;
@@ -621,7 +630,10 @@ export class MatchRecorder {
     });
 
     this.prev = { ki, de, as: as_, da, al, es, co, dn, sc };
-    if (this.rd("match_state") != null) this.snap = { ki, de, as: as_, da, al, es, co, dn, sc };
+    if (this.rd("match_state") != null) {
+      this.snap = { ki, de, as: as_, da, al, es, co, dn, sc };
+      this.live = liveRoster(this.rd("roster")) ?? this.live;
+    }
     return true;
   }
 
@@ -683,20 +695,10 @@ export class MatchRecorder {
       rows.reduce((acc, p) => acc + (typeof p[key] === "number" ? (p[key] as number) : 0), 0);
     const ally = players.filter((p) => p.team === myTeam);
     const enemy = players.filter((p) => p.team !== myTeam);
-    sess.ally_kills = sum(ally, "kills");
-    sess.ally_deaths = sum(ally, "deaths");
-    sess.ally_assists = sum(ally, "assists");
-    sess.ally_damage = sum(ally, "damage");
+    this.roster = { ally: ally.map(rosterRow), enemy: enemy.map(rosterRow) };
+    Object.assign(sess, teamTotals(this.roster));
     sess.ally_captures = sum(ally, "capturedBase");
-    sess.ally_confirms = sum(ally, "killConfirmed");
-    sess.ally_denies = sum(ally, "killDenied");
-    sess.enemy_kills = sum(enemy, "kills");
-    sess.enemy_deaths = sum(enemy, "deaths");
-    sess.enemy_assists = sum(enemy, "assists");
-    sess.enemy_damage = sum(enemy, "damage");
     sess.enemy_captures = sum(enemy, "capturedBase");
-    sess.enemy_confirms = sum(enemy, "killConfirmed");
-    sess.enemy_denies = sum(enemy, "killDenied");
 
     const scores = (this.rd("pm_team_scores") as Record<string, unknown>) ?? {};
     if (myTeam != null && Object.keys(scores).length) {
@@ -707,39 +709,6 @@ export class MatchRecorder {
       if (others.length && others[0] != null) sess.final_enemy_score = others[0];
     }
 
-    const numOrNull = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-    const strOrNull = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-    /** Ids are text, because past 2^53 the accessors send decimal strings, not truncated numbers. */
-    const idOrNull = (v: unknown): string | null =>
-      typeof v === "number" && Number.isFinite(v) ? String(v) : strOrNull(v);
-
-    const slim = (p: Record<string, unknown>) => ({
-      /**
-       * The account id. `playerId` is only the battle slot (it reads 6 for any player in that slot),
-       * so anything that follows a player across battles, tags included, joins on this.
-       */
-      pid: idOrNull(p.profileId),
-      /** The game gives bots a platform of their own. This flag says not to trust it. */
-      bot: p.isBot ? 1 : 0,
-      name: strOrNull(p.name),
-      role: strOrNull(p.role),
-      tank: strOrNull(p.vehicleName ?? p.tank),
-      agent: strOrNull(p.agentName ?? p.agent),
-      // The game's numeric Platform enum (0=Steam, 1=SteamDeck, 2=Wgc, 3=Xbox, 4=Psn, 5=Unknown).
-      // Stored as the number and resolved for display, so a new enum value needs no migration.
-      platform: numOrNull(p.platform),
-      /** Rank, and the tactical model's `level`. That is not the vehicle level: it reads 1 for a level-50 tank. */
-      place: numOrNull(p.place),
-      level: numOrNull(p.level),
-      score: numOrNull(p.rolePoints ?? p.score),
-      damage: numOrNull(p.damage),
-      kills: numOrNull(p.kills),
-      deaths: numOrNull(p.deaths),
-      assists: numOrNull(p.assists),
-      confirms: numOrNull(p.killConfirmed ?? p.confirms),
-      denies: numOrNull(p.killDenied ?? p.denies),
-    });
-    this.roster = { ally: ally.map(slim), enemy: enemy.map(slim) };
     sess.player_id = idOrNull(me?.profileId);
     return true;
   }
@@ -791,6 +760,13 @@ export class MatchRecorder {
     sess.final_score = s.sc;
     sess.final_ally_score = s.al;
     sess.final_enemy_score = s.es;
+    if (this.live) {
+      this.roster = this.live.teams;
+      Object.assign(sess, teamTotals(this.live.teams));
+      sess.final_place = this.live.place;
+    } else {
+      this.ctx.logger.warning("heat_stats: no live roster was read in this battle - it is filed without its players");
+    }
 
     // The page's clock. A value outside the battle falls back to now, so the duration cannot go negative.
     const now = Date.now() / 1000;
